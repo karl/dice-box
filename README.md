@@ -1,6 +1,23 @@
 # Dice box for the Bambu Lab A1 mini
 
-A seven-die case with enclosed rectangular magnets. V2 adds a continuous tapered alignment lip and a curved thumb scoop. Start with the projects in [projects](projects/).
+V5 restores the original shallow thumb recess across both halves and removes the corner spikes. The lid's outer lip seats in the base and stops behind the grip. The flush seam stays centred.
+
+![Closed V5 case](renders/V5-Closed.png)
+
+[Open case](renders/V5-Open.png) · [Corner detail](renders/V5-Corner.png) · [3D previews for iPhone](renders/)
+
+## V5 projects
+
+Start with the [72 mm grip test](projects/V5_Grip_Test.3mf). Both halves print on one plate without magnets or pauses.
+
+Choose the project that matches your eight magnets. Plate 1 is the base and plate 2 is the lid.
+
+- [10 × 3 × 2 mm magnets](projects/Dice_Box_V5_10x3x2_Embedded.3mf)
+- [10 × 4 × 2 mm magnets](projects/Dice_Box_V5_10x4x2_Embedded.3mf)
+
+At 0.20 mm layer height, check the **base pause at 17.4 mm** and the **lid pause at 14.6 mm** in the sliced preview. The heights differ because of the stepped joint.
+
+## Earlier projects and magnet tests
 
 | Project | Plate 1 | Plate 2 | Expected pause |
 |---|---|---|---|
@@ -17,7 +34,19 @@ These are unsliced prototypes. Mesh and digital alignment checks have been run. 
 
 Check the pause in Preview before the first layer that bridges the cavities. Four magnets go in each half, with opposite poles facing up on the lid and base. Each pocket has 0.2 mm total clearance in each dimension. Ensure each magnet sits flat, secure and below the nozzle path before resuming. Keep loose magnets away from children and pets.
 
-## Rebuilding
+## Rebuilding V5
+
+From the repository root, use Python with manifold3d, NumPy, SciPy and Pillow. The build uses the checked-in V2 meshes.
+
+~~~sh
+python3 build5.py
+python3 check5.py
+python3 packagev5.py
+~~~
+
+For optional previews, run `python3 mobile5.py` with usd-core installed and `blender -b --python studio5.py` for the PNG renders.
+
+## Rebuilding earlier versions
 
 Run from the repository root with Blender 4.3 and Python 3 with NumPy, SciPy and Pillow. The scripts overwrite their generated outputs. The original STL is in input/ and the A1 mini project template is in upload/.
 
