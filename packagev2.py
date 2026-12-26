@@ -1,0 +1,156 @@
+import zipfile, pathlib, xml.etree.ElementTree as ET, io, json, numpy as np
+from PIL import Image, ImageDraw
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+
+ROOT=pathlib.Path.cwd()
+SRC=ROOT/'upload/Hingeless+Dice+Box.3mf'
+OUT=ROOT/'projects'; OUT.mkdir(exist_ok=True)
+NS='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'; P='http://schemas.microsoft.com/3dmanufacturing/production/2015/06'
+ET.register_namespace('',NS);ET.register_namespace('p',P)
+def tag(x): return '{'+NS+'}'+x
+def xml(r): return ET.tostring(r,encoding='utf-8',xml_declaration=True)
+def read_stl(path):
+ a=np.fromfile(path,dtype=np.dtype([('n','<f4',3),('v','<f4',(3,3)),('attr','<u2')]),offset=84)
+ v,inv=np.unique(a['v'].reshape(-1,3),axis=0,return_inverse=True)
+ return v.astype(float), inv.reshape(-1,3)
+def centre(v):
+ lo=v.min(0); hi=v.max(0); return v-(lo+hi)/2, (hi-lo)/2
+def geom_for(name, width, test):
+ v,f=read_stl(ROOT/('v2/'+name+('Test' if test else str(width))+'.stl'))
+ if not test: v[:,:2]=v[:,:2]@np.array([[1,1],[-1,1]])/np.sqrt(2)
+ v,half=centre(v)
+ return v,f,half
+
+# Reuse the precise Bambu production-extension package structure.
+def mesh_xml(src,v,f):
+ r=ET.fromstring(src);r.set('xmlns:BambuStudio','http://schemas.bambulab.com/package/2021')
+ mesh=r.find('.//'+tag('mesh')); oldv=mesh.find(tag('vertices'));oldf=mesh.find(tag('triangles'))
+ oldv.clear();oldf.clear()
+ for x,y,z in v: ET.SubElement(oldv,tag('vertex'),dict(x=format(x,'.10g'),y=format(y,'.10g'),z=format(z,'.10g')))
+ for a,b,c in f: ET.SubElement(oldf,tag('triangle'),dict(v1=str(a),v2=str(b),v3=str(c)))
+ return xml(r)
+
+def source_meta(r,key,value):
+ m=next((x for x in r.findall(tag('metadata')) if x.get('name')==key),None)
+ if m is None: m=ET.Element(tag('metadata'),{'name':key});r.insert(0,m)
+ m.text=value
+
+def png(img):
+ buf=io.BytesIO();img.save(buf,format='PNG');return buf.getvalue()
+def plate_render(v,f):
+ im=Image.new('RGBA',(512,512),(0,0,0,0));draw=ImageDraw.Draw(im)
+ draw.rounded_rectangle((12,12,500,500),radius=15,fill=(61,67,73,255),outline=(95,103,111,255),width=2)
+ for n in range(1,18):
+  x=12+n*488/18;draw.line((x,12,x,500),fill=(76,82,88,255));draw.line((12,x,500,x),fill=(76,82,88,255))
+ t=v[f]; nz=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])[:,2]
+ inds=np.where(nz>1e-6)[0]; inds=inds[np.argsort(t[inds,:,2].mean(1))]
+ for i in inds:
+  tri=t[i]; shade=round(0.72+0.28*(tri[:,2].mean()+v[:,2].max())/(2*v[:,2].max()),3)
+  color=tuple(int(x*shade) for x in (166,218,73))+(255,)
+  points=[(256+x*488/180,256-y*488/180) for x,y,z in tri]
+  draw.polygon(points,fill=color)
+ return im
+def cover(ims, labels):
+ im=Image.new('RGB',(510,680),(244,246,246)); d=ImageDraw.Draw(im)
+ for i,(pic,label) in enumerate(zip(ims,labels)):
+  p=pic.resize((290,290));im.paste(p,(110,24+330*i),p);d.text((110,318+330*i), label,fill=(35,40,43))
+ return im
+def create(filename,widths,test=False):
+ names=['Base','Lid']
+ labels=['Base scoop','Lid lip'] if test else [f'{name} - 10 x {w} x 2 mm' for name,w in zip(names,widths)]
+ with zipfile.ZipFile(SRC) as src:
+  data={n:src.read(n) for n in src.namelist() if not n.startswith('Auxiliaries/Model Pictures/') and not n.startswith('Auxiliaries/Profile Pictures/')}
+ r=ET.fromstring(data['3D/3dmodel.model']);r.set('xmlns:BambuStudio','http://schemas.bambulab.com/package/2021')
+ title='V2 centre section - lip and thumb scoop' if test else f'D&D dice box V2 - lip, scoop, embedded 10x{widths[0]}x2 magnets'
+ source_meta(r,'Title',title)
+ source_meta(r,'Description',('Two mating centre sections on a single plate. No magnets or pause.' if test else 'Continuous tapered lip and thumb cutout; four enclosed magnet cavities per half; original dice wells and lid detail retained.')+' Original: Nollva, Cool D&D Dice-Set Container (Beginner Friendly), https://makerworld.com/en/models/980387, CC BY 4.0. Dice icons: Lonnie Tapscott, CC BY 3.0. Pause markers must be confirmed in slice preview.')
+ source_meta(r,'ProfileTitle','A1 mini 0.20mm - lip and scoop test' if test else 'A1 mini 0.20mm - embedded magnet pause')
+ source_meta(r,'ProfileDescription','V2 alignment redesign. No supports. Verify pause before magnet roof on full size parts only.')
+ source_meta(r,'ModificationDate','2026-12-26')
+ for m in list(r.findall(tag('metadata'))):
+  if m.get('name') in ['DesignerCover','ProfileCover','DesignProfileId','DesignModelId']:
+   r.remove(m)
+ items=r.findall('.//'+tag('item'))
+ conf=ET.fromstring(data['Metadata/model_settings.config'])
+ # Old assembly transforms referred to the previous coordinate frame.
+ for a in conf.findall('assemble'):conf.remove(a)
+ pics=[]
+ geometries=[]
+ for i,(name,w,it) in enumerate(zip(names,widths,items)):
+  v,f,half=geom_for(name,w,test); geometries.append((v,f,half))
+  # plate 2 has a global X offset of 216 mm in original Bambu project.
+  tx=90 if test else 90+216*i;ty=65+50*i if test else 90;tz=half[2]
+  it.set('transform',f'1 0 0 0 1 0 0 0 1 {tx} {ty} {tz:.10g}')
+  model=f'3D/Objects/object_{i+2}.model'
+  data[model]=mesh_xml(data[model],v,f)
+  obj=conf.findall('object')[i]
+  for md in obj.findall('.//metadata'):
+   if md.get('key')=='name':md.set('value',labels[i])
+  plate=conf.findall('plate')[i]
+  for md in list(plate.findall('metadata')):
+   if md.get('key')=='plater_name':md.set('value',labels[i])
+   if md.get('key')=='pick_file':plate.remove(md)
+  pic=plate_render(v,f);pics.append(pic)
+  for k in ['plate','plate_no_light','top']:data[f'Metadata/{k}_{i+1}.png']=png(pic)
+  data.pop(f'Metadata/pick_{i+1}.png',None)
+ if test:
+  p1,p2=conf.findall('plate');p1.append(p2.find('model_instance'));conf.remove(p2)
+  p1.find("metadata[@key='plater_name']").set('value','Lip and scoop fit test')
+  v0,f0,_=geometries[0];v1,f1,_=geometries[1]
+  pic=plate_render(np.vstack([v0-[0,25,0],v1+[0,25,0]]),np.vstack([f0,f1+len(v0)]))
+  for k in ['plate','plate_no_light','top']:
+   data[f'Metadata/{k}_1.png']=png(pic);data.pop(f'Metadata/{k}_2.png')
+ data['3D/3dmodel.model']=xml(r)
+ data['Metadata/model_settings.config']=xml(conf)
+ # Keep the original project settings unchanged.
+ settings=json.loads(data['Metadata/project_settings.config'])
+ assert settings['print_sequence']=='by layer' and settings['enable_support']=='0'
+ assert settings['layer_height']=='0.2' and settings['initial_layer_print_height']=='0.2'
+ pause=ET.Element('custom_gcodes_per_layer')
+ for i in range(2):
+  plate=ET.SubElement(pause,'plate');ET.SubElement(plate,'plate_info',id=str(i+1))
+  ET.SubElement(plate,'layer',top_z='4.0' if test else '16.0',type='1',extruder='1',color='',extra='',gcode=settings['machine_pause_gcode'])
+  ET.SubElement(plate,'mode',value='SingleExtruder')
+ if not test:data['Metadata/custom_gcode_per_layer.xml']=xml(pause)
+ im=cover(pics,labels)
+ for n,sz in [('thumbnail_3mf',(180,240)),('thumbnail_middle',(510,680)),('thumbnail_small',(141,188))]:
+  data[f'Auxiliaries/.thumbnails/{n}.png']=png(im.resize(sz))
+ path=OUT/filename
+ with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+  for n,b in data.items():z.writestr(n,b)
+ # Verify the real archive's exact mesh topology and placement, pause schema.
+ with zipfile.ZipFile(path) as z:
+  assert z.testzip() is None
+  for n in z.namelist():
+   if n.endswith(('.xml','.model','.rels')):ET.fromstring(z.read(n))
+  rr=ET.fromstring(z.read('3D/3dmodel.model'))
+  for i,(v,f,half) in enumerate(geometries):
+   mr=ET.fromstring(z.read(f'3D/Objects/object_{i+2}.model'))
+   vv=np.array([[float(t.get(k)) for k in ['x','y','z']] for t in mr.findall('.//'+tag('vertex'))])
+   ff=np.array([[int(t.get(k)) for k in ['v1','v2','v3']] for t in mr.findall('.//'+tag('triangle'))])
+   assert np.allclose(vv,v,atol=1e-7) and np.array_equal(ff,f)
+   t=vv[ff]
+   ed=np.concatenate([ff[:,[0,1]],ff[:,[1,2]],ff[:,[2,0]]])
+   _,cnt=np.unique(np.sort(ed,axis=1),axis=0,return_counts=True);assert np.all(cnt==2)
+   _,lab=connected_components(coo_matrix((np.ones(len(ed)),(ed[:,0],ed[:,1])),shape=(len(vv),len(vv))),directed=False)
+   volumes=[]; cavity_heights=[]
+   for j in np.unique(lab):
+    a=t[lab[ff[:,0]]==j]
+    volume=np.einsum('ij,ij->i',a[:,0],np.cross(a[:,1],a[:,2])).sum()/6;volumes.append(volume)
+    if volume<0:cavity_heights.append([a[:,:,2].min()+half[2],a[:,:,2].max()+half[2]])
+   assert sum(x>0 for x in volumes)==1 and sum(x<0 for x in volumes)==(0 if test else 4)
+   if not test:assert np.allclose(cavity_heights, [1.6,3.8] if test else [13.6,15.8],atol=1e-5)
+   item=rr.findall('.//'+tag('item'))[i];tr=np.array([float(s) for s in item.get('transform').split()]);placed=vv@tr[:9].reshape(3,3)+tr[9:];placed[:,0]-=0 if test else 216*i
+   assert placed[:,:2].min()>0 and placed[:,:2].max()<180 and abs(placed[:,2].min())<1e-6
+   print(path.name,labels[i], 'plate bounds',placed.min(0),placed.max(0),'shell volumes',np.round(volumes,2),'pockets',cavity_heights)
+  if not test:
+   ps=ET.fromstring(z.read('Metadata/custom_gcode_per_layer.xml'))
+   assert [el.get('id') for el in ps.findall('.//plate_info')]==['1','2']
+   assert all(el.get('type')=='1' and el.get('gcode')=='M400 U1' and el.get('top_z')==('4.0' if test else '16.0') for el in ps.findall('.//layer'))
+  else:assert 'Metadata/custom_gcode_per_layer.xml' not in z.namelist()
+  assert z.read('Metadata/project_settings.config')==zipfile.ZipFile(SRC).read('Metadata/project_settings.config')
+ print('OK',path)
+create('Dice_Box_V2_10x3x2_Embedded.3mf',[3,3])
+create('Dice_Box_V2_10x4x2_Embedded.3mf',[4,4])
+create('Lip_and_Scoop_Test.3mf',[3,4],True)
