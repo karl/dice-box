@@ -28,6 +28,56 @@ STL outputs. Default parameters are for the A1 mini and the two existing magnet
 sizes. The verification step compares the outputs against the legacy V16
 reference, so it is intentionally a regression test of the **default** values.
 
+## Live preview in VS Code
+
+Use Python 3.12 and the **OCP CAD Viewer** extension along with Microsoft's
+Python extension. For an Intel Mac, use the x86-64/universal Python installer
+from [python.org](https://www.python.org/downloads/macos/) or an existing
+Homebrew Python 3.12. From the repository root:
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r cad/requirements-preview.txt
+```
+
+Open the repository folder in VS Code and select `.venv/bin/python` via
+**Python: Select Interpreter**. In the OCP CAD Viewer sidebar, use its Library
+Manager to install the matching `ocp_vscode` Python package into this environment.
+Avoid the build123d Quickstart upgrade because the project targets 0.10.0.
+Open the CAD Viewer from Viewer Manager; keep it open. See the
+[official installation instructions](https://bernhard-42.github.io/ocp_viewer_docs/viewers/ocp_vscode/installation/).
+
+Then, in the VS Code integrated terminal (with the virtual environment active):
+
+```sh
+python cad/preview.py --part base --watch
+```
+
+The model appears in the viewer next to the code. Save any Python file in
+`cad/` to refresh it. Each update builds the real CAD solids in a fresh process,
+so edits to imported modules are picked up; no STEP, STL or 3MF files are written.
+Errors appear in the terminal and the watcher keeps running. Ctrl+C stops it.
+Reconstruction takes time, especially the detailed engraving; use a plain lid or
+a single part while working on mechanical dimensions.
+
+Other useful views (add `--watch` to any command):
+
+```sh
+python cad/preview.py --part fit --dice
+python cad/preview.py --part base --dice
+python cad/preview.py --part lid
+python cad/preview.py --part open --plain
+python cad/preview.py --part closed
+python cad/preview.py --part base --magnets 3
+```
+
+When more than one viewer is running, add `--port PORT` with the port shown
+in the VS Code OCP status bar. The preview does not replace the build and
+validation steps when you're ready to export print files. See the setup above
+for the full requirements.
+
 ## Modify the design
 
 Edit [parameters.py](parameters.py) and rerun the build. All units are mm.
