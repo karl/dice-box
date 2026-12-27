@@ -1,6 +1,10 @@
 import bpy, math, os
 from mathutils import Vector
 
+ultra = os.environ.get("DICE_FIT_ULTRA") == "1"
+folder = "fit-ultra" if ultra else "fit-lite"
+prefix = "V16-FitUltra-" if ultra else "V16-FitLite-"
+
 b = bpy.ops
 b.object.select_all(action="SELECT")
 b.object.delete(use_global=False)
@@ -84,17 +88,18 @@ def render(n, pos, span, ht, target):
     cam.data.ortho_scale = span
     aim(cam, target)
     sc.render.resolution_y = ht
-    sc.render.filepath = os.path.abspath("renders/V16-FitLite-" + n + ".png")
+    sc.render.filepath = os.path.abspath("renders/" + prefix + n + ".png")
     b.render.render(write_still=True)
 
 
-sc.cycles.samples = 8
-sc.render.resolution_x = 1580
+sc.cycles.samples = 12 if ultra else 8
+sc.cycles.use_denoising = False
+sc.render.resolution_x = 1100 if ultra else 1580
 col = (0.032, 0.125, 0.139)
 
-imp("BaseTest", col, .024, w=.045,folder="fit-lite")
-imp("LoreanTest", col, -.024, w=.045,folder="fit-lite")
-render("Empty",(.10,-.18,.25),.132,1000,(0,0,.006))
+imp("BaseTest", col, .024, w=.045,folder=folder)
+imp("LoreanTest", col, -.024, w=.045,folder=folder)
+render("Empty",(.10,-.18,.18 if ultra else .25),.132,1000,(0,0,.006))
 for i,n in enumerate(["D4","D6","D8","D10","Percentile","D12","D20"]):
     imp(n,(.14,.055,.38),y=.024 if i<3 else -.024,x=.05225 if i<3 else -.03675,z=-.0082 if i<3 else -.0064,w=.58)
 render("Seated",(.10,-.18,.25),.132,1000,(0,0,.009))

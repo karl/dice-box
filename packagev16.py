@@ -37,11 +37,11 @@ def centre(v):
     return v - (lo + hi) / 2, (hi - lo) / 2
 
 
-def geom_for(name, width, test, lite=False):
+def geom_for(name, width, test, lite=False, ultra=False):
     v, f = read_stl(
         ROOT
         / (
-            ("fit-lite/" if lite else "v16/")
+            ("fit-ultra/" if ultra else "fit-lite/" if lite else "v16/")
             + (design if name == "Lid" else name)
             + ("Test" if test else str(width))
             + ".stl"
@@ -126,7 +126,9 @@ def cover(ims, labels):
     return im
 
 
-def create(filename, widths, test=False, lite=False):
+def create(filename, widths, test=False, lite=False, ultra=False):
+    assert not ultra or (test and lite)
+    spacing = 36 if ultra else 50
     names = ["Base", "Lid"]
     labels = (
         ["D4 - D6 - D8", "D10 - Percentile - D12 - D20"]
@@ -147,12 +149,12 @@ def create(filename, widths, test=False, lite=False):
         if test
         else f"D&D dice box CopperCrown - {design} engraving, embedded 10x{widths[0]}x2 magnets"
     )
-    source_meta(r, "Title", "Lorean lightweight dice fit test" if lite else title)
+    source_meta(r, "Title", "Lorean ultralight dice fit test" if ultra else "Lorean lightweight dice fit test" if lite else title)
     source_meta(
         r,
         "Description",
         (
-            ("Seven shaped wells with shortened walls and floor bridges. No ruler stops, magnets or pause." if lite else "Seven shaped wells and ruler stops on a single plate. No magnets or pause.")
+            ("Seven shaped wells with tapered underside, one mm nominal margins and fast 0.20 mm PLA settings. No ruler stops, magnets or pause." if ultra else "Seven shaped wells with shortened walls and floor bridges. No ruler stops, magnets or pause." if lite else "Seven shaped wells and ruler stops on a single plate. No magnets or pause.")
             if test
             else "Flush outer lip, 0.2 mm hidden clearance and external thumb grip; four enclosed magnet cavities per half; point-down D4 and fitted dice wells without scoops and Copper Crown lid."
         )
@@ -162,7 +164,7 @@ def create(filename, widths, test=False, lite=False):
         r,
         "ProfileTitle",
         (
-            ("A1 mini 0.20mm - lightweight fit test" if lite else "A1 mini 0.20mm - dice and ruler test")
+            ("A1 mini 0.20mm - ultralight fit test" if ultra else "A1 mini 0.20mm - lightweight fit test" if lite else "A1 mini 0.20mm - dice and ruler test")
             if test
             else "A1 mini 0.20mm - embedded magnet pause"
         ),
@@ -170,9 +172,9 @@ def create(filename, widths, test=False, lite=False):
     source_meta(
         r,
         "ProfileDescription",
-        f"CopperCrown {design} engraving. Fitted dice pockets. Check pauses for full-size parts.",
+        ("Two walls, 5% rectilinear infill, three top and bottom layers. Unsliced fit test." if ultra else f"CopperCrown {design} engraving. Fitted dice pockets. Check pauses for full-size parts."),
     )
-    source_meta(r, "ModificationDate", "2026-12-26")
+    source_meta(r, "ModificationDate", "2026-12-27" if ultra else "2026-12-26")
     for m in list(r.findall(tag("metadata"))):
         if m.get("name") in [
             "DesignerCover",
@@ -189,11 +191,11 @@ def create(filename, widths, test=False, lite=False):
     pics = []
     geometries = []
     for i, (name, w, it) in enumerate(zip(names, widths, items)):
-        v, f, half = geom_for(name, w, test, lite)
+        v, f, half = geom_for(name, w, test, lite, ultra)
         geometries.append((v, f, half))
         # plate 2 has a global X offset of 216 mm in original Bambu project.
         tx = 90 if test else 90 + 216 * i
-        ty = 65 + 50 * i if test else 90
+        ty = (90 + spacing * (i - 0.5) if ultra else 65 + 50 * i) if test else 90
         tz = half[2]
         it.set("transform", f"1 0 0 0 1 0 0 0 1 {tx} {ty} {tz:.10g}")
         model = f"3D/Objects/object_{i+2}.model"
@@ -221,14 +223,14 @@ def create(filename, widths, test=False, lite=False):
         v0, f0, _ = geometries[0]
         v1, f1, _ = geometries[1]
         pic = plate_render(
-            np.vstack([v0 - [0, 25, 0], v1 + [0, 25, 0]]), np.vstack([f0, f1 + len(v0)])
+            np.vstack([v0 - [0, spacing/2, 0], v1 + [0, spacing/2, 0]]), np.vstack([f0, f1 + len(v0)])
         )
         for k in ["plate", "plate_no_light", "top"]:
             data[f"Metadata/{k}_1.png"] = png(pic)
             data.pop(f"Metadata/{k}_2.png")
     data["3D/3dmodel.model"] = xml(r)
     data["Metadata/model_settings.config"] = xml(conf)
-    # Keep the original project settings unchanged.
+    # Only the disposable ultralight test uses the faster process settings.
     settings = json.loads(data["Metadata/project_settings.config"])
     assert (
         settings["print_sequence"] == "by layer" and settings["enable_support"] == "0"
@@ -237,6 +239,16 @@ def create(filename, widths, test=False, lite=False):
         settings["layer_height"] == "0.2"
         and settings["initial_layer_print_height"] == "0.2"
     )
+    if ultra:
+        settings.update(
+            wall_loops="2",
+            sparse_infill_density="5%",
+            sparse_infill_pattern="rectilinear",
+            top_shell_layers="3",
+            top_shell_thickness="0.6",
+            bottom_shell_layers="3",
+        )
+        data["Metadata/project_settings.config"] = json.dumps(settings, indent=2).encode()
     pause = ET.Element("custom_gcodes_per_layer")
     for i in range(2):
         plate = ET.SubElement(pause, "plate")
@@ -347,9 +359,18 @@ def create(filename, widths, test=False, lite=False):
             )
         else:
             assert "Metadata/custom_gcode_per_layer.xml" not in z.namelist()
-        assert z.read("Metadata/project_settings.config") == zipfile.ZipFile(SRC).read(
-            "Metadata/project_settings.config"
-        )
+        if ultra:
+            actual = json.loads(z.read("Metadata/project_settings.config"))
+            assert actual == settings
+            assert actual["layer_height"] == "0.2" and actual["wall_loops"] == "2"
+            assert actual["sparse_infill_density"] == "5%"
+            assert actual["sparse_infill_pattern"] == "rectilinear"
+            assert actual["top_shell_layers"] == actual["bottom_shell_layers"] == "3"
+            assert actual["enable_support"] == "0"
+        else:
+            assert z.read("Metadata/project_settings.config") == zipfile.ZipFile(SRC).read(
+                "Metadata/project_settings.config"
+            )
     print("OK", path)
 
 

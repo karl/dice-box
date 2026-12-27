@@ -2,7 +2,7 @@
 
 ## V16 · Lorean’s Copper Crown
 
-[Print the lightweight fit test first](projects/Lorean_V16_Fit_Lite.3mf) · [Open the iPhone preview](renders/V16-Lorean.usdz) · [Inspect the engraving](renders/Lorean-Crown-Detail.png)
+[Print the ultralight fit test first](projects/Lorean_V16_Fit_Ultra.3mf) · [Open the iPhone preview](renders/V16-Lorean.usdz) · [Inspect the engraving](renders/Lorean-Crown-Detail.png)
 
 ![Copper Crown exterior](renders/Lorean-Crown.png)
 ![Flat V16 base and engraved lid](renders/V16-Fitted.png)
@@ -13,12 +13,46 @@ The one-piece PLA base has seven shaped pockets in one flat surface. The D4 sits
 
 | File | Contents |
 |---|---|
+| [Ultralight fit test](projects/Lorean_V16_Fit_Ultra.3mf) | Fast PLA settings, tapered pockets, no magnets or pauses |
 | [Lightweight fit test](projects/Lorean_V16_Fit_Lite.3mf) | Two compact pocket sets, no magnets or pauses |
 | [Original height gauge test](projects/Lorean_V16_Fit_Test.3mf) | Two ruler gauges on one plate, no magnets or pauses |
 | [10 × 3 × 2 mm](projects/Lorean_V16_10x3x2.3mf) | Base on plate 1, lid on plate 2, eight magnets |
 | [10 × 4 × 2 mm](projects/Lorean_V16_10x4x2.3mf) | Base on plate 1, lid on plate 2, eight magnets |
 
 Open as a project in Bambu Studio. With 0.20 mm layers, verify the pause markers at **17.4 mm for the base** and **14.6 mm for the lid** before slicing and check the toolpaths before printing. See [Printing](#printing) for polarity and insertion.
+
+### Ultralight fit test
+
+![Ultralight pocket test](renders/V16-FitUltra-Empty.png)
+
+A separate faster V16 fit test preserves the same seven contact surfaces and reference floor planes.
+It keeps the 0.20 mm layer height and 0.4 mm nozzle of the full box. The nominal
+margin around the cavity is reduced to 1 mm, and the outside of each foot is
+tapered over its bottom 3 mm. This avoids unsupported hollow ceilings. The
+two groups are connected by 0.8 mm high, 4 mm wide bridges and placed closer
+together on the single plate. No magnet cavities or insertion pauses.
+
+- Solid geometry volume: 17.66 cm³ vs 22.82 cm³ for the lightweight test
+  (22.6% less), or 54.91 cm³ for the original height gauge (67.8% less).
+- Maximum height is unchanged at 11.2 mm (56 layers at 0.2 mm).
+- Faster process: two walls, 5% rectilinear infill, three top and bottom layers,
+  0.6 mm top shell thickness, supports off. Speeds and filament profile unchanged.
+- Mesh, cavity contact surfaces, representative dice, plate bounds and
+  geometric 0.2 mm layer overhang checks passed. Actual extrusion paths,
+  sliced time and filament use have not been measured. Check Bambu Studio
+  Preview and ensure the first layers have adequate adhesion before printing.
+
+The tapered foot replaces the proposed hollow underside: small internal
+recesses would add perimeter paths and little material saving. Use the same
+fit and height checks as the lightweight test. Do not use the faster profile
+for the final magnet-equipped box.
+
+Rebuild:
+```sh
+python3 build_fit_ultra.py
+python3 package_fit_ultra.py
+DICE_FIT_ULTRA=1 blender -b --python studio_fit_lite.py
+```
 
 ### Lightweight fit test
 
