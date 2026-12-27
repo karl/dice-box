@@ -89,6 +89,20 @@ def make_lid(p,width,engrave=True,art_tools=None):
         body=solid(body.cut(*(art_tools if art_tools is not None else engraving_tools(p))),"engraved lid")
     return body
 
+def fit_mask(p, t, blank, z):
+    """Exact existing tapered footprint for one seat, before adding bridges."""
+    c=solid(t.intersect(blank),"clipped pocket")
+    points=np.array([tuple(v)[:2] for v in c.vertices()])
+    outline=MultiPoint(points).convex_hull.buffer(p.test_margin,quad_segs=6)
+    foot=outline.buffer(-p.test_taper_height*p.test_taper_slope)
+    hi=np.asarray(outline.exterior.coords[:-1])
+    low=np.asarray(foot.exterior.coords[:-1])
+    mask=polyhedron(np.vstack([np.c_[low,np.full(len(low),z)],
+         np.c_[hi,np.full(len(hi),z+p.test_taper_height)],
+         np.c_[hi,np.full(len(hi),p.mouth_z+.01)]]))
+    x0,_,x1,_=outline.bounds
+    return mask,(x0+x1)/2
+
 def make_fit_group(p,tools,idx):
     left,right,z=p.test_ranges[idx]
     centre=(left+right)/2
@@ -96,17 +110,9 @@ def make_fit_group(p,tools,idx):
     group=tools[:3] if idx==0 else tools[3:]
     masks=[]; centres=[]
     for t in group:
-        c=solid(t.intersect(blank),"clipped pocket")
-        points=np.array([tuple(v)[:2] for v in c.vertices()])
-        outline=MultiPoint(points).convex_hull.buffer(p.test_margin,quad_segs=6)
-        foot=outline.buffer(-p.test_taper_height*p.test_taper_slope)
-        hi=np.asarray(outline.exterior.coords[:-1])
-        low=np.asarray(foot.exterior.coords[:-1])
-        masks.append(polyhedron(np.vstack([np.c_[low,np.full(len(low),z)],
-             np.c_[hi,np.full(len(hi),z+p.test_taper_height)],
-             np.c_[hi,np.full(len(hi),p.mouth_z+.01)]])))
-        x0,_,x1,_=outline.bounds
-        centres.append((x0+x1)/2)
+        mask,cx=fit_mask(p,t,blank,z)
+        masks.append(mask)
+        centres.append(cx)
     masks.append(box(centres[-1]-centres[0],p.test_bridge_width,z,z+p.test_bridge_height,(centres[0]+centres[-1])/2))
     shape=solid(blank.intersect(solid(masks[0].fuse(*masks[1:]),"test mask")).cut(*group),"fit test")
     return Pos(-centre,0,-z)*shape

@@ -62,6 +62,8 @@ def build(p=Dimensions(),output=ROOT/"cad/exports",engrave=True):
         with tarfile.open(output/"Lorean_V16_CAD_STEP.tar.xz","w:xz",preset=6) as archive:
             for name in ("Base3", "Base4", "BaseTest", "LoreanTest", "Lorean3", "Lorean4", "Assembly4"):
                 archive.add(step_dir/(name+".step"),arcname=name+".step")
+    from fit_test import export_holders
+    export_holders(p, output/"fit-separate", dice, tools)
     print("Export complete",flush=True)
 
 if __name__=="__main__":

@@ -11,13 +11,40 @@ mesh-derived V16 below is unchanged.
 ![Native CAD edition](renders/V16-CAD-Fitted.png)
 
 - [Native STEP archive](cad/exports/Lorean_V16_CAD_STEP.tar.xz)
-- [CAD ultralight fit test](projects/Lorean_V16_CAD_Fit_Ultra.3mf)
+- **[Latest CAD fit test – seven separate holders](projects/Lorean_V16_CAD_Fit_Separate.3mf)**
+- [Previous connected CAD ultralight fit test](projects/Lorean_V16_CAD_Fit_Ultra.3mf)
 - [CAD – 10 × 3 × 2 mm magnets](projects/Lorean_V16_CAD_10x3x2.3mf)
 - [CAD – 10 × 4 × 2 mm magnets](projects/Lorean_V16_CAD_10x4x2.3mf)
 
 The CAD version's external profiles are a cleaned-up parametric reconstruction,
 and its internal lid ceiling is flat at the existing clearance datum.
-Physical fit remains untested. Use the ultralight gauge first.
+Physical fit remains untested. Use the separate fit holders first.
+
+### Latest fit test — separate holders
+
+![Seven independent holders](renders/V16-CAD-Fit-Separate.png)
+
+- No connecting bridges. Each holder is independently selectable and reprintable.
+- One shared D10/percentile holder; test both dice in it.
+- Two point-down D4 holders: the existing relieved seat (left) and a plain
+  triangular seat without the point or edge reliefs (right). Both have the
+  same outer mask, depth, supporting faces and mouth bevel.
+- D6, D8, D12 and D20 retain their original seats and heights.
+- Solid volume is 15.38 cm³, 12.9% less than the previous CAD ultralight
+  test. Maximum height is still 11.2 mm. The A1 mini PLA 0.20 mm profile is
+  unchanged, with no magnets or pauses; sliced time and filament are not measured.
+- [Individual native STEP solids](cad/exports/fit-separate/Lorean_V16_Fit_Separate_STEP.zip)
+  and [STL files](cad/exports/fit-separate/).
+
+![D4 comparison: relief on left, plain on right](renders/V16-CAD-Fit-D4-Comparison.png)
+
+Compare the same D4 in each holder, checking seating height and ease of removal.
+The plain seat has no extra point/ridge allowance and may bind with real dice
+or printer tolerances. Test both D10s separately in the shared holder. The full
+box remains unchanged until a physical fit test confirms a preferred D4 seat.
+
+Rebuild just the fit test: `python cad/fit_test.py`. Verify with
+`python cad/verify_fit_test.py`; live preview: `python cad/preview.py --part fit --watch`.
 
 ## V16 · Lorean’s Copper Crown
 

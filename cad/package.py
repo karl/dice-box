@@ -20,6 +20,8 @@ def package(p=Dimensions(),mesh_dir=ROOT/"cad/exports"):
         create(f"Lorean_V16_CAD_10x{w}x2.3mf",[w,w],mesh_dir=mesh_dir,
                cavity_bounds=bounds,pause_heights=pauses)
     create("Lorean_V16_CAD_Fit_Ultra.3mf",[3,4],test=True,lite=True,ultra=True,mesh_dir=mesh_dir)
+    from fit_package import package as package_fit
+    package_fit(mesh_dir/"fit-separate", p=p)
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()

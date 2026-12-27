@@ -17,7 +17,7 @@ def scene(part, width=4, plain=False, with_dice=False):
     """Create a named scene from the same solids used by build.py."""
     from build123d import Pos
     from parameters import Dimensions
-    from model import make_base, make_lid, make_fit_group, assembled_lid
+    from model import make_base, make_lid, assembled_lid
     from dice import make_seats
 
     p = Dimensions()
@@ -44,15 +44,11 @@ def scene(part, width=4, plain=False, with_dice=False):
             lid = assembled_lid(p, lid)
         add(lid, "Lid", copper)
     if part == "fit":
-        for i, (left, right, z) in enumerate(p.test_ranges):
-            y = 18 if i == 0 else -18
-            add(Pos(0, y, 0) * make_fit_group(p, tools, i),
-                "D4 / D6 / D8" if i == 0 else "D10 / percentile / D12 / D20", teal)
+        from fit_test import make_holders, layout
+        for holder in layout(make_holders(p, dice, tools)):
+            add(holder.shape, holder.name, teal)
             if with_dice:
-                indices = range(3) if i == 0 else range(3, 7)
-                for j in indices:
-                    add(Pos(-(left + right) / 2, y, -z) * dice[j],
-                        p.dice_names[j], purple)
+                add(holder.die, holder.name + " (die)", purple)
     return objects, names, colors
 
 def render(args):

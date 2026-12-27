@@ -60,11 +60,15 @@ def make_seats(p):
                 ridge=polyhedron(np.vstack([disk(.65)+tip,disk(.65)+corner,disk(.65)+tip+[0,0,h]]))
                 tool=tool.fuse(ridge)
             tool=solid(tool,"D4 seat")
-        # Flare only the last 0.8 mm of the mouth; retain the V16 seat below it.
-        upper=tool.intersect(box(p.length,p.width,p.mouth_z-p.flare_height,p.mouth_z))
-        pts=np.array([tuple(v) for v in upper.vertices()])
-        edge=pts[pts[:,2]>p.mouth_z-1e-5]
-        flare=polyhedron(np.vstack([pts,(edge[:,None,:]+disk(p.mouth_flare)).reshape(-1,3)]))
-        tool=solid(tool.fuse(flare),n+" seat")
+        tool=flare_seat(p,tool,n)
         tools.append(tool)
     return dice,tools
+
+
+def flare_seat(p, tool, name):
+    """Flare only the last 0.8 mm of the mouth, keeping its lower seat."""
+    upper=tool.intersect(box(p.length,p.width,p.mouth_z-p.flare_height,p.mouth_z))
+    pts=np.array([tuple(v) for v in upper.vertices()])
+    edge=pts[pts[:,2]>p.mouth_z-1e-5]
+    flare=polyhedron(np.vstack([pts,(edge[:,None,:]+disk(p.mouth_flare)).reshape(-1,3)]))
+    return solid(tool.fuse(flare),name+" seat")
