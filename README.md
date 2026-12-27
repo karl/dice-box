@@ -1,5 +1,28 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V19 — D20 half-turn
+
+![V19 pocket orientation from above](renders/V19-CAD-Top.png)
+
+D20 alone is rotated 180 degrees around its vertical centre axis, reversing
+the triangular floor orientation. It retains the calibrated dimensions,
+depth, centre position and longitudinal symmetry. All other pockets,
+external case geometry, lid, alignment and pause markers are unchanged.
+The nearest web at 0.15 mm below the rim remains 3.61 mm wide.
+
+- [Six-holder fit test](projects/Lorean_V19_CAD_Fit.3mf)
+- [Full box – 10 × 3 × 2 mm magnets](projects/Lorean_V19_CAD_10x3x2.3mf)
+- [Full box – 10 × 4 × 2 mm magnets](projects/Lorean_V19_CAD_10x4x2.3mf)
+- [Native base STEP files](cad/exports/v19/Lorean_V19_CAD_STEP.zip)
+- [Individual fit holder STEP files](cad/exports/v19/fit-separate/Lorean_V19_Fit_STEP.zip)
+
+![D20 close-up](renders/V19-CAD-D20.png)
+
+`flip_d20` in [parameters.py](cad/parameters.py) controls the half-turn.
+All V18 files remain available; the fit calibration itself is unchanged.
+Verify the physical fit if not already tested before committing to the full
+box. Digital revision check: `python cad/verify_v19.py`.
+
 ## V18 — symmetric, point-left dice pockets
 
 ![V18 pocket orientation from above](renders/V18-CAD-Top.png)
@@ -28,9 +51,9 @@ does not require a new size calibration, but the V17 measured-height
 corrections remain provisional pending the physical test. Print the fit test
 before the full box if that has not yet been done.
 
-Rebuild with `python cad/build.py --reuse-v16-lid`, then
-`python cad/package.py`. Verify with `python cad/verify_v18.py` and
-`python cad/verify_fit_test.py`. Prior V17 files remain available.
+Rebuild the archived V18 with `python cad/build.py --legacy-v18 --reuse-v16-lid`, then
+`python cad/package.py --legacy-v18`. Verify with `python cad/verify_v18.py` and
+`python cad/verify_fit_test.py --legacy-v18`. Prior V17 files remain available.
 
 ## V17 — calibrated to the first physical fit test
 

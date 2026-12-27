@@ -9,15 +9,15 @@ import numpy as np
 import manifold3d as m
 from build123d import import_step, Pos
 from verify import mesh
-from fit_test import make_holders, layout, OUT, LEGACY_OUT, V17_OUT
-from fit_package import PROJECT, TEMPLATE, LEGACY_PROJECT, V17_PROJECT
+from fit_test import make_holders, layout, OUT, LEGACY_OUT, V17_OUT, V18_OUT
+from fit_package import PROJECT, TEMPLATE, LEGACY_PROJECT, V17_PROJECT, V18_PROJECT
 from model import make_seats, make_fit_group
 from geometry import volume
-from parameters import Dimensions, V16, V17
+from parameters import Dimensions, V16, V17, V18
 
 def verify(p=Dimensions()):
-    output=OUT if p.revision==18 else V17_OUT if p.revision==17 else LEGACY_OUT
-    project=PROJECT if p.revision==18 else V17_PROJECT if p.revision==17 else LEGACY_PROJECT
+    output=OUT if p.revision==19 else V18_OUT if p.revision==18 else V17_OUT if p.revision==17 else LEGACY_OUT
+    project=PROJECT if p.revision==19 else V18_PROJECT if p.revision==18 else V17_PROJECT if p.revision==17 else LEGACY_PROJECT
     dice,tools=make_seats(p)
     h=make_holders(p,dice,tools)
     placed=layout(h)
@@ -104,4 +104,4 @@ def verify(p=Dimensions()):
 
 if __name__=="__main__":
     import sys
-    verify(V16 if "--legacy-v16" in sys.argv else V17 if "--legacy-v17" in sys.argv else Dimensions())
+    verify(V16 if "--legacy-v16" in sys.argv else V17 if "--legacy-v17" in sys.argv else V18 if "--legacy-v18" in sys.argv else Dimensions())

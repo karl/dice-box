@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 import tarfile
 import shutil
-from parameters import V16, V17
+from parameters import V16, V17, V18
 
 import numpy as np
 from build123d import export_step, export_stl, import_step, Compound
@@ -118,8 +118,9 @@ if __name__=="__main__":
     ap.add_argument("--output",type=Path)
     ap.add_argument("--legacy-v16",action="store_true")
     ap.add_argument("--legacy-v17",action="store_true")
+    ap.add_argument("--legacy-v18",action="store_true")
     ap.add_argument("--reuse-v16-lid",action="store_true",help="reuse archived lid ONLY if lid geometry/artwork are unchanged")
     ap.add_argument("--skip-fit",action="store_true",help="reuse an already exported fit test")
     ap.add_argument("--plain-lid",action="store_true",help="skip the Copper Crown engravings")
     args=ap.parse_args()
-    build(V16 if args.legacy_v16 else V17 if args.legacy_v17 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid)
+    build(V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid)

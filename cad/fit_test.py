@@ -8,14 +8,15 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from build123d import Pos, export_step, export_stl
-from parameters import Dimensions, V16, V17
+from parameters import Dimensions, V16, V17, V18
 from dice import make_seats, flare_seat
 from geometry import box, solid, volume
 from model import fit_mask
 
 ROOT = Path(__file__).resolve().parent.parent
 LEGACY_OUT = ROOT / "cad/exports/fit-separate"
-OUT = ROOT / "cad/exports/v18/fit-separate"
+OUT = ROOT / "cad/exports/v19/fit-separate"
+V18_OUT = ROOT / "cad/exports/v18/fit-separate"
 V17_OUT = ROOT / "cad/exports/v17/fit-separate"
 
 @dataclass
@@ -110,9 +111,10 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--legacy-v16",action="store_true")
     ap.add_argument("--legacy-v17",action="store_true")
+    ap.add_argument("--legacy-v18",action="store_true")
     args=ap.parse_args()
-    p=V16 if args.legacy_v16 else V17 if args.legacy_v17 else Dimensions()
-    output=LEGACY_OUT if args.legacy_v16 else V17_OUT if args.legacy_v17 else OUT
+    p=V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else Dimensions()
+    output=LEGACY_OUT if args.legacy_v16 else V17_OUT if args.legacy_v17 else V18_OUT if args.legacy_v18 else OUT
     holders=export_holders(p,output)
     from fit_package import package
     package(output,holders=holders,p=p)

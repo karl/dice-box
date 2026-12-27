@@ -9,7 +9,7 @@ from scipy.spatial import ConvexHull
 from shapely import Polygon
 from shapely.affinity import scale
 from build123d import import_step
-from parameters import Dimensions, V17
+from parameters import V18, V17
 from dice import make_dice
 from verify import mesh
 from geometry import volume
@@ -17,7 +17,7 @@ from model import make_seats, make_base, magnet_tools
 
 ROOT=Path(__file__).resolve().parent.parent
 EX=ROOT/"cad/exports/v18"
-p=Dimensions()
+p=V18
 
 def signed_area(vertices):
     x,y=vertices.T

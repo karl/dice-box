@@ -81,6 +81,9 @@ def make_dice(p):
             v=v*(1-reduce/span)
         if p.points_towards_d4:
             v=align_point_left(v,name)
+        if name=="D20" and p.flip_d20:
+            v=v.copy()
+            v[:,:2]*=-1  # exact half-turn about the centred local Z axis
         # Keep the intended top fixed while scaling the whole die. Explicit
         # seating-depth corrections are applied only where measured.
         result.append(v+[x,0,p.die_top-drop-v[:,2].max()])
