@@ -1,5 +1,24 @@
 # Dice box for the Bambu Lab A1 mini
 
+## Native CAD edition (build123d)
+
+The [parametric V16 rebuild](cad/README.md) generates the case, both magnetic
+closures, the seven fitted pockets, Copper Crown engraving and ultralight test
+as native OpenCascade solids without using an STL as input. Edit
+[the dimensions](cad/parameters.py) and regenerate the design. The existing
+mesh-derived V16 below is unchanged.
+
+![Native CAD edition](renders/V16-CAD-Fitted.png)
+
+- [Native STEP archive](cad/exports/Lorean_V16_CAD_STEP.tar.xz)
+- [CAD ultralight fit test](projects/Lorean_V16_CAD_Fit_Ultra.3mf)
+- [CAD – 10 × 3 × 2 mm magnets](projects/Lorean_V16_CAD_10x3x2.3mf)
+- [CAD – 10 × 4 × 2 mm magnets](projects/Lorean_V16_CAD_10x4x2.3mf)
+
+The CAD version's external profiles are a cleaned-up parametric reconstruction,
+and its internal lid ceiling is flat at the existing clearance datum.
+Physical fit remains untested. Use the ultralight gauge first.
+
 ## V16 · Lorean’s Copper Crown
 
 [Print the ultralight fit test first](projects/Lorean_V16_Fit_Ultra.3mf) · [Open the iPhone preview](renders/V16-Lorean.usdz) · [Inspect the engraving](renders/Lorean-Crown-Detail.png)

@@ -1,0 +1,58 @@
+"""All editable V16-style dimensions, in millimetres.
+
+Coordinate system: X along the seven dice, Z up from the print bed.
+Lid is defined in its print orientation and flips about X when assembled.
+"""
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Dimensions:
+    length: float = 208.9892
+    width: float = 38.932
+    half_height: float = 16.4
+    # Nominal corner bevel at the centre seam.
+    corner: float = 4.03
+    lip_height: float = 1.2
+    lip_inset: float = 1.55
+    alignment_clearance: float = 0.30  # per side
+    lip_tip_bevel: float = 0.30
+    lid_entry_bevel: float = 0.41
+    lid_roof: float = 4.4
+    cavity_length: float = 179.22
+    cavity_width: float = 32.86
+    lid_stop_depth: float = 1.4
+    headroom: float = 0.6
+    seat_clearance: float = 0.55
+    mouth_flare: float = 0.80
+    flare_height: float = 0.80
+    grip_depth: float = 1.568
+    grip_half_width: float = 25.553
+    grip_start: float = 8.979
+    grip_ramp_end: float = 10.547
+    grip_break_width: float = 54.8
+    magnet_length: float = 10.0
+    magnet_thickness: float = 2.0
+    magnet_clearance: float = 0.2
+    magnet_x: float = 97.4395
+    magnet_y: float = 10.0
+    base_magnet_roof: float = 0.4
+    lid_magnet_roof: float = 0.6
+    engraving_depth: float = 0.6
+    engraving_scale: float = 1.0
+    test_margin: float = 1.0
+    test_taper_height: float = 3.0
+    test_taper_slope: float = 0.88
+    test_bridge_height: float = 0.8
+    test_bridge_width: float = 4.0
+    # Default dice are sized by their height while resting in the selected orientation.
+    dice_names = ("D4", "D6", "D8", "D10", "Percentile", "D12", "D20")
+    dice_heights: tuple[float,...] = (17.2, 16.0, 15.2, 16.4, 16.4, 18.4, 20.0)
+    dice_centres: tuple[float,...] = (-77, -53, -28, -3, 22.5, 48.5, 76)
+    test_ranges = ((-89, -15.5, 8.2), (-15.5, 89, 6.4))
+
+    @property
+    def mouth_z(self): return self.half_height+self.lip_height
+    @property
+    def lid_plane(self): return 2*self.half_height-self.lid_roof
+    @property
+    def die_top(self): return self.lid_plane-self.headroom

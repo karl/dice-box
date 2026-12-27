@@ -37,11 +37,11 @@ def centre(v):
     return v - (lo + hi) / 2, (hi - lo) / 2
 
 
-def geom_for(name, width, test, lite=False, ultra=False):
+def geom_for(name, width, test, lite=False, ultra=False, mesh_dir=None):
     v, f = read_stl(
         ROOT
         / (
-            ("fit-ultra/" if ultra else "fit-lite/" if lite else "v16/")
+            ((str(mesh_dir).rstrip("/") + "/") if mesh_dir is not None else "fit-ultra/" if ultra else "fit-lite/" if lite else "v16/")
             + (design if name == "Lid" else name)
             + ("Test" if test else str(width))
             + ".stl"
@@ -126,8 +126,11 @@ def cover(ims, labels):
     return im
 
 
-def create(filename, widths, test=False, lite=False, ultra=False):
+def create(filename, widths, test=False, lite=False, ultra=False, mesh_dir=None, cavity_bounds=None, pause_heights=None):
     assert not ultra or (test and lite)
+    cad = mesh_dir is not None
+    cavity_bounds = cavity_bounds or ((15.0, 17.2), (12.2, 14.4))
+    pause_heights = pause_heights or (17.4, 14.6)
     spacing = 36 if ultra else 50
     names = ["Base", "Lid"]
     labels = (
@@ -174,7 +177,10 @@ def create(filename, widths, test=False, lite=False, ultra=False):
         "ProfileDescription",
         ("Two walls, 5% rectilinear infill, three top and bottom layers. Unsliced fit test." if ultra else f"CopperCrown {design} engraving. Fitted dice pockets. Check pauses for full-size parts."),
     )
-    source_meta(r, "ModificationDate", "2026-12-27" if ultra else "2026-12-26")
+    source_meta(r, "ModificationDate", "2026-12-27" if ultra or cad else "2026-12-26")
+    if cad:
+        source_meta(r, "Title", "Lorean V16 - native build123d CAD " + ("ultralight fit test" if test else f"10x{widths[0]}x2 magnets"))
+        source_meta(r, "Description", "Mesh-independent CAD rebuild of V16; test the fit before using these print projects. Original design credits in the repository README.")
     for m in list(r.findall(tag("metadata"))):
         if m.get("name") in [
             "DesignerCover",
@@ -191,7 +197,7 @@ def create(filename, widths, test=False, lite=False, ultra=False):
     pics = []
     geometries = []
     for i, (name, w, it) in enumerate(zip(names, widths, items)):
-        v, f, half = geom_for(name, w, test, lite, ultra)
+        v, f, half = geom_for(name, w, test, lite, ultra, mesh_dir)
         geometries.append((v, f, half))
         # plate 2 has a global X offset of 216 mm in original Bambu project.
         tx = 90 if test else 90 + 216 * i
@@ -256,7 +262,7 @@ def create(filename, widths, test=False, lite=False, ultra=False):
         ET.SubElement(
             plate,
             "layer",
-            top_z="4.0" if test else ("14.6" if i else "17.4"),
+            top_z="4.0" if test else f"{pause_heights[i]:.1f}",
             type="1",
             extruder="1",
             color="",
@@ -327,7 +333,7 @@ def create(filename, widths, test=False, lite=False, ultra=False):
             if not test:
                 assert np.allclose(
                     cavity_heights,
-                    [1.6, 3.8] if test else ([12.2, 14.4] if i else [15.0, 17.2]),
+                    cavity_bounds[i],
                     atol=1e-5,
                 )
             item = rr.findall(".//" + tag("item"))[i]
@@ -353,6 +359,7 @@ def create(filename, widths, test=False, lite=False, ultra=False):
         if not test:
             ps = ET.fromstring(z.read("Metadata/custom_gcode_per_layer.xml"))
             assert [el.get("id") for el in ps.findall(".//plate_info")] == ["1", "2"]
+            assert np.allclose([float(el.get("top_z")) for el in ps.findall(".//layer")], pause_heights)
             assert all(
                 el.get("type") == "1" and el.get("gcode") == "M400 U1"
                 for el in ps.findall(".//layer")
