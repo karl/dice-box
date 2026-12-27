@@ -1,5 +1,49 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V16 · Lorean’s Copper Crown
+
+[Print the fit test first](projects/Lorean_V16_Fit_Test.3mf) · [Open the iPhone preview](renders/V16-Lorean.usdz) · [Inspect the engraving](renders/Lorean-Crown-Detail.png)
+
+![Copper Crown exterior](renders/Lorean-Crown.png)
+![Flat V16 base and engraved lid](renders/V16-Fitted.png)
+
+The one-piece PLA base has seven shaped pockets in one flat surface. The D4 sits point-down on three sloping faces. There are no finger scoops, liners or removable inserts. The shallow external thumb grip, centred seam and alignment lip remain. The V11 engraved lid is unchanged. Copper and dark teal illustrate separate filament choices.
+
+### A1 mini projects
+
+| File | Contents |
+|---|---|
+| [Fit test](projects/Lorean_V16_Fit_Test.3mf) | Two ruler gauges on one plate, no magnets or pauses |
+| [10 × 3 × 2 mm](projects/Lorean_V16_10x3x2.3mf) | Base on plate 1, lid on plate 2, eight magnets |
+| [10 × 4 × 2 mm](projects/Lorean_V16_10x4x2.3mf) | Base on plate 1, lid on plate 2, eight magnets |
+
+Open as a project in Bambu Studio. With 0.20 mm layers, verify the pause markers at **17.4 mm for the base** and **14.6 mm for the lid** before slicing and check the toolpaths before printing. See [Printing](#printing) for polarity and insertion.
+
+### Checking the fit
+
+Place the D4, D6 and D8 in the shorter tray. Place the D10, percentile die, D12 and D20 in the longer tray. Rest a straight ruler across the raised stops on each tray. It should clear every die without rocking. Check that each die lifts out easily. If a die lifts the ruler, adjust its seat before printing the full case.
+
+The target is 0.6 mm of headroom. Assumed resting heights in the order above are 17.2, 16, 15.2, 16.4, 16.4, 18.4 and 20 mm. Real dice vary. The digital model passed collision checks. Physical fit, noise and magnetic hold remain untested.
+
+[Gauge layout](renders/V16-Gauges.png) · [Pocket detail](renders/V16-Detail.png) · [Dice seated](renders/V16-Seated.png)
+
+### Rebuild V16
+
+Use Python 3.12 from the repository root. The scripts regenerate the versioned outputs. The lid and base both use the tracked V5 meshes. The original project template is in upload/. Files named for dice are sizing models used for verification and rendering.
+
+~~~sh
+python3 -m pip install -r requirements-v16.txt
+python3 lid16.py
+python3 build16.py
+python3 check16.py
+python3 packagev16.py
+python3 verify16.py
+~~~
+
+Run `python3 mobile16.py` to regenerate the USDZ and `blender -b --python studio16.py` to render the interior previews.
+
+## Previous design · V5
+
 V5 restores the original shallow thumb recess across both halves and removes the corner spikes. The lid's outer lip seats in the base and stops behind the grip. The flush seam stays centred.
 
 ![Closed V5 case](renders/V5-Closed.png)
