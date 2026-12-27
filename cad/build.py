@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 import tarfile
 import shutil
-from parameters import V16, V17, V18, V19
+from parameters import V16, V17, V18, V19, V20
 
 import numpy as np
 from build123d import export_step, export_stl, import_step, Compound
@@ -78,6 +78,8 @@ def build_calibrated(p,output,engrave=True,skip_fit=False,reuse_v16_lid=False):
     dice,tools=make_seats(p)
     print("Generated calibrated dice and seats",flush=True)
     # Explicit opt-in: use only if the lid dimensions and artwork are unchanged.
+    if reuse_v16_lid and p.revision>=21:
+        raise ValueError("The compact V21 needs a newly generated lid")
     reuse=reuse_v16_lid and engrave
     art=engraving_tools(p) if engrave and not reuse else None
     with TemporaryDirectory() as tmp:
@@ -120,8 +122,9 @@ if __name__=="__main__":
     ap.add_argument("--legacy-v17",action="store_true")
     ap.add_argument("--legacy-v18",action="store_true")
     ap.add_argument("--legacy-v19",action="store_true")
+    ap.add_argument("--legacy-v20",action="store_true")
     ap.add_argument("--reuse-v16-lid",action="store_true",help="reuse archived lid ONLY if lid geometry/artwork are unchanged")
     ap.add_argument("--skip-fit",action="store_true",help="reuse an already exported fit test")
     ap.add_argument("--plain-lid",action="store_true",help="skip the Copper Crown engravings")
     args=ap.parse_args()
-    build(V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else V19 if args.legacy_v19 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid)
+    build(V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else V19 if args.legacy_v19 else V20 if args.legacy_v20 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid)

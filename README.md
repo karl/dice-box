@@ -1,5 +1,38 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V21 — compact Copper Crown dice box
+
+![V21 seated dice from above](renders/V21-CAD-Top.png)
+![V21 seated dice, angled](renders/V21-CAD-Angle.png)
+
+Closed size **180 × 33 × 29.6 mm** (34.1% smaller bounding volume than V20).
+The seven calibrated V20 cavities are translated, not scaled or rotated.
+The full projected D4 and D20 end clearances are 11.08 and 11.09 mm respectively.
+The centre seam, thumb opening and alignment lip are retained. The lid roof
+is 2.8 mm thick and the 0.6 mm recessed Copper Crown art is uniformly scaled
+to 80% to fit the compact face.
+
+Both 10 × 3 × 2 and 10 × 4 × 2 magnet versions retain four concealed
+cavities per half; magnet centres are moved inward to protect the corner walls.
+New pause markers for 0.20 mm layers: **15.8 mm base, 13.0 mm lid**.
+Verify the pauses and cavity roofs in Bambu Studio Preview before printing.
+
+- [Full box – 10 × 3 × 2 mm magnets](projects/Lorean_V21_CAD_10x3x2.3mf)
+- [Full box – 10 × 4 × 2 mm magnets](projects/Lorean_V21_CAD_10x4x2.3mf)
+- [Six-holder fit test](projects/Lorean_V21_CAD_Fit.3mf) — identical V20
+  contact geometry and test height. No need to reprint unaffected holders.
+- [Native STEP files (base and lid)](cad/exports/v21/Lorean_V21_CAD_STEP.zip)
+- [Individual fit-holder STEP files](cad/exports/v21/fit-separate/Lorean_V21_Fit_STEP.zip)
+- [Empty base, above](renders/V21-CAD-Empty-Top.png) · [Closed lid](renders/V21-CAD-Closed.png)
+
+V21 preserves the V20 nominal lid clearances, including the 0.1 mm CAD
+reference clearance at the D10/percentile. The intended real-dice headroom
+is 0.6 mm. The closest modelled dice (D4/D6) have about 1.8 mm gap in X;
+check both actual dice and removal before committing to the final box.
+The physical fit and magnetic holding force remain untested in V21.
+Verify digitally with `python cad/verify_v21.py` and `python cad/verify_fit_test.py`.
+Fit tests retain their 22 mm target height above the test bed.
+
 ## V20 — second physical fit corrections
 
 ![V20 calibrated base](renders/V20-CAD-Top.png)

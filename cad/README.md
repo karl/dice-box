@@ -1,6 +1,15 @@
-# Lorean V20 – calibrated, symmetric parametric build123d edition
+# Lorean V21 – compact calibrated parametric build123d edition
 
-The current default dimensions incorporate the first physical fit feedback.
+V21 reduces the exterior to 180 × 33 × 29.6 mm (34.1% smaller closed
+bounding volume than V20). The calibrated seats are rigidly translated
+along X and down 1.6 mm, preserving their shape and depth relative to the
+rim. Both end dice have 11.1 mm projected clearance. The alignment lip,
+centred seam and four magnets per half remain; magnet centres move inward.
+The lid roof is 2.8 mm and the 0.6 mm engraving is scaled to 80%.
+The updated pause markers are 15.8 mm base and 13.0 mm lid.
+The compact parts still need physical validation.
+
+The fit calibration incorporates the first and second physical test feedback.
 V18 aligns each pointed pocket towards the D4 end, with its symmetry axis
 on the long centreline. The D6 is kept square. The V17 dimensions and Z
 seat corrections are unchanged; only XY rotations and recentring are applied.
@@ -20,39 +29,38 @@ Python 3.12 recommended. From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r cad/requirements.txt
-python cad/build.py --reuse-v16-lid
+python cad/build.py
 python cad/package.py
 python cad/verify_fit_test.py
-python cad/verify_v20.py
+python cad/verify_v21.py
 # Optional, with Blender installed:
-blender -b --python cad/render_v20.py
+blender -b --python cad/render_v21.py
 ```
 
-The V20 exports are in `cad/exports/v20/`; packaging writes two full-case
-magnet variants and a six-holder fit test. The checked-in V20 build used the unchanged V16 native lid. Use
-`--reuse-v16-lid` only while its dimensions and artwork are unchanged; omit
-that flag to rebuild the lid from source.
-The V20 archive contains the new base STEP solids. The V16 archive contains
-the unchanged lid STEP. All earlier projects remain available; `--legacy-v16`
-`--legacy-v17`, `--legacy-v18` and `--legacy-v19` on build.py, package.py and fit_test.py reproduce the
-archived revisions.
-`python cad/verify.py` checks the archived V16 exports, and
-`python cad/verify_fit_test.py --legacy-v16` checks the previous comparison.
+The V21 exports are in `cad/exports/v21/`; packaging writes two full-case
+magnet variants and a six-holder fit test. The compact lid must be rebuilt,
+so do not use `--reuse-v16-lid` for V21. Both bases and lids are included in
+the V21 native STEP archive. Earlier versions remain available:
+`--legacy-v16`, `--legacy-v17`, `--legacy-v18`, `--legacy-v19` and
+`--legacy-v20` reproduce archived dimensions. For V17–V20 use
+`--reuse-v16-lid` when building the unchanged full-size lid.
+Run the matching historical regression script against the corresponding
+archived files.
 
-## Latest fit test (V20)
+## Latest fit test (V21)
 
-[Print project](../projects/Lorean_V20_CAD_Fit.3mf) •
-[Individual STEP files](exports/v20/fit-separate/Lorean_V20_Fit_STEP.zip)
+[Print project](../projects/Lorean_V21_CAD_Fit.3mf) •
+[Individual STEP files](exports/v21/fit-separate/Lorean_V21_Fit_STEP.zip)
 
 Six independent solids, rotated to match the full case: plain point-down D4, D6, D8, shared D10/percentile,
 D12 and D20. The width reductions are 0, 1.8, 1.5, 1.5, 1.5, 0.5 and
 0.5 mm in the maximum nominal horizontal span, with proportional scaling
 to preserve die facet angles. D4 is lowered 1.9 mm from the original nominal
-height based on the first physical measurement. V20 raises D10 and its
+height based on the first physical measurement. V20 raised D10 and its
 matching percentile seat by 0.5 mm and D20 by 1.0 mm from V19 (the updated
 D20 drop is 0.1 mm). These corrections apply to the full case and gauges.
 
-All gauges share a 5.8 mm case-coordinate floor datum, making the target
+The V21 gauges share a 4.2 mm case-coordinate floor datum (1.6 mm lower than V20), making the target
 actual top height 22 mm and common holder rim height 11.8 mm. The virtual
 reference D4/D20 sit lower by the corrections, since the modeled dice do
 not account for all of the real-die deviations. The D10/percentile reference tops are now 22.5 mm on the test, though

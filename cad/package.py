@@ -3,7 +3,7 @@ import argparse
 import os
 import sys
 from pathlib import Path
-from parameters import Dimensions, V16, V17, V18, V19
+from parameters import Dimensions, V16, V17, V18, V19, V20
 
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
@@ -33,5 +33,6 @@ if __name__=="__main__":
     ap.add_argument("--legacy-v17",action="store_true")
     ap.add_argument("--legacy-v18",action="store_true")
     ap.add_argument("--legacy-v19",action="store_true")
+    ap.add_argument("--legacy-v20",action="store_true")
     args=ap.parse_args()
-    package(V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else V19 if args.legacy_v19 else Dimensions(),mesh_dir=args.mesh_dir.resolve() if args.mesh_dir else None)
+    package(V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else V19 if args.legacy_v19 else V20 if args.legacy_v20 else Dimensions(),mesh_dir=args.mesh_dir.resolve() if args.mesh_dir else None)

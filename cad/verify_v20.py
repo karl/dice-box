@@ -8,7 +8,7 @@ import numpy as np
 import manifold3d as m
 from shapely import Polygon
 from build123d import import_step
-from parameters import Dimensions, V19
+from parameters import V20, V19
 from dice import make_dice
 from verify import mesh
 from verify_v18 import signed_area, verify_mouths
@@ -17,7 +17,7 @@ from verify_v19 import object_mesh, diff
 ROOT=Path(__file__).resolve().parent.parent
 PREV=ROOT/"cad/exports/v19"
 EX=ROOT/"cad/exports/v20"
-p=Dimensions()
+p=V20
 raises=(0.,0.,0.,.5,.5,0.,1.)
 
 def hole_at(part,z,x):
