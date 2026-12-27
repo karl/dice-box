@@ -1,4 +1,4 @@
-"""All editable V21 compact calibrated dimensions, in millimetres.
+"""All editable V22 compact calibrated dimensions, in millimetres.
 
 Coordinate system: X along the seven dice, Z up from the print bed.
 Lid is defined in its print orientation and flips about X when assembled.
@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 
 @dataclass(frozen=True)
 class Dimensions:
-    revision: int = 21
+    revision: int = 22
     points_towards_d4: bool = True
     flip_d20: bool = True  # rotate D20 180 degrees about its vertical axis
     length: float = 180.0
@@ -50,7 +50,7 @@ class Dimensions:
     # Default dice are sized by their height while resting in the selected orientation.
     dice_names = ("D4", "D6", "D8", "D10", "Percentile", "D12", "D20")
     dice_heights: tuple[float,...] = (17.2, 16.0, 15.2, 16.4, 16.4, 18.4, 20.0)
-    dice_centres: tuple[float,...] = (-69.8, -51.6, -29.1, -8.0, 15.1, 40.0, 66.8)
+    dice_centres: tuple[float,...] = (-70.8, -51.6, -29.1, -8.0, 15.1, 40.0, 66.8)
     # First physical fit feedback: total reduction of nominal maximum
     # horizontal span (not per side); apply uniformly to preserve facet angles.
     width_reductions: tuple[float,...] = (0.0, 1.8, 1.5, 1.5, 1.5, 0.5, 0.5)
@@ -79,6 +79,7 @@ class Dimensions:
 
 
 # Keep previous parameter sets available for archived projects.
+V21 = Dimensions(revision=21, dice_centres=(-69.8, -51.6, -29.1, -8.0, 15.1, 40.0, 66.8))
 V20 = Dimensions(revision=20, length=208.9892, width=38.932, half_height=16.4,
                  lid_roof=4.4, cavity_length=179.22, cavity_width=32.86,
                  grip_start=8.979, grip_ramp_end=10.547, magnet_x=97.4395,

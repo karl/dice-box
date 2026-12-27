@@ -22,7 +22,8 @@ V17_PROJECT = ROOT/"projects/Lorean_V17_CAD_Fit.3mf"
 V18_PROJECT = ROOT/"projects/Lorean_V18_CAD_Fit.3mf"
 V19_PROJECT = ROOT/"projects/Lorean_V19_CAD_Fit.3mf"
 V20_PROJECT = ROOT/"projects/Lorean_V20_CAD_Fit.3mf"
-PROJECT = ROOT/"projects/Lorean_V21_CAD_Fit.3mf"
+V21_PROJECT = ROOT/"projects/Lorean_V21_CAD_Fit.3mf"
+PROJECT = ROOT/"projects/Lorean_V22_CAD_Fit.3mf"
 IDENTITY = "1 0 0 0 1 0 0 0 1 0 0 0"
 
 def uuid(key):

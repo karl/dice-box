@@ -8,7 +8,7 @@ import numpy as np
 from shapely import Polygon
 from shapely.affinity import scale
 from build123d import import_step, Pos
-from parameters import Dimensions, V20
+from parameters import V21, V20
 from dice import make_dice, make_seats
 from geometry import box, volume
 from model import check_pair, magnet_tools
@@ -18,7 +18,7 @@ from verify_v19 import object_mesh
 
 ROOT=Path(__file__).resolve().parent.parent
 EX=ROOT/"cad/exports/v21"
-p=Dimensions()
+p=V21
 
 def verify():
     prior,current=make_dice(V20),make_dice(p)

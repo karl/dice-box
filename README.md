@@ -1,5 +1,31 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V22 — more space between the D4 and D6
+
+![V22 seated dice from above](renders/V22-CAD-Top.png)
+![V22 seated dice, angled](renders/V22-CAD-Angle.png)
+
+The compact 180 × 33 × 29.6 mm box is unchanged. Move only the D4
+1 mm towards the left end; its projected gap to the D6 grows from 1.98
+to 2.98 mm. Its end clearance is 10.08 mm. The nominal D4 point is now
+0.58 mm from the inner lid end wall; a full 2 mm shift would intersect
+the wall. The D4 seat remains point-down, with unchanged shape and depth.
+The lid, engraving, magnets, lip, thumb grip, all other pockets and magnet
+pause markers remain exactly as in V21. Check actual D4 fit and clearance
+before committing to the full print.
+
+- [Full box – 10 × 3 × 2 mm magnets](projects/Lorean_V22_CAD_10x3x2.3mf)
+- [Full box – 10 × 4 × 2 mm magnets](projects/Lorean_V22_CAD_10x4x2.3mf)
+- [Six-holder fit test](projects/Lorean_V22_CAD_Fit.3mf) — same individual
+  holder geometry as V21; no reprint needed solely for this change.
+- [Native base STEP files](cad/exports/v22/Lorean_V22_CAD_STEP.zip)
+  and [unchanged V21 lid STEP files](cad/exports/v21/Lorean_V21_CAD_STEP.zip)
+- [Empty base, above](renders/V22-CAD-Empty-Top.png)
+
+Build with `python cad/build.py --reuse-v21-lid`, package with
+`python cad/package.py`, verify with `python cad/verify_v22.py`.
+Pause markers remain **15.8 mm base, 13.0 mm lid** at 0.20 mm layers.
+
 ## V21 — compact Copper Crown dice box
 
 ![V21 seated dice from above](renders/V21-CAD-Top.png)

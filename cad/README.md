@@ -1,4 +1,8 @@
-# Lorean V21 – compact calibrated parametric build123d edition
+# Lorean V22 – compact calibrated parametric build123d edition
+
+V22 shifts the D4 pocket 1 mm toward the left end, increasing the D4/D6
+gap to 2.98 mm while keeping the existing compact boundaries and lid.
+All other geometry is unchanged.
 
 V21 reduces the exterior to 180 × 33 × 29.6 mm (34.1% smaller closed
 bounding volume than V20). The calibrated seats are rigidly translated
@@ -29,28 +33,29 @@ Python 3.12 recommended. From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r cad/requirements.txt
-python cad/build.py
+python cad/build.py --reuse-v21-lid
 python cad/package.py
 python cad/verify_fit_test.py
-python cad/verify_v21.py
+python cad/verify_v22.py
 # Optional, with Blender installed:
-blender -b --python cad/render_v21.py
+blender -b --python cad/render_v22.py
 ```
 
-The V21 exports are in `cad/exports/v21/`; packaging writes two full-case
-magnet variants and a six-holder fit test. The compact lid must be rebuilt,
-so do not use `--reuse-v16-lid` for V21. Both bases and lids are included in
-the V21 native STEP archive. Earlier versions remain available:
+The V22 exports are in `cad/exports/v22/`; packaging writes two full-case
+magnet variants and a six-holder fit test. The V22 archive contains updated
+bases; use the unchanged V21 native STEP archive for the lids. Use
+`--reuse-v21-lid` only for the unchanged compact lid, otherwise regenerate
+it from source. Earlier versions remain available:
 `--legacy-v16`, `--legacy-v17`, `--legacy-v18`, `--legacy-v19` and
-`--legacy-v20` reproduce archived dimensions. For V17–V20 use
+`--legacy-v20` and `--legacy-v21` reproduce archived dimensions. For V17–V20 use
 `--reuse-v16-lid` when building the unchanged full-size lid.
 Run the matching historical regression script against the corresponding
 archived files.
 
-## Latest fit test (V21)
+## Latest fit test (V22)
 
-[Print project](../projects/Lorean_V21_CAD_Fit.3mf) •
-[Individual STEP files](exports/v21/fit-separate/Lorean_V21_Fit_STEP.zip)
+[Print project](../projects/Lorean_V22_CAD_Fit.3mf) •
+[Individual STEP files](exports/v22/fit-separate/Lorean_V22_Fit_STEP.zip)
 
 Six independent solids, rotated to match the full case: plain point-down D4, D6, D8, shared D10/percentile,
 D12 and D20. The width reductions are 0, 1.8, 1.5, 1.5, 1.5, 0.5 and
