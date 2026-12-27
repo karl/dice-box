@@ -1,4 +1,4 @@
-"""All editable V17 calibrated dimensions, in millimetres.
+"""All editable V18 calibrated dimensions, in millimetres.
 
 Coordinate system: X along the seven dice, Z up from the print bed.
 Lid is defined in its print orientation and flips about X when assembled.
@@ -7,7 +7,8 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Dimensions:
-    revision: int = 17
+    revision: int = 18
+    points_towards_d4: bool = True
     length: float = 208.9892
     width: float = 38.932
     half_height: float = 16.4
@@ -74,6 +75,7 @@ class Dimensions:
         return None if self.fit_target_height is None else self.die_top-self.fit_target_height
 
 
-# Keep the exact previous parameters available for the archived V16 projects.
-V16 = Dimensions(revision=16,width_reductions=(0.,)*7, seat_drops=(0.,)*7,
+# Keep previous parameter sets available for archived projects.
+V17 = Dimensions(revision=17, points_towards_d4=False)
+V16 = Dimensions(revision=16, points_towards_d4=False,width_reductions=(0.,)*7, seat_drops=(0.,)*7,
                  plain_d4=False, fit_target_height=None)

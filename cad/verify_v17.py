@@ -5,7 +5,7 @@ from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 import numpy as np
 from build123d import import_step, Pos
-from parameters import Dimensions, V16
+from parameters import V17, V16
 from dice import make_dice
 from verify import mesh
 from geometry import volume
@@ -13,7 +13,7 @@ from model import make_seats, make_base, magnet_tools
 
 ROOT=Path(__file__).resolve().parent.parent
 EX=ROOT/"cad/exports/v17"
-p=Dimensions()
+p=V17
 
 def verify():
     old,new=make_dice(V16),make_dice(p)

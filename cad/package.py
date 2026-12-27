@@ -3,13 +3,13 @@ import argparse
 import os
 import sys
 from pathlib import Path
-from parameters import Dimensions, V16
+from parameters import Dimensions, V16, V17
 
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 
 def package(p=Dimensions(),mesh_dir=None):
-    mesh_dir=Path(mesh_dir or (ROOT/"cad/exports/v17" if p.revision==17 else ROOT/"cad/exports"))
+    mesh_dir=Path(mesh_dir or (ROOT/f"cad/exports/v{p.revision}" if p.revision>=17 else ROOT/"cad/exports"))
     version=f"V{p.revision}"
     os.chdir(ROOT)
     from packagev16 import create
@@ -30,5 +30,6 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--mesh-dir",type=Path)
     ap.add_argument("--legacy-v16",action="store_true")
+    ap.add_argument("--legacy-v17",action="store_true")
     args=ap.parse_args()
-    package(V16 if args.legacy_v16 else Dimensions(),mesh_dir=args.mesh_dir.resolve() if args.mesh_dir else None)
+    package(V16 if args.legacy_v16 else V17 if args.legacy_v17 else Dimensions(),mesh_dir=args.mesh_dir.resolve() if args.mesh_dir else None)

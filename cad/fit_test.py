@@ -8,14 +8,15 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from build123d import Pos, export_step, export_stl
-from parameters import Dimensions, V16
+from parameters import Dimensions, V16, V17
 from dice import make_seats, flare_seat
 from geometry import box, solid, volume
 from model import fit_mask
 
 ROOT = Path(__file__).resolve().parent.parent
 LEGACY_OUT = ROOT / "cad/exports/fit-separate"
-OUT = ROOT / "cad/exports/v17/fit-separate"
+OUT = ROOT / "cad/exports/v18/fit-separate"
+V17_OUT = ROOT / "cad/exports/v17/fit-separate"
 
 @dataclass
 class Holder:
@@ -37,14 +38,17 @@ def make_holders(p, dice=None, tools=None):
         (5, "D12", "D12", False),
         (6, "D20", "D20", False),
     ]
-    if p.revision==17:
+    if p.revision>=17:
         specs=[specs[1] if p.plain_d4 else specs[0]]+specs[2:]
     out = []
     for i,key,name,plain in specs:
         left,right,z=p.test_ranges[0 if i<3 else 1]
         if p.fit_floor is not None:
             z=p.fit_floor
-        blank=box(right-left,30.6,z,p.mouth_z,(left+right)/2)
+        # Independent holders no longer need the archived group boundaries.
+        # With rotated points, those could clip the D20 test holder at the end.
+        blank=(box(60,60,z,p.mouth_z,p.dice_centres[i]) if p.revision>=18
+               else box(right-left,30.6,z,p.mouth_z,(left+right)/2))
         mask,_=fit_mask(p,tools[i],blank,z)
         tool=flare_seat(p,dice[i],"D4 plain") if plain and not p.plain_d4 else tools[i]
         shape=solid(blank.intersect(mask).cut(tool),name)
@@ -90,7 +94,7 @@ def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     holders=make_holders(p,dice,tools)
     with TemporaryDirectory() as tmp:
-        with ZipFile(output/("Lorean_V17_Fit_STEP.zip" if p.revision==17 else "Lorean_V16_Fit_Separate_STEP.zip"),"w",ZIP_DEFLATED,compresslevel=6) as z:
+        with ZipFile(output/(f"Lorean_V{p.revision}_Fit_STEP.zip" if p.revision>=17 else "Lorean_V16_Fit_Separate_STEP.zip"),"w",ZIP_DEFLATED,compresslevel=6) as z:
             for h in holders:
                 path=output/(h.key+".stl")
                 assert export_stl(h.shape,path,tolerance=.005,angular_tolerance=.1)
@@ -105,9 +109,10 @@ if __name__=="__main__":
     import argparse
     ap=argparse.ArgumentParser()
     ap.add_argument("--legacy-v16",action="store_true")
+    ap.add_argument("--legacy-v17",action="store_true")
     args=ap.parse_args()
-    p=V16 if args.legacy_v16 else Dimensions()
-    output=LEGACY_OUT if args.legacy_v16 else OUT
+    p=V16 if args.legacy_v16 else V17 if args.legacy_v17 else Dimensions()
+    output=LEGACY_OUT if args.legacy_v16 else V17_OUT if args.legacy_v17 else OUT
     holders=export_holders(p,output)
     from fit_package import package
     package(output,holders=holders,p=p)

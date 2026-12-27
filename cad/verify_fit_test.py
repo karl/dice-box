@@ -9,15 +9,15 @@ import numpy as np
 import manifold3d as m
 from build123d import import_step, Pos
 from verify import mesh
-from fit_test import make_holders, layout, OUT, LEGACY_OUT
-from fit_package import PROJECT, TEMPLATE, LEGACY_PROJECT
+from fit_test import make_holders, layout, OUT, LEGACY_OUT, V17_OUT
+from fit_package import PROJECT, TEMPLATE, LEGACY_PROJECT, V17_PROJECT
 from model import make_seats, make_fit_group
 from geometry import volume
-from parameters import Dimensions, V16
+from parameters import Dimensions, V16, V17
 
 def verify(p=Dimensions()):
-    output=OUT if p.plain_d4 else LEGACY_OUT
-    project=PROJECT if p.plain_d4 else LEGACY_PROJECT
+    output=OUT if p.revision==18 else V17_OUT if p.revision==17 else LEGACY_OUT
+    project=PROJECT if p.revision==18 else V17_PROJECT if p.revision==17 else LEGACY_PROJECT
     dice,tools=make_seats(p)
     h=make_holders(p,dice,tools)
     placed=layout(h)
@@ -63,6 +63,16 @@ def verify(p=Dimensions()):
             assert part.status()==m.Error.NoError and len(part.decompose())==1,holder.key
             stl=mesh(output/(holder.key+".stl"))
             assert len(stl.decompose())==1
+            if p.revision>=18:
+                # The independently rotated pockets must have a continuous
+                # top rim, not an opening clipped by the old group bounds.
+                from shapely import Polygon
+                from shapely.affinity import scale
+                loops=stl.slice(holder.shape.bounding_box().max.Z-.15).to_polygons()
+                assert len(loops)==2,(holder.key,len(loops))
+                a,b=sorted([Polygon(x) for x in loops],key=lambda poly:poly.area,reverse=True)
+                assert a.exterior.distance(b.exterior)>.8,holder.key
+                assert b.hausdorff_distance(scale(b,xfact=1,yfact=-1,origin=(0,0)))<.015,holder.key
             assert abs(stl.volume()-part.volume())<.02
             assert abs(holder.shape.volume-stl.volume())<.25
             trans=np.array(list(map(float,item.get("transform").split())))
@@ -82,7 +92,7 @@ def verify(p=Dimensions()):
             print(holder.key,"closed mesh, plate bounds, overhang OK",round(worst,6),flush=True)
         for a,b in combinations(parts,2):
             assert max(b[0]-a[3],a[0]-b[3],b[1]-a[4],a[1]-b[4])>=6.99
-    with TemporaryDirectory() as tmp, ZipFile(output/("Lorean_V17_Fit_STEP.zip" if p.plain_d4 else "Lorean_V16_Fit_Separate_STEP.zip")) as z:
+    with TemporaryDirectory() as tmp, ZipFile(output/(f"Lorean_V{p.revision}_Fit_STEP.zip" if p.revision>=17 else "Lorean_V16_Fit_Separate_STEP.zip")) as z:
         assert z.testzip() is None
         for holder in h:
             path=Path(tmp)/(holder.key+".step")
@@ -94,4 +104,4 @@ def verify(p=Dimensions()):
 
 if __name__=="__main__":
     import sys
-    verify(V16 if "--legacy-v16" in sys.argv else Dimensions())
+    verify(V16 if "--legacy-v16" in sys.argv else V17 if "--legacy-v17" in sys.argv else Dimensions())

@@ -35,18 +35,52 @@ def disk(r,n=24):
     t=np.arange(n)*2*np.pi/n
     return np.c_[np.cos(t)*r,np.sin(t)*r,np.zeros(n)]
 
+def align_point_left(v, name):
+    """Align the symmetry axis of the seated face with the case's X axis.
+
+    The D4 rests point-down, so use its top triangle; all other pointed
+    dice use the down-facing triangle, pentagon, or kite. For the D10
+    align the sharp tip of the kite, not its broad opposite corner.
+    D6 stays square with its sides parallel to the case.
+    This is an XY rotation and translation, never a rescale or Z change.
+    """
+    if name=="D6":
+        return v
+    z=v[:,2].max() if name=="D4" else v[:,2].min()
+    face=v[abs(v[:,2]-z)<1e-4,:2]
+    face=face[ConvexHull(face).vertices]
+    centre=face.mean(0)
+    if name in ("D10","Percentile"):
+        def corner_angle(i):
+            u=face[i-1]-face[i]
+            w=face[(i+1)%len(face)]-face[i]
+            return np.arccos(np.clip(np.dot(u,w)/np.linalg.norm(u)/np.linalg.norm(w),-1,1))
+        point=face[min(range(len(face)),key=corner_angle)]
+    else:
+        # Equivalent corners on a regular contact face; use the closest
+        # leftward one for a small, deterministic rotation.
+        point=face[np.argmin(face[:,0])]
+    direction=point-centre
+    theta=np.pi-np.arctan2(direction[1],direction[0])
+    rotated=Rotation.from_rotvec([0.,0.,theta]).apply(v)
+    # Keep the full footprint centred on its existing nominal XY location.
+    rotated[:,:2]-=(rotated[:,:2].min(0)+rotated[:,:2].max(0))/2
+    return rotated
+
 def make_dice(p):
     verts=[orient(v,h) for v,h in zip(canonical_vertices(),p.dice_heights)]
     verts[0]=verts[0][:,[1,0,2]]
     verts[0][:,2]=p.dice_heights[0]-verts[0][:,2]
     verts[1][:,0]*=-1
     result=[]
-    for v,x,drop,reduce in zip(verts,p.dice_centres,p.seat_drops,p.width_reductions):
+    for name,v,x,drop,reduce in zip(p.dice_names,verts,p.dice_centres,p.seat_drops,p.width_reductions):
         span=max(np.ptp(v[:,0]),np.ptp(v[:,1]))
         if not 0 <= reduce < span:
             raise ValueError("Invalid die width reduction")
         if reduce:
             v=v*(1-reduce/span)
+        if p.points_towards_d4:
+            v=align_point_left(v,name)
         # Keep the intended top fixed while scaling the whole die. Explicit
         # seating-depth corrections are applied only where measured.
         result.append(v+[x,0,p.die_top-drop-v[:,2].max()])

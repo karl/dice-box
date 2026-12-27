@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 import tarfile
 import shutil
-from parameters import V16
+from parameters import V16, V17
 
 import numpy as np
 from build123d import export_step, export_stl, import_step, Compound
@@ -23,8 +23,8 @@ def export_shape(shape,name,stl_dir,step_dir):
     print(name, f"{shape.volume:.2f} mm³", shape.bounding_box(),flush=True)
 
 def build(p=Dimensions(),output=None,engrave=True,skip_fit=False,reuse_v16_lid=False):
-    output=Path(output or (ROOT/"cad/exports/v17" if p.revision==17 else ROOT/"cad/exports"))
-    if p.revision==17:
+    output=Path(output or (ROOT/f"cad/exports/v{p.revision}" if p.revision>=17 else ROOT/"cad/exports"))
+    if p.revision>=17:
         return build_calibrated(p,output,engrave,skip_fit,reuse_v16_lid)
     output=Path(output)
     output.mkdir(parents=True,exist_ok=True)
@@ -73,7 +73,7 @@ def build(p=Dimensions(),output=None,engrave=True,skip_fit=False,reuse_v16_lid=F
     print("Export complete",flush=True)
 
 def build_calibrated(p,output,engrave=True,skip_fit=False,reuse_v16_lid=False):
-    """Export V17 with fresh bases. Reuse the unchanged native default lid."""
+    """Export calibrated revision with fresh bases. Reuse the unchanged native default lid."""
     output.mkdir(parents=True,exist_ok=True)
     dice,tools=make_seats(p)
     print("Generated calibrated dice and seats",flush=True)
@@ -102,7 +102,7 @@ def build_calibrated(p,output,engrave=True,skip_fit=False,reuse_v16_lid=False):
             export_shape(b,"Base"+str(w),output,step_dir)
         # Updated bases in the archive; the default V16 lid STEP remains in
         # the V16 native archive. Include custom lids if generated anew.
-        with ZipFile(output/"Lorean_V17_CAD_STEP.zip","w",ZIP_DEFLATED,compresslevel=6) as z:
+        with ZipFile(output/f"Lorean_V{p.revision}_CAD_STEP.zip","w",ZIP_DEFLATED,compresslevel=6) as z:
             for f in sorted(step_dir.glob("*.step")):
                 if not reuse or f.stem.startswith("Base"):
                     z.write(f,f.name)
@@ -111,14 +111,15 @@ def build_calibrated(p,output,engrave=True,skip_fit=False,reuse_v16_lid=False):
     if not skip_fit:
         from fit_test import export_holders
         export_holders(p,output/"fit-separate",dice,tools)
-    print("V17 calibrated exports complete",flush=True)
+    print(f"V{p.revision} calibrated exports complete",flush=True)
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--output",type=Path)
     ap.add_argument("--legacy-v16",action="store_true")
+    ap.add_argument("--legacy-v17",action="store_true")
     ap.add_argument("--reuse-v16-lid",action="store_true",help="reuse archived lid ONLY if lid geometry/artwork are unchanged")
     ap.add_argument("--skip-fit",action="store_true",help="reuse an already exported fit test")
     ap.add_argument("--plain-lid",action="store_true",help="skip the Copper Crown engravings")
     args=ap.parse_args()
-    build(V16 if args.legacy_v16 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid)
+    build(V16 if args.legacy_v16 else V17 if args.legacy_v17 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid)

@@ -1,7 +1,10 @@
-# Lorean V17 – calibrated parametric build123d edition
+# Lorean V18 – calibrated, symmetric parametric build123d edition
 
 The current default dimensions incorporate the first physical fit feedback.
-The model constructs native OpenCascade solids; the previous V16 settings,
+V18 aligns each pointed pocket towards the D4 end, with its symmetry axis
+on the long centreline. The D6 is kept square. The V17 dimensions and Z
+seat corrections are unchanged; only XY rotations and recentring are applied.
+The model constructs native OpenCascade solids; the previous V16 and V17 settings,
 sources and print projects remain available.
 
 ## Install and rebuild
@@ -15,27 +18,28 @@ python -m pip install -r cad/requirements.txt
 python cad/build.py --reuse-v16-lid
 python cad/package.py
 python cad/verify_fit_test.py
-python cad/verify_v17.py
+python cad/verify_v18.py
 # Optional, with Blender installed:
-blender -b --python cad/render_v17.py
+blender -b --python cad/render_v18.py
 ```
 
-The V17 exports are in `cad/exports/v17/`; packaging writes two full-case
-magnet variants and a six-holder fit test. The checked-in V17 build used the unchanged V16 native lid. Use
+The V18 exports are in `cad/exports/v18/`; packaging writes two full-case
+magnet variants and a six-holder fit test. The checked-in V18 build used the unchanged V16 native lid. Use
 `--reuse-v16-lid` only while its dimensions and artwork are unchanged; omit
 that flag to rebuild the lid from source.
-The V17 archive contains the new base STEP solids. The V16 archive contains
+The V18 archive contains the new base STEP solids. The V16 archive contains
 the unchanged lid STEP. All earlier projects remain available; `--legacy-v16`
-on build.py, package.py and fit_test.py reproduces the previous revision.
+and `--legacy-v17` on build.py, package.py and fit_test.py reproduce the
+archived revisions.
 `python cad/verify.py` checks the archived V16 exports, and
 `python cad/verify_fit_test.py --legacy-v16` checks the previous comparison.
 
-## Latest fit test (V17)
+## Latest fit test (V18)
 
-[Print project](../projects/Lorean_V17_CAD_Fit.3mf) •
-[Individual STEP files](exports/v17/fit-separate/Lorean_V17_Fit_STEP.zip)
+[Print project](../projects/Lorean_V18_CAD_Fit.3mf) •
+[Individual STEP files](exports/v18/fit-separate/Lorean_V18_Fit_STEP.zip)
 
-Six independent solids: plain point-down D4, D6, D8, shared D10/percentile,
+Six independent solids, rotated to match the full case: plain point-down D4, D6, D8, shared D10/percentile,
 D12 and D20. The width reductions are 0, 1.8, 1.5, 1.5, 1.5, 0.5 and
 0.5 mm in the maximum nominal horizontal span, with proportional scaling
 to preserve die facet angles. D4 is lowered 1.9 mm from the original nominal
@@ -54,6 +58,11 @@ python cad/fit_test.py
 python cad/verify_fit_test.py
 python cad/preview.py --part fit --watch
 ```
+
+The orientation is controlled by `points_towards_d4` in parameters.py.
+The test holders use independent bounds so the rotation cannot open the D20
+side wall. The native and packaged base symmetry checks include the actual
+mesh mouth loops, pocket separation, rigid die geometry, lid fit and pauses.
 
 ## Live preview in VS Code
 
@@ -113,6 +122,7 @@ Edit [parameters.py](parameters.py) and rerun the build. All units are mm.
 |---|---|
 | Exterior size | `length`, `width`, `half_height`, `corner` |
 | Dice sizes and spacing | `dice_heights`, `dice_centres`, `width_reductions` |
+| Pocket orientation | `points_towards_d4` |
 | Measured seating calibration | `seat_drops`, `plain_d4` |
 | Common test height | `fit_target_height` |
 | Pocket lateral clearance / lid headroom | `seat_clearance`, `headroom` |

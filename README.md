@@ -1,5 +1,37 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V18 — symmetric, point-left dice pockets
+
+![V18 pocket orientation from above](renders/V18-CAD-Top.png)
+
+The seven pocket styles are arranged symmetrically along the box's long
+centreline. The D4, D8, D10, percentile, D12 and D20 each have a point
+facing the D4 end; the square D6 remains aligned with the case sides.
+All V17 calibrated die sizes, facet angles and Z depths are retained.
+The actual mouth outlines are mirrored across the centreline; the
+smallest separating wall at 0.15 mm below the rim is 4.09 mm.
+The lid, outer shell, alignment lip, magnets and pauses are unchanged.
+
+- **[V18 separate fit test](projects/Lorean_V18_CAD_Fit.3mf)** — six independent holders; 22 mm seated height target; same fit geometry as V17, rotated.
+- [Full box – 10 × 3 × 2 mm magnets](projects/Lorean_V18_CAD_10x3x2.3mf)
+- [Full box – 10 × 4 × 2 mm magnets](projects/Lorean_V18_CAD_10x4x2.3mf)
+- [Native base STEP files](cad/exports/v18/Lorean_V18_CAD_STEP.zip)
+- [Individual fit holders (STEP)](cad/exports/v18/fit-separate/Lorean_V18_Fit_STEP.zip)
+
+![V18 open box](renders/V18-CAD-Case.png)
+
+![V18 separate fit holders](renders/V18-CAD-Fit.png)
+
+Fit-test holders are rotated to match the case; the old group boundary
+has been removed so the D20 maintains a continuous outer wall. Orientation
+does not require a new size calibration, but the V17 measured-height
+corrections remain provisional pending the physical test. Print the fit test
+before the full box if that has not yet been done.
+
+Rebuild with `python cad/build.py --reuse-v16-lid`, then
+`python cad/package.py`. Verify with `python cad/verify_v18.py` and
+`python cad/verify_fit_test.py`. Prior V17 files remain available.
+
 ## V17 — calibrated to the first physical fit test
 
 **[Print this six-holder fit test](projects/Lorean_V17_CAD_Fit.3mf)**
@@ -47,8 +79,8 @@ The default lid STEP remains in the V16 native CAD archive. As before, confirm
 magnet pauses at 17.4 mm (base) and 14.6 mm (lid) in Bambu Studio.
 Physical fit of the calibrated revision is not yet verified.
 
-Edit [parameters.py](cad/parameters.py). Rebuild only the test with
-`python cad/fit_test.py`, or preview with `python cad/preview.py --part fit --watch`.
+Edit [parameters.py](cad/parameters.py). Rebuild only the previous test with
+`python cad/fit_test.py --legacy-v17`; the default live preview now shows V18.
 
 ## V16 native CAD edition (build123d)
 
