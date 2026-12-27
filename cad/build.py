@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 import tarfile
 import shutil
-from parameters import V16, V17, V18, V19, V20, V21
+from parameters import V16, V17, V18, V19, V20, V21, V22
 
 import numpy as np
 from build123d import export_step, export_stl, import_step, Compound
@@ -113,10 +113,17 @@ def build_calibrated(p,output,engrave=True,skip_fit=False,reuse_v16_lid=False,re
             export_shape(b,"Base"+str(w),output,step_dir)
         # Updated bases in the archive; the default V16 lid STEP remains in
         # the V16 native archive. Include custom lids if generated anew.
-        with ZipFile(output/f"Lorean_V{p.revision}_CAD_STEP.zip","w",ZIP_DEFLATED,compresslevel=6) as z:
-            for f in sorted(step_dir.glob("*.step")):
-                if not reuse or f.stem.startswith("Base"):
-                    z.write(f,f.name)
+        if p.revision>=23:
+            # Textured B-reps contain thousands of small planar faces. XZ
+            # compresses repetitive STEP entity tables far better than ZIP.
+            with tarfile.open(output/f"Lorean_V{p.revision}_CAD_STEP.tar.xz","w:xz",preset=9) as archive:
+                for f in sorted(step_dir.glob("*.step")):
+                    archive.add(f,arcname=f.name)
+        else:
+            with ZipFile(output/f"Lorean_V{p.revision}_CAD_STEP.zip","w",ZIP_DEFLATED,compresslevel=6) as z:
+                for f in sorted(step_dir.glob("*.step")):
+                    if not reuse or f.stem.startswith("Base"):
+                        z.write(f,f.name)
         for d,n in zip(dice,p.dice_names):
             assert export_stl(d,output/(n+".stl"),tolerance=.005)
     if not skip_fit:
@@ -133,9 +140,11 @@ if __name__=="__main__":
     ap.add_argument("--legacy-v19",action="store_true")
     ap.add_argument("--legacy-v20",action="store_true")
     ap.add_argument("--legacy-v21",action="store_true")
+    ap.add_argument("--legacy-v22",action="store_true")
     ap.add_argument("--reuse-v21-lid",action="store_true",help="reuse the identical compact V21 lid")
     ap.add_argument("--reuse-v16-lid",action="store_true",help="reuse archived lid ONLY if lid geometry/artwork are unchanged")
     ap.add_argument("--skip-fit",action="store_true",help="reuse an already exported fit test")
     ap.add_argument("--plain-lid",action="store_true",help="skip the Copper Crown engravings")
     args=ap.parse_args()
-    build(V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else V19 if args.legacy_v19 else V20 if args.legacy_v20 else V21 if args.legacy_v21 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid,reuse_v21_lid=args.reuse_v21_lid)
+    build(V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else V19 if args.legacy_v19 else V20 if args.legacy_v20 else V21 if args.legacy_v21 else V22 if args.legacy_v22 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid,reuse_v21_lid=args.reuse_v21_lid)
+

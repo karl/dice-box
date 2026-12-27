@@ -1,5 +1,40 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V23 — continuous honeycomb texture
+
+![V23 front and end](renders/V23-Honeycomb-Front.jpg)
+
+[Rear view](renders/V23-Honeycomb-Back.jpg) · [Corner detail](renders/V23-Honeycomb-Corner.jpg) · [End detail](renders/V23-Honeycomb-End.jpg)
+
+V23 engraves a continuous honeycomb into the existing compact V22 box.
+The circumference is filled with an integer number of cells (5.481 mm
+across flats at the centre seam), 1.1 mm V-grooves, and 0.45 mm maximum
+horizontal depth. The lattice continues over the chamfered corners and
+both ends, and aligns between the base and assembled lid. Grooves fade
+over 0.9 mm beside the thin mating seam and 0.7 mm beside each print-bed
+face. The top engraving, bottom face, original thumb scoop and hidden
+mating surfaces are retained. The hexagons distort naturally on the bevels.
+
+**180 × 33 × 29.6 mm**, same V22 calibrated pockets and magnet locations.
+Digital verification found no pocket changes, no collisions, intact
+magnet cavities and a minimum sampled lid rim thickness of 0.80 mm.
+The 0.20 mm layer pause markers remain **15.8 mm base, 13.0 mm lid**.
+The V23 projects are unsliced; confirm layer paths, wall thickness and
+the magnet pauses in Bambu Studio. Physical texture quality has not been tested.
+
+- [Full box – 10 × 3 × 2 mm magnets](projects/Lorean_V23_CAD_10x3x2.3mf)
+- [Full box – 10 × 4 × 2 mm magnets](projects/Lorean_V23_CAD_10x4x2.3mf)
+- [Six-holder fit test](projects/Lorean_V23_CAD_Fit.3mf) — identical V22 fit geometry; no reprint needed solely for texture.
+- [Native STEP archive](cad/exports/v23/Lorean_V23_CAD_STEP.tar.xz)
+
+Rebuild using `python cad/build.py`, `python cad/package.py`,
+`python cad/verify_v23.py`. Edit `texture_cell`, `texture_width`,
+`texture_depth` and the fade distances in `cad/parameters.py`.
+Set `honeycomb=False` to restore the V22 smooth exterior. The texture
+is real B-rep geometry, not a material or image map; allow extra CAD
+rebuild time. The V22 design remains reproducible via `--legacy-v22`.
+
+
 ## V22 — more space between the D4 and D6
 
 ![V22 seated dice from above](renders/V22-CAD-Top.png)
@@ -22,8 +57,8 @@ before committing to the full print.
   and [unchanged V21 lid STEP files](cad/exports/v21/Lorean_V21_CAD_STEP.zip)
 - [Empty base, above](renders/V22-CAD-Empty-Top.png)
 
-Build with `python cad/build.py --reuse-v21-lid`, package with
-`python cad/package.py`, verify with `python cad/verify_v22.py`.
+Build with `python cad/build.py --legacy-v22 --reuse-v21-lid`, package with
+`python cad/package.py --legacy-v22`, verify with `python cad/verify_v22.py`.
 Pause markers remain **15.8 mm base, 13.0 mm lid** at 0.20 mm layers.
 
 ## V21 — compact Copper Crown dice box
@@ -407,3 +442,4 @@ The V2 STLs in v2/ use 3 or 4 to indicate magnet width in millimetres. The earli
 ## Credits
 
 Based on [Cool D&D Dice-Set Container (Beginner Friendly)](https://makerworld.com/en/models/980387) by Nollva, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original A1 mini profile by Little Printy. Upstream designs [434601](https://www.printables.com/model/434601) and [428297](https://www.printables.com/model/428297). Polyhedral dice icons by Lonnie Tapscott via The Noun Project, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes include enclosed magnet pockets, placement and pause metadata, test pieces, the lip and scoop.
+

@@ -8,7 +8,7 @@ import manifold3d as m
 from shapely import Polygon
 from shapely.affinity import translate
 from build123d import import_step
-from parameters import Dimensions, V21
+from parameters import V22, V21
 from dice import make_dice
 from verify import mesh
 from verify_v18 import signed_area
@@ -17,7 +17,7 @@ from verify_v19 import diff, object_mesh
 ROOT=Path(__file__).resolve().parent.parent
 PREV=ROOT/"cad/exports/v21"
 EX=ROOT/"cad/exports/v22"
-p=Dimensions()
+p=V22
 
 def verify():
     prior,current=make_dice(V21),make_dice(p)
@@ -76,3 +76,4 @@ def verify():
         assert diff(a,b)<.025,name
     print("All six independent fit holders unchanged; V22 checks passed.",flush=True)
 if __name__=="__main__":verify()
+

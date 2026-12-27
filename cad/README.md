@@ -1,4 +1,23 @@
-# Lorean V22 – compact calibrated parametric build123d edition
+# Lorean V23 – compact honeycomb parametric build123d edition
+
+
+## Continuous outer texture (V23)
+
+The default V23 design follows the V22 mechanical dimensions exactly.
+`texture.py` creates a periodic hex lattice in developed perimeter and
+assembled Z coordinates. It maps the sloping groove facets onto the ruled
+octagon profiles, mirrors the lid into print orientation, sews a solid
+texture envelope, and intersects it with the base and lid B-rep solids.
+The true grooves extend over the long walls, ends and chamfers, without
+touching the top engraving or mating interfaces. The thin rim has a 0.9 mm
+depth fade, the bed edges 0.7 mm. Hexagons are 5.481 mm across flats at the
+seam with 1.1 mm wide, 0.45 mm maximum-depth slopes.
+Use `honeycomb=False` for faster previews while adjusting mechanics.
+Build full V23 using `python cad/build.py` (do not reuse the V21 lid);
+then `python cad/package.py` and `python cad/verify_v23.py`.
+The native STEP archive uses XZ compression because the facets are numerous.
+The 0.20 mm layer pauses and fit geometry remain unchanged. Both magnet
+sizes passed digital checks; physical print and slice preview remain to do.
 
 V22 shifts the D4 pocket 1 mm toward the left end, increasing the D4/D6
 gap to 2.98 mm while keeping the existing compact boundaries and lid.
@@ -33,29 +52,29 @@ Python 3.12 recommended. From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r cad/requirements.txt
-python cad/build.py --reuse-v21-lid
+python cad/build.py
 python cad/package.py
 python cad/verify_fit_test.py
-python cad/verify_v22.py
+python cad/verify_v23.py
 # Optional, with Blender installed:
-blender -b --python cad/render_v22.py
+blender -b --python cad/render_v23.py
 ```
 
-The V22 exports are in `cad/exports/v22/`; packaging writes two full-case
+The V23 exports are in `cad/exports/v23/`; packaging writes two full-case
 magnet variants and a six-holder fit test. The V22 archive contains updated
 bases; use the unchanged V21 native STEP archive for the lids. Use
-`--reuse-v21-lid` only for the unchanged compact lid, otherwise regenerate
+`--legacy-v22 --reuse-v21-lid` only for the unchanged compact lid, otherwise regenerate
 it from source. Earlier versions remain available:
 `--legacy-v16`, `--legacy-v17`, `--legacy-v18`, `--legacy-v19` and
-`--legacy-v20` and `--legacy-v21` reproduce archived dimensions. For V17–V20 use
+`--legacy-v20`, `--legacy-v21` and `--legacy-v22` reproduce archived dimensions. For V17–V20 use
 `--reuse-v16-lid` when building the unchanged full-size lid.
 Run the matching historical regression script against the corresponding
 archived files.
 
-## Latest fit test (V22)
+## Latest fit test (V23; identical V22 contact geometry)
 
-[Print project](../projects/Lorean_V22_CAD_Fit.3mf) •
-[Individual STEP files](exports/v22/fit-separate/Lorean_V22_Fit_STEP.zip)
+[Print project](../projects/Lorean_V23_CAD_Fit.3mf) •
+[Individual STEP files](exports/v23/fit-separate/Lorean_V23_Fit_STEP.zip)
 
 Six independent solids, rotated to match the full case: plain point-down D4, D6, D8, shared D10/percentile,
 D12 and D20. The width reductions are 0, 1.8, 1.5, 1.5, 1.5, 0.5 and
@@ -211,3 +230,4 @@ passed. Use the fit gauge before printing the full box.
 The original model is Nollva's Cool D&D Dice-Set Container (Beginner Friendly),
 [MakerWorld 980387](https://makerworld.com/en/models/980387), CC BY 4.0.
 The earlier edition's dice icons were by Lonnie Tapscott, CC BY 3.0.
+

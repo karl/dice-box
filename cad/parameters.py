@@ -1,4 +1,4 @@
-"""All editable V22 compact calibrated dimensions, in millimetres.
+"""All editable V23 compact calibrated dimensions, in millimetres.
 
 Coordinate system: X along the seven dice, Z up from the print bed.
 Lid is defined in its print orientation and flips about X when assembled.
@@ -7,7 +7,13 @@ from dataclasses import dataclass, replace
 
 @dataclass(frozen=True)
 class Dimensions:
-    revision: int = 22
+    revision: int = 23
+    honeycomb: bool = True
+    texture_cell: float = 5.5  # nominal across flats, fitted to whole circumference
+    texture_width: float = 1.1
+    texture_depth: float = 0.45
+    texture_seam_fade: float = 0.9
+    texture_bed_fade: float = 0.7
     points_towards_d4: bool = True
     flip_d20: bool = True  # rotate D20 180 degrees about its vertical axis
     length: float = 180.0
@@ -79,8 +85,9 @@ class Dimensions:
 
 
 # Keep previous parameter sets available for archived projects.
-V21 = Dimensions(revision=21, dice_centres=(-69.8, -51.6, -29.1, -8.0, 15.1, 40.0, 66.8))
-V20 = Dimensions(revision=20, length=208.9892, width=38.932, half_height=16.4,
+V22 = Dimensions(revision=22, honeycomb=False)
+V21 = replace(V22, revision=21, dice_centres=(-69.8, -51.6, -29.1, -8.0, 15.1, 40.0, 66.8))
+V20 = replace(V22, revision=20, length=208.9892, width=38.932, half_height=16.4,
                  lid_roof=4.4, cavity_length=179.22, cavity_width=32.86,
                  grip_start=8.979, grip_ramp_end=10.547, magnet_x=97.4395,
                  magnet_y=10.0, engraving_scale=1.0,
@@ -90,3 +97,4 @@ V18 = replace(V20, revision=18, flip_d20=False, seat_drops=V19.seat_drops)
 V17 = replace(V20, revision=17, points_towards_d4=False, flip_d20=False, seat_drops=V19.seat_drops)
 V16 = replace(V20, revision=16, points_towards_d4=False, flip_d20=False,width_reductions=(0.,)*7, seat_drops=(0.,)*7,
                  plain_d4=False, fit_target_height=None)
+
