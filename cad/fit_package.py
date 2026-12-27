@@ -1,4 +1,4 @@
-"""One Bambu build plate, seven individually selectable fit-test models."""
+"""One Bambu build plate of individually selectable fit-test models."""
 from copy import deepcopy
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
@@ -17,7 +17,8 @@ import packagev16 as common
 NS, P = common.NS, common.P
 REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 TEMPLATE = ROOT/"projects/Lorean_V16_CAD_Fit_Ultra.3mf"
-PROJECT = ROOT/"projects/Lorean_V16_CAD_Fit_Separate.3mf"
+LEGACY_PROJECT = ROOT/"projects/Lorean_V16_CAD_Fit_Separate.3mf"
+PROJECT = ROOT/"projects/Lorean_V17_CAD_Fit.3mf"
 IDENTITY = "1 0 0 0 1 0 0 0 1 0 0 0"
 
 def uuid(key):
@@ -30,7 +31,9 @@ def model_xml(root):
     root.set("xmlns:BambuStudio","http://schemas.bambulab.com/package/2021")
     return common.xml(root)
 
-def package(output=OUT,holders=None,destination=PROJECT,p=Dimensions()):
+def package(output=OUT,holders=None,destination=None,p=Dimensions()):
+    destination=destination or (PROJECT if p.revision==17 else LEGACY_PROJECT)
+    version=f"V{p.revision}"
     if holders is None:
         holders=make_holders(p)
     positioned=layout(holders)
@@ -38,8 +41,8 @@ def package(output=OUT,holders=None,destination=PROJECT,p=Dimensions()):
         data={n:z.read(n) for n in z.namelist()}
     r=ET.fromstring(data["3D/3dmodel.model"])
     for key,value in [
-        ("Title","Lorean V16 - separate ultralight dice fit test"),
-        ("Description","Seven independent seats: relieved and plain D4, D6, D8, shared D10/percentile, D12, D20. No magnet pauses. Prior V16 attribution in README."),
+        ("Title",f"Lorean {version} - separate dice fit test"),
+        ("Description",f"{len(holders)} independent seats. {('Calibrated common height reference, plain D4.' if p.plain_d4 else 'Calibrated common height reference, relieved D4.') if p.revision==17 else 'Relieved and plain D4 comparison.'} No magnet pauses. Attribution in README."),
         ("ProfileTitle","A1 mini 0.20 mm - separate ultralight fit test"),
     ]:
         common.source_meta(r,key,value)
@@ -55,7 +58,7 @@ def package(output=OUT,holders=None,destination=PROJECT,p=Dimensions()):
     build.set("{"+P+"}UUID",uuid("build"))
     for obj in model_conf.findall("object"):model_conf.remove(obj)
     for obj in plate.findall("model_instance"):plate.remove(obj)
-    metadata_value(plate,"plater_name","Seven separate fit holders")
+    metadata_value(plate,"plater_name",f"{len(holders)} separate fit holders")
     for n in list(data):
         if n.startswith("3D/Objects/"):del data[n]
     rels=ET.Element("{"+REL+"}Relationships")
@@ -111,8 +114,8 @@ def package(output=OUT,holders=None,destination=PROJECT,p=Dimensions()):
     im=Image.new("RGB",(510,680),(244,246,246))
     pic=plate_img.resize((480,480)); im.paste(pic,(15,70),pic)
     d=ImageDraw.Draw(im)
-    d.text((24,24),"Lorean V16 - separate fit holders",fill=(35,40,43))
-    d.text((24,575),"D4 relief / D4 plain / D6 / D8",fill=(35,40,43))
+    d.text((24,24),f"Lorean {version} - separate fit holders",fill=(35,40,43))
+    d.text((24,575),("D4 plain / D6 / D8" if p.plain_d4 else "D4 relief / D6 / D8") if p.revision==17 else "D4 relief / D4 plain / D6 / D8",fill=(35,40,43))
     d.text((24,600),"D10 (also percentile) / D12 / D20",fill=(35,40,43))
     for name,sz in [("thumbnail_3mf",(180,240)),("thumbnail_middle",(510,680)),("thumbnail_small",(141,188))]:
         data[f"Auxiliaries/.thumbnails/{name}.png"]=common.png(im.resize(sz))

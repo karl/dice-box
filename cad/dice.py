@@ -40,7 +40,17 @@ def make_dice(p):
     verts[0]=verts[0][:,[1,0,2]]
     verts[0][:,2]=p.dice_heights[0]-verts[0][:,2]
     verts[1][:,0]*=-1
-    return [v+[x,0,round(p.die_top-h,2)] for v,x,h in zip(verts,p.dice_centres,p.dice_heights)]
+    result=[]
+    for v,x,drop,reduce in zip(verts,p.dice_centres,p.seat_drops,p.width_reductions):
+        span=max(np.ptp(v[:,0]),np.ptp(v[:,1]))
+        if not 0 <= reduce < span:
+            raise ValueError("Invalid die width reduction")
+        if reduce:
+            v=v*(1-reduce/span)
+        # Keep the intended top fixed while scaling the whole die. Explicit
+        # seating-depth corrections are applied only where measured.
+        result.append(v+[x,0,p.die_top-drop-v[:,2].max()])
+    return result
 
 def make_seats(p):
     dice=[]; tools=[]
@@ -49,7 +59,9 @@ def make_seats(p):
         dice.append(die)
         points=(np.vstack([v,v+[0,0,21]])[:,None,:]+disk(p.seat_clearance)).reshape(-1,3)
         tool=polyhedron(points)
-        if n=="D4":
+        if n=="D4" and p.plain_d4:
+            tool=die
+        elif n=="D4":
             # Upright point-down pocket: supporting facets, point relief and ridge relief.
             tip=v[v[:,2].argmin()]
             foot=tip.copy();foot[2]-=1.0

@@ -1,4 +1,4 @@
-"""All editable V16-style dimensions, in millimetres.
+"""All editable V17 calibrated dimensions, in millimetres.
 
 Coordinate system: X along the seven dice, Z up from the print bed.
 Lid is defined in its print orientation and flips about X when assembled.
@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Dimensions:
+    revision: int = 17
     length: float = 208.9892
     width: float = 38.932
     half_height: float = 16.4
@@ -48,6 +49,16 @@ class Dimensions:
     dice_names = ("D4", "D6", "D8", "D10", "Percentile", "D12", "D20")
     dice_heights: tuple[float,...] = (17.2, 16.0, 15.2, 16.4, 16.4, 18.4, 20.0)
     dice_centres: tuple[float,...] = (-77, -53, -28, -3, 22.5, 48.5, 76)
+    # First physical fit feedback: total reduction of nominal maximum
+    # horizontal span (not per side); apply uniformly to preserve facet angles.
+    width_reductions: tuple[float,...] = (0.0, 1.8, 1.5, 1.5, 1.5, 0.5, 0.5)
+    # The old bed reference was 8.2 mm for D4/D6/D8, 6.4 mm for the rest.
+    # Actual D4 top: 21.5+8.2=29.7; D20: 22.5+6.4=28.9.
+    # Relative to the target 27.8 mm (0.6 mm lid clearance), lower the
+    # D4 by 1.9 and provisionally lower the resized D20 by 1.1.
+    seat_drops: tuple[float,...] = (1.9, 0., 0., 0., 0., 0., 1.1)
+    plain_d4: bool = True
+    fit_target_height: float | None = 22.0
     test_ranges = ((-89, -15.5, 8.2), (-15.5, 89, 6.4))
 
     @property
@@ -56,3 +67,13 @@ class Dimensions:
     def lid_plane(self): return 2*self.half_height-self.lid_roof
     @property
     def die_top(self): return self.lid_plane-self.headroom
+
+
+    @property
+    def fit_floor(self):
+        return None if self.fit_target_height is None else self.die_top-self.fit_target_height
+
+
+# Keep the exact previous parameters available for the archived V16 projects.
+V16 = Dimensions(revision=16,width_reductions=(0.,)*7, seat_drops=(0.,)*7,
+                 plain_d4=False, fit_target_height=None)

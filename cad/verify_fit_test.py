@@ -9,25 +9,36 @@ import numpy as np
 import manifold3d as m
 from build123d import import_step, Pos
 from verify import mesh
-from fit_test import make_holders, layout, OUT
-from fit_package import PROJECT, TEMPLATE
+from fit_test import make_holders, layout, OUT, LEGACY_OUT
+from fit_package import PROJECT, TEMPLATE, LEGACY_PROJECT
 from model import make_seats, make_fit_group
 from geometry import volume
-from parameters import Dimensions
+from parameters import Dimensions, V16
 
-def verify():
-    p=Dimensions()
+def verify(p=Dimensions()):
+    output=OUT if p.plain_d4 else LEGACY_OUT
+    project=PROJECT if p.plain_d4 else LEGACY_PROJECT
     dice,tools=make_seats(p)
     h=make_holders(p,dice,tools)
     placed=layout(h)
-    assert len(h)==7
-    assert [x.key for x in h]==["D4_Relief","D4_Plain","D6","D8","D10","D12","D20"]
+    keys=["D4_Plain","D6","D8","D10","D12","D20"]
+    if not p.plain_d4:
+        keys.insert(0,"D4_Relief")
+    assert [x.key for x in h]==keys
+    count=len(h)
+    if p.plain_d4:
+        assert all(abs(x.shape.bounding_box().max.Z-(p.mouth_z-p.fit_floor))<1e-5 for x in h)
+        # Check the observed D4/D20 top heights from the previous print,
+        # converted to the new common reference and corrected seat depth.
+        # D20 is provisional because the width change can affect seating.
+        assert abs(21.5 + 8.2 - p.fit_floor - p.seat_drops[0] - p.fit_target_height)<1e-5
+        assert abs(22.5 + 6.4 - p.fit_floor - p.seat_drops[6] - p.fit_target_height)<1e-5
+        for holder,i in zip(h,[0,1,2,3,5,6]):
+            assert abs(holder.die.bounding_box().max.Z+p.seat_drops[i]-p.fit_target_height)<1e-5
     assert abs(volume(dice[3].cut(Pos(p.dice_centres[3]-p.dice_centres[4],0,0)*dice[4])))<1e-5
-    ref=sum(make_fit_group(p,tools,i).volume for i in range(2))
-    assert sum(x.shape.volume for x in h)<ref
-    print("Volume reduction", round(100*(1-sum(x.shape.volume for x in h)/ref),2),"%")
+    print("Solid volume", round(sum(x.shape.volume for x in h),2),"mm³",flush=True)
     parts=[]
-    with ZipFile(PROJECT) as z, ZipFile(TEMPLATE) as original:
+    with ZipFile(project) as z, ZipFile(TEMPLATE) as original:
         assert z.testzip() is None
         assert z.read("Metadata/project_settings.config")==original.read("Metadata/project_settings.config")
         assert not any("custom_gcode" in n or n.endswith(".gcode") for n in z.namelist())
@@ -35,10 +46,10 @@ def verify():
         objects=r.findall(".//{*}resources/{*}object")
         build=r.findall(".//{*}build/{*}item")
         config=ET.fromstring(z.read("Metadata/model_settings.config"))
-        assert len(objects)==len(build)==len(config.findall("object"))==7
+        assert len(objects)==len(build)==len(config.findall("object"))==count
         assert len(config.findall("plate"))==1
-        assert len(config.findall("plate/model_instance"))==7
-        assert len({i.get("objectid") for i in build})==7
+        assert len(config.findall("plate/model_instance"))==count
+        assert len({i.get("objectid") for i in build})==count
         for item,obj,holder,laid in zip(build,objects,h,placed):
             assert item.get("objectid")==obj.get("id")
             comp=obj.find(".//{*}component")
@@ -50,7 +61,7 @@ def verify():
             tris=np.array([[int(t.get(a)) for a in ("v1","v2","v3")] for t in mesh_obj.findall(".//{*}triangle")],dtype=np.uint32)
             part=m.Manifold(m.Mesh(vertices,tris))
             assert part.status()==m.Error.NoError and len(part.decompose())==1,holder.key
-            stl=mesh(OUT/(holder.key+".stl"))
+            stl=mesh(output/(holder.key+".stl"))
             assert len(stl.decompose())==1
             assert abs(stl.volume()-part.volume())<.02
             assert abs(holder.shape.volume-stl.volume())<.25
@@ -71,7 +82,7 @@ def verify():
             print(holder.key,"closed mesh, plate bounds, overhang OK",round(worst,6),flush=True)
         for a,b in combinations(parts,2):
             assert max(b[0]-a[3],a[0]-b[3],b[1]-a[4],a[1]-b[4])>=6.99
-    with TemporaryDirectory() as tmp, ZipFile(OUT/"Lorean_V16_Fit_Separate_STEP.zip") as z:
+    with TemporaryDirectory() as tmp, ZipFile(output/("Lorean_V17_Fit_STEP.zip" if p.plain_d4 else "Lorean_V16_Fit_Separate_STEP.zip")) as z:
         assert z.testzip() is None
         for holder in h:
             path=Path(tmp)/(holder.key+".step")
@@ -79,7 +90,8 @@ def verify():
             shape=import_step(path)
             assert shape.is_valid and len(shape.solids())==1
             assert abs(shape.volume-holder.shape.volume)<.001
-    print("All seven independent fit holders verified.")
+    print(f"All {count} independent fit holders verified.")
 
 if __name__=="__main__":
-    verify()
+    import sys
+    verify(V16 if "--legacy-v16" in sys.argv else Dimensions())

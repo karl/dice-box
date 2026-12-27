@@ -123,10 +123,10 @@ def assembled_lid(p,lid):
 def check_pair(p,base,lid,dice):
     cap=assembled_lid(p,lid)
     assert volume(base.intersect(cap))<1e-4,"base/lid collision"
-    for n,d in zip(p.dice_names,dice):
+    for n,d,drop in zip(p.dice_names,dice,p.seat_drops):
         assert volume(base.intersect(d))<1e-4,n+" base collision"
         assert volume(cap.intersect(d))<1e-4,n+" lid collision"
-        assert abs(d.bounding_box().max.Z-p.die_top)<1e-5
+        assert abs(d.bounding_box().max.Z-(p.die_top-drop))<1e-5
     for dx,dy in ((.23,0),(0,.23)):
         assert volume(base.intersect(Pos(dx,dy,0)*cap))<1e-4,"lip clearance"
     return cap

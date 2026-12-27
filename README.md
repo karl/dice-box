@@ -1,6 +1,56 @@
 # Dice box for the Bambu Lab A1 mini
 
-## Native CAD edition (build123d)
+## V17 — calibrated to the first physical fit test
+
+**[Print this six-holder fit test](projects/Lorean_V17_CAD_Fit.3mf)**
+
+![V17 calibrated fit holders](renders/V17-CAD-Fit.png)
+
+The D4 with no point/edge relief won the comparison. The remaining five
+holder designs are resized using Karl's observed fit. Amounts are total
+reductions in the largest nominal horizontal span, not per-side reductions;
+die geometry is scaled proportionally to retain its facet angles.
+
+| Die | Width reduction | Seating-depth correction |
+|---|---:|---:|
+| D4 | 0 mm | 1.9 mm deeper; plain seat |
+| D6 | 1.8 mm | — |
+| D8 | 1.5 mm | — |
+| D10 / percentile | 1.5 mm | — |
+| D12 | 0.5 mm | — |
+| D20 | 0.5 mm | 1.1 mm deeper, provisional |
+
+All six holders now use the same bed reference (5.8 mm above the full
+case bottom) and the same rim height (11.8 mm). Target actual seated die tops
+are **22.0 mm above the print bed**. That corresponds to 0.6 mm lid headroom
+in the full case. The prior D4 top was 21.5 mm on the original 8.2 mm
+reference, and the D20 top was 22.5 mm on the 6.4 mm reference; correcting
+their full-case tops to 27.8 mm gives the 1.9 and 1.1 mm depth adjustments.
+The D20 correction is an estimate after resizing; real dice can seat
+differently, and the unmeasured dice still use nominal heights.
+
+Test each die, including both D10s, for lateral play, ease of removal and
+seated height from the same flat table. Report the heights for all seven dice.
+The new test contains 16.88 cm³ of solid geometry (slightly more than the
+previous seven-holder test because of the shared floor datum); actual
+filament use and time depend on slicing. The print profile is unchanged.
+
+### V17 full box (wait for the second fit test before printing)
+
+- [10 × 3 × 2 mm magnets](projects/Lorean_V17_CAD_10x3x2.3mf)
+- [10 × 4 × 2 mm magnets](projects/Lorean_V17_CAD_10x4x2.3mf)
+- [Native base STEP files](cad/exports/v17/Lorean_V17_CAD_STEP.zip)
+- [Individual fit holders (STEP)](cad/exports/v17/fit-separate/Lorean_V17_Fit_STEP.zip)
+
+The lid, exterior, alignment, thumb opening and magnet cavities are unchanged.
+The default lid STEP remains in the V16 native CAD archive. As before, confirm
+magnet pauses at 17.4 mm (base) and 14.6 mm (lid) in Bambu Studio.
+Physical fit of the calibrated revision is not yet verified.
+
+Edit [parameters.py](cad/parameters.py). Rebuild only the test with
+`python cad/fit_test.py`, or preview with `python cad/preview.py --part fit --watch`.
+
+## V16 native CAD edition (build123d)
 
 The [parametric V16 rebuild](cad/README.md) generates the case, both magnetic
 closures, the seven fitted pockets, Copper Crown engraving and ultralight test
@@ -11,16 +61,16 @@ mesh-derived V16 below is unchanged.
 ![Native CAD edition](renders/V16-CAD-Fitted.png)
 
 - [Native STEP archive](cad/exports/Lorean_V16_CAD_STEP.tar.xz)
-- **[Latest CAD fit test – seven separate holders](projects/Lorean_V16_CAD_Fit_Separate.3mf)**
+- [Previous CAD fit test – seven separate holders](projects/Lorean_V16_CAD_Fit_Separate.3mf)
 - [Previous connected CAD ultralight fit test](projects/Lorean_V16_CAD_Fit_Ultra.3mf)
 - [CAD – 10 × 3 × 2 mm magnets](projects/Lorean_V16_CAD_10x3x2.3mf)
 - [CAD – 10 × 4 × 2 mm magnets](projects/Lorean_V16_CAD_10x4x2.3mf)
 
 The CAD version's external profiles are a cleaned-up parametric reconstruction,
 and its internal lid ceiling is flat at the existing clearance datum.
-Physical fit remains untested. Use the separate fit holders first.
+This archived edition was used for the first physical fit test; see V17 above.
 
-### Latest fit test — separate holders
+### V16 fit test — separate holders
 
 ![Seven independent holders](renders/V16-CAD-Fit-Separate.png)
 
@@ -40,11 +90,11 @@ Physical fit remains untested. Use the separate fit holders first.
 
 Compare the same D4 in each holder, checking seating height and ease of removal.
 The plain seat has no extra point/ridge allowance and may bind with real dice
-or printer tolerances. Test both D10s separately in the shared holder. The full
-box remains unchanged until a physical fit test confirms a preferred D4 seat.
+or printer tolerances. Test both D10s separately in the shared holder. The V16 full
+box remains archived; V17 adopts the preferred plain D4.
 
-Rebuild just the fit test: `python cad/fit_test.py`. Verify with
-`python cad/verify_fit_test.py`; live preview: `python cad/preview.py --part fit --watch`.
+Rebuild the archived fit test: `python cad/fit_test.py --legacy-v16`. Verify with
+`python cad/verify_fit_test.py --legacy-v16`; live preview: `python cad/preview.py --part fit --watch`.
 
 ## V16 · Lorean’s Copper Crown
 

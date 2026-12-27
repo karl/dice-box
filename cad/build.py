@@ -4,9 +4,11 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 import tarfile
+import shutil
+from parameters import V16
 
 import numpy as np
-from build123d import export_step, export_stl, Compound
+from build123d import export_step, export_stl, import_step, Compound
 from model import (Dimensions, make_seats, make_base, make_lid, make_fit_group,
                    engraving_tools, check_pair, assembled_lid)
 from geometry import volume, box
@@ -20,7 +22,10 @@ def export_shape(shape,name,stl_dir,step_dir):
     assert export_stl(shape,stl_dir/(name+".stl"),tolerance=.005,angular_tolerance=.1)
     print(name, f"{shape.volume:.2f} mm³", shape.bounding_box(),flush=True)
 
-def build(p=Dimensions(),output=ROOT/"cad/exports",engrave=True):
+def build(p=Dimensions(),output=None,engrave=True,skip_fit=False,reuse_v16_lid=False):
+    output=Path(output or (ROOT/"cad/exports/v17" if p.revision==17 else ROOT/"cad/exports"))
+    if p.revision==17:
+        return build_calibrated(p,output,engrave,skip_fit,reuse_v16_lid)
     output=Path(output)
     output.mkdir(parents=True,exist_ok=True)
     dice,tools=make_seats(p)
@@ -63,12 +68,57 @@ def build(p=Dimensions(),output=ROOT/"cad/exports",engrave=True):
             for name in ("Base3", "Base4", "BaseTest", "LoreanTest", "Lorean3", "Lorean4", "Assembly4"):
                 archive.add(step_dir/(name+".step"),arcname=name+".step")
     from fit_test import export_holders
-    export_holders(p, output/"fit-separate", dice, tools)
+    if not skip_fit:
+        export_holders(p, output/"fit-separate", dice, tools)
     print("Export complete",flush=True)
+
+def build_calibrated(p,output,engrave=True,skip_fit=False,reuse_v16_lid=False):
+    """Export V17 with fresh bases. Reuse the unchanged native default lid."""
+    output.mkdir(parents=True,exist_ok=True)
+    dice,tools=make_seats(p)
+    print("Generated calibrated dice and seats",flush=True)
+    # Explicit opt-in: use only if the lid dimensions and artwork are unchanged.
+    reuse=reuse_v16_lid and engrave
+    art=engraving_tools(p) if engrave and not reuse else None
+    with TemporaryDirectory() as tmp:
+        step_dir=Path(tmp)
+        for w in (3,4):
+            b=make_base(p,tools,w)
+            name="Lorean"+str(w)
+            if reuse:
+                with tarfile.open(ROOT/"cad/exports/Lorean_V16_CAD_STEP.tar.xz") as ar:
+                    path=step_dir/(name+".step")
+                    path.write_bytes(ar.extractfile(name+".step").read())
+                l=import_step(path)
+                shutil.copyfile(ROOT/"cad/exports"/(name+".stl"),output/(name+".stl"))
+            else:
+                l=make_lid(p,w,engrave,art)
+                export_shape(l,name,output,step_dir)
+            check_pair(p,b,l,dice)
+            from model import magnet_tools
+            for part,is_lid in [(b,False),(l,True)]:
+                for m in magnet_tools(p,w,is_lid):
+                    assert volume(part.intersect(m))<1e-6
+            export_shape(b,"Base"+str(w),output,step_dir)
+        # Updated bases in the archive; the default V16 lid STEP remains in
+        # the V16 native archive. Include custom lids if generated anew.
+        with ZipFile(output/"Lorean_V17_CAD_STEP.zip","w",ZIP_DEFLATED,compresslevel=6) as z:
+            for f in sorted(step_dir.glob("*.step")):
+                if not reuse or f.stem.startswith("Base"):
+                    z.write(f,f.name)
+        for d,n in zip(dice,p.dice_names):
+            assert export_stl(d,output/(n+".stl"),tolerance=.005)
+    if not skip_fit:
+        from fit_test import export_holders
+        export_holders(p,output/"fit-separate",dice,tools)
+    print("V17 calibrated exports complete",flush=True)
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
-    ap.add_argument("--output",type=Path,default=ROOT/"cad/exports")
+    ap.add_argument("--output",type=Path)
+    ap.add_argument("--legacy-v16",action="store_true")
+    ap.add_argument("--reuse-v16-lid",action="store_true",help="reuse archived lid ONLY if lid geometry/artwork are unchanged")
+    ap.add_argument("--skip-fit",action="store_true",help="reuse an already exported fit test")
     ap.add_argument("--plain-lid",action="store_true",help="skip the Copper Crown engravings")
     args=ap.parse_args()
-    build(output=args.output,engrave=not args.plain_lid)
+    build(V16 if args.legacy_v16 else Dimensions(),output=args.output,engrave=not args.plain_lid,skip_fit=args.skip_fit,reuse_v16_lid=args.reuse_v16_lid)

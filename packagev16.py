@@ -126,7 +126,7 @@ def cover(ims, labels):
     return im
 
 
-def create(filename, widths, test=False, lite=False, ultra=False, mesh_dir=None, cavity_bounds=None, pause_heights=None):
+def create(filename, widths, test=False, lite=False, ultra=False, mesh_dir=None, cavity_bounds=None, pause_heights=None, cad_version="V16"):
     assert not ultra or (test and lite)
     cad = mesh_dir is not None
     cavity_bounds = cavity_bounds or ((15.0, 17.2), (12.2, 14.4))
@@ -179,8 +179,8 @@ def create(filename, widths, test=False, lite=False, ultra=False, mesh_dir=None,
     )
     source_meta(r, "ModificationDate", "2026-12-27" if ultra or cad else "2026-12-26")
     if cad:
-        source_meta(r, "Title", "Lorean V16 - native build123d CAD " + ("ultralight fit test" if test else f"10x{widths[0]}x2 magnets"))
-        source_meta(r, "Description", "Mesh-independent CAD rebuild of V16; test the fit before using these print projects. Original design credits in the repository README.")
+        source_meta(r, "Title", f"Lorean {cad_version} - native build123d CAD " + ("ultralight fit test" if test else f"10x{widths[0]}x2 magnets"))
+        source_meta(r, "Description", f"Mesh-independent CAD {cad_version}; test the fit before using these print projects. Original design credits in the repository README.")
     for m in list(r.findall(tag("metadata"))):
         if m.get("name") in [
             "DesignerCover",

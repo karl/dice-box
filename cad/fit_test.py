@@ -1,8 +1,6 @@
-"""Unconnected V16 fit-test holders: one D10, two point-down D4 variants.
+"""Independent fit-test holders with the same pocket tools as the full case.
 
-The original case and grouped test remain available. This test uses exactly
-the same six default seat tools; the alternate D4 removes point/ridge relief
-only, preserving its mouth flare and the original exterior mask.
+V17 uses six holders and a common bed datum. V16 remains reproducible.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,13 +8,14 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from build123d import Pos, export_step, export_stl
-from parameters import Dimensions
+from parameters import Dimensions, V16
 from dice import make_seats, flare_seat
 from geometry import box, solid, volume
 from model import fit_mask
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "cad/exports/fit-separate"
+LEGACY_OUT = ROOT / "cad/exports/fit-separate"
+OUT = ROOT / "cad/exports/v17/fit-separate"
 
 @dataclass
 class Holder:
@@ -38,12 +37,16 @@ def make_holders(p, dice=None, tools=None):
         (5, "D12", "D12", False),
         (6, "D20", "D20", False),
     ]
+    if p.revision==17:
+        specs=[specs[1] if p.plain_d4 else specs[0]]+specs[2:]
     out = []
     for i,key,name,plain in specs:
         left,right,z=p.test_ranges[0 if i<3 else 1]
+        if p.fit_floor is not None:
+            z=p.fit_floor
         blank=box(right-left,30.6,z,p.mouth_z,(left+right)/2)
         mask,_=fit_mask(p,tools[i],blank,z)
-        tool=flare_seat(p,dice[i],"D4 plain") if plain else tools[i]
+        tool=flare_seat(p,dice[i],"D4 plain") if plain and not p.plain_d4 else tools[i]
         shape=solid(blank.intersect(mask).cut(tool),name)
         bb=shape.bounding_box()
         transform=Pos(-(bb.min.X+bb.max.X)/2,-(bb.min.Y+bb.max.Y)/2,-z)
@@ -56,17 +59,19 @@ def make_holders(p, dice=None, tools=None):
         out.append(Holder(key,name,shape,die))
     # If the two comparison pockets differ, it should be only by material
     # restored inside the relief cut-outs, not by alterations to the outside.
-    relief,plain=out[:2]
-    delta=volume(relief.shape.cut(plain.shape))
-    assert delta<1e-4,delta
-    assert plain.shape.volume>relief.shape.volume
+    if p.revision==16:
+        relief,plain=out[:2]
+        delta=volume(relief.shape.cut(plain.shape))
+        assert delta<1e-4,delta
+        assert plain.shape.volume>relief.shape.volume
     return out
 
 
 def layout(holders,gap=7):
     """Centred two-row layout, with a 7 mm bounding-box gap."""
     out=[]
-    rows=(holders[:4],holders[4:])
+    split=(len(holders)+1)//2
+    rows=(holders[:split],holders[split:])
     heights=[max(h.shape.bounding_box().size.Y for h in row) for row in rows]
     total_y=sum(heights)+gap
     y=total_y/2
@@ -85,7 +90,7 @@ def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     holders=make_holders(p,dice,tools)
     with TemporaryDirectory() as tmp:
-        with ZipFile(output/"Lorean_V16_Fit_Separate_STEP.zip","w",ZIP_DEFLATED,compresslevel=6) as z:
+        with ZipFile(output/("Lorean_V17_Fit_STEP.zip" if p.revision==17 else "Lorean_V16_Fit_Separate_STEP.zip"),"w",ZIP_DEFLATED,compresslevel=6) as z:
             for h in holders:
                 path=output/(h.key+".stl")
                 assert export_stl(h.shape,path,tolerance=.005,angular_tolerance=.1)
@@ -97,6 +102,12 @@ def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None):
 
 
 if __name__=="__main__":
-    holders=export_holders()
+    import argparse
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--legacy-v16",action="store_true")
+    args=ap.parse_args()
+    p=V16 if args.legacy_v16 else Dimensions()
+    output=LEGACY_OUT if args.legacy_v16 else OUT
+    holders=export_holders(p,output)
     from fit_package import package
-    package(holders=holders)
+    package(output,holders=holders,p=p)
