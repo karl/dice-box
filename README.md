@@ -2,7 +2,7 @@
 
 ## V16 · Lorean’s Copper Crown
 
-[Print the fit test first](projects/Lorean_V16_Fit_Test.3mf) · [Open the iPhone preview](renders/V16-Lorean.usdz) · [Inspect the engraving](renders/Lorean-Crown-Detail.png)
+[Print the lightweight fit test first](projects/Lorean_V16_Fit_Lite.3mf) · [Open the iPhone preview](renders/V16-Lorean.usdz) · [Inspect the engraving](renders/Lorean-Crown-Detail.png)
 
 ![Copper Crown exterior](renders/Lorean-Crown.png)
 ![Flat V16 base and engraved lid](renders/V16-Fitted.png)
@@ -13,13 +13,35 @@ The one-piece PLA base has seven shaped pockets in one flat surface. The D4 sits
 
 | File | Contents |
 |---|---|
-| [Fit test](projects/Lorean_V16_Fit_Test.3mf) | Two ruler gauges on one plate, no magnets or pauses |
+| [Lightweight fit test](projects/Lorean_V16_Fit_Lite.3mf) | Two compact pocket sets, no magnets or pauses |
+| [Original height gauge test](projects/Lorean_V16_Fit_Test.3mf) | Two ruler gauges on one plate, no magnets or pauses |
 | [10 × 3 × 2 mm](projects/Lorean_V16_10x3x2.3mf) | Base on plate 1, lid on plate 2, eight magnets |
 | [10 × 4 × 2 mm](projects/Lorean_V16_10x4x2.3mf) | Base on plate 1, lid on plate 2, eight magnets |
 
 Open as a project in Bambu Studio. With 0.20 mm layers, verify the pause markers at **17.4 mm for the base** and **14.6 mm for the lid** before slicing and check the toolpaths before printing. See [Printing](#printing) for polarity and insertion.
 
-### Checking the fit
+### Lightweight fit test
+
+![Lightweight pocket test](renders/V16-FitLite-Empty.png)
+
+The smaller test removes the tall ruler stops, cuts away unused perimeter material and links the pockets with 1.2 mm floor-level bridges. The original seating surfaces are preserved. Both groups keep their original vertical reference planes. There is no change to the full V16 box.
+
+- Solid geometry volume drops from 54.9 to 22.8 cm³ (58% less).
+- Maximum part height drops from 22 to 11.2 mm (49% lower, 56 instead of 110 layers at 0.2 mm).
+- 1.6 mm nominal material beyond the cavity outlines, subject to the original tray's edges.
+- Use the included PLA setup for consistent fit. The actual slicer time and filament savings depend on infill and toolpaths.
+
+Place all seven dice and check seating and removal. Without the ruler stops, the original height-gauge test is still the simplest way to directly check lid clearance. Alternatively, measure the top of each seated die from the flat table: target heights are 19.6 mm on the D4/D6/D8 group and 21.4 mm on the remaining group.
+
+Rebuild the compact test from the checked-in V16 gauges:
+
+~~~sh
+python3 build_fit_lite.py
+python3 package_fit_lite.py
+blender -b --python studio_fit_lite.py
+~~~
+
+### Checking the fit with the original ruler gauges
 
 Place the D4, D6 and D8 in the shorter tray. Place the D10, percentile die, D12 and D20 in the longer tray. Rest a straight ruler across the raised stops on each tray. It should clear every die without rocking. Check that each die lifts out easily. If a die lifts the ruler, adjust its seat before printing the full case.
 

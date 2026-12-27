@@ -37,11 +37,11 @@ def centre(v):
     return v - (lo + hi) / 2, (hi - lo) / 2
 
 
-def geom_for(name, width, test):
+def geom_for(name, width, test, lite=False):
     v, f = read_stl(
         ROOT
         / (
-            "v16/"
+            ("fit-lite/" if lite else "v16/")
             + (design if name == "Lid" else name)
             + ("Test" if test else str(width))
             + ".stl"
@@ -126,7 +126,7 @@ def cover(ims, labels):
     return im
 
 
-def create(filename, widths, test=False):
+def create(filename, widths, test=False, lite=False):
     names = ["Base", "Lid"]
     labels = (
         ["D4 - D6 - D8", "D10 - Percentile - D12 - D20"]
@@ -147,12 +147,12 @@ def create(filename, widths, test=False):
         if test
         else f"D&D dice box CopperCrown - {design} engraving, embedded 10x{widths[0]}x2 magnets"
     )
-    source_meta(r, "Title", title)
+    source_meta(r, "Title", "Lorean lightweight dice fit test" if lite else title)
     source_meta(
         r,
         "Description",
         (
-            "Seven shaped wells and ruler stops on a single plate. No magnets or pause."
+            ("Seven shaped wells with shortened walls and floor bridges. No ruler stops, magnets or pause." if lite else "Seven shaped wells and ruler stops on a single plate. No magnets or pause.")
             if test
             else "Flush outer lip, 0.2 mm hidden clearance and external thumb grip; four enclosed magnet cavities per half; point-down D4 and fitted dice wells without scoops and Copper Crown lid."
         )
@@ -162,7 +162,7 @@ def create(filename, widths, test=False):
         r,
         "ProfileTitle",
         (
-            "A1 mini 0.20mm - dice and ruler test"
+            ("A1 mini 0.20mm - lightweight fit test" if lite else "A1 mini 0.20mm - dice and ruler test")
             if test
             else "A1 mini 0.20mm - embedded magnet pause"
         ),
@@ -189,7 +189,7 @@ def create(filename, widths, test=False):
     pics = []
     geometries = []
     for i, (name, w, it) in enumerate(zip(names, widths, items)):
-        v, f, half = geom_for(name, w, test)
+        v, f, half = geom_for(name, w, test, lite)
         geometries.append((v, f, half))
         # plate 2 has a global X offset of 216 mm in original Bambu project.
         tx = 90 if test else 90 + 216 * i
@@ -353,7 +353,9 @@ def create(filename, widths, test=False):
     print("OK", path)
 
 
-for design in ["Lorean"]:
-    for w in (3, 4):
-        create(f"Lorean_V16_10x{w}x2.3mf", [w, w])
-    create("Lorean_V16_Fit_Test.3mf", [3, 4], True)
+design = "Lorean"
+if __name__ == "__main__":
+    for design in ["Lorean"]:
+        for w in (3, 4):
+            create(f"Lorean_V16_10x{w}x2.3mf", [w, w])
+        create("Lorean_V16_Fit_Test.3mf", [3, 4], True)
