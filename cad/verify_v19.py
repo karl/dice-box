@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import manifold3d as m
 from build123d import import_step
-from parameters import Dimensions, V18
+from parameters import V19, V18
 from dice import make_dice
 from verify import mesh
 from verify_v18 import verify_mouths
@@ -15,7 +15,7 @@ from verify_v18 import verify_mouths
 ROOT=Path(__file__).resolve().parent.parent
 PREV=ROOT/"cad/exports/v18"
 EX=ROOT/"cad/exports/v19"
-p=Dimensions()
+p=V19
 x=p.dice_centres[-1]
 
 def diff(a,b):

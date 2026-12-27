@@ -1,12 +1,15 @@
-# Lorean V19 – calibrated, symmetric parametric build123d edition
+# Lorean V20 – calibrated, symmetric parametric build123d edition
 
 The current default dimensions incorporate the first physical fit feedback.
 V18 aligns each pointed pocket towards the D4 end, with its symmetry axis
 on the long centreline. The D6 is kept square. The V17 dimensions and Z
 seat corrections are unchanged; only XY rotations and recentring are applied.
-V19 flips the D20 180 degrees around its vertical axis; other geometry is
-unchanged. Set `flip_d20=False` to restore the V18 direction.
-The model constructs native OpenCascade solids; the previous V16, V17 and V18 settings,
+V19 flips the D20 180 degrees around its vertical axis; V20 retains that
+orientation and raises the D10/percentile 0.5 mm and the D20 1.0 mm based on
+the second physical test. The signed `seat_drops` are relative to the die-top
+reference; negative values raise a seat. Set `flip_d20=False` to restore
+the V18 direction.
+The model constructs native OpenCascade solids; the previous V16, V17, V18 and V19 settings,
 sources and print projects remain available.
 
 ## Install and rebuild
@@ -20,40 +23,42 @@ python -m pip install -r cad/requirements.txt
 python cad/build.py --reuse-v16-lid
 python cad/package.py
 python cad/verify_fit_test.py
-python cad/verify_v19.py
+python cad/verify_v20.py
 # Optional, with Blender installed:
-blender -b --python cad/render_v19.py
+blender -b --python cad/render_v20.py
 ```
 
-The V19 exports are in `cad/exports/v19/`; packaging writes two full-case
-magnet variants and a six-holder fit test. The checked-in V19 build used the unchanged V16 native lid. Use
+The V20 exports are in `cad/exports/v20/`; packaging writes two full-case
+magnet variants and a six-holder fit test. The checked-in V20 build used the unchanged V16 native lid. Use
 `--reuse-v16-lid` only while its dimensions and artwork are unchanged; omit
 that flag to rebuild the lid from source.
-The V19 archive contains the new base STEP solids. The V16 archive contains
+The V20 archive contains the new base STEP solids. The V16 archive contains
 the unchanged lid STEP. All earlier projects remain available; `--legacy-v16`
-`--legacy-v17` and `--legacy-v18` on build.py, package.py and fit_test.py reproduce the
+`--legacy-v17`, `--legacy-v18` and `--legacy-v19` on build.py, package.py and fit_test.py reproduce the
 archived revisions.
 `python cad/verify.py` checks the archived V16 exports, and
 `python cad/verify_fit_test.py --legacy-v16` checks the previous comparison.
 
-## Latest fit test (V19)
+## Latest fit test (V20)
 
-[Print project](../projects/Lorean_V19_CAD_Fit.3mf) •
-[Individual STEP files](exports/v19/fit-separate/Lorean_V19_Fit_STEP.zip)
+[Print project](../projects/Lorean_V20_CAD_Fit.3mf) •
+[Individual STEP files](exports/v20/fit-separate/Lorean_V20_Fit_STEP.zip)
 
 Six independent solids, rotated to match the full case: plain point-down D4, D6, D8, shared D10/percentile,
 D12 and D20. The width reductions are 0, 1.8, 1.5, 1.5, 1.5, 0.5 and
 0.5 mm in the maximum nominal horizontal span, with proportional scaling
 to preserve die facet angles. D4 is lowered 1.9 mm from the original nominal
-height based on the physical measurement. D20 is lowered provisionally
-1.1 mm, although resizing may change its real seating height. These
-corrections apply to the full case as well as the gauges.
+height based on the first physical measurement. V20 raises D10 and its
+matching percentile seat by 0.5 mm and D20 by 1.0 mm from V19 (the updated
+D20 drop is 0.1 mm). These corrections apply to the full case and gauges.
 
 All gauges share a 5.8 mm case-coordinate floor datum, making the target
 actual top height 22 mm and common holder rim height 11.8 mm. The virtual
 reference D4/D20 sit lower by the corrections, since the modeled dice do
-not account for all of the real-die deviations. Other dice have nominal
-top height 22 mm on the test. Real-world seating still needs confirmation.
+not account for all of the real-die deviations. The D10/percentile reference tops are now 22.5 mm on the test, though
+the real-dice target remains 22.0 mm. Real-world seating still needs
+confirmation; the reference D10/percentile now have nominal 0.1 mm clearance
+under the lid.
 
 ```sh
 python cad/fit_test.py

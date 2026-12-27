@@ -1,5 +1,40 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V20 — second physical fit corrections
+
+![V20 calibrated base](renders/V20-CAD-Top.png)
+
+Following the second test print:
+
+- Raise D10 and its matching percentile pocket **0.5 mm**.
+- Raise D20 **1.0 mm**.
+- Retain all other seat depths, die shapes, widths, positions and orientations,
+  including the V19 D20 half-turn.
+
+The separate fit holders retain their common bed reference. The real-dice
+target is still 22.0 mm above the test bed (0.6 mm intended lid clearance).
+The CAD reference D10 and percentile now have 0.1 mm nominal lid clearance
+because of their calibrated rise; physical feedback, not the idealized die
+models, is the basis for the correction. Check both real D10s against the
+target height and lid closure; the percentile shares the D10 adjustment.
+
+- [Six-holder fit test](projects/Lorean_V20_CAD_Fit.3mf) — select just D10 and D20 for a quick final check.
+- [Full box – 10 × 3 × 2 mm magnets](projects/Lorean_V20_CAD_10x3x2.3mf)
+- [Full box – 10 × 4 × 2 mm magnets](projects/Lorean_V20_CAD_10x4x2.3mf)
+- [Native base STEP files](cad/exports/v20/Lorean_V20_CAD_STEP.zip)
+- [Individual fit holder STEP files](cad/exports/v20/fit-separate/Lorean_V20_Fit_STEP.zip)
+
+![V20 open box](renders/V20-CAD-Case.png)
+
+![V20 fit holders](renders/V20-CAD-Fit.png)
+
+The lid, magnet pockets, pause markers and outer geometry are unchanged.
+The digital checks verify the exact +0.5/+1.0 mm contact-surface shifts,
+unchanged other geometry, print-plate bounds and lid collision clearance
+for the representative CAD dice. The revised seats still require physical
+confirmation. Verify with `python cad/verify_v20.py` and
+`python cad/verify_fit_test.py`.
+
 ## V19 — D20 half-turn
 
 ![V19 pocket orientation from above](renders/V19-CAD-Top.png)

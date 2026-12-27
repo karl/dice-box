@@ -1,4 +1,4 @@
-"""All editable V19 calibrated dimensions, in millimetres.
+"""All editable V20 calibrated dimensions, in millimetres.
 
 Coordinate system: X along the seven dice, Z up from the print bed.
 Lid is defined in its print orientation and flips about X when assembled.
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Dimensions:
-    revision: int = 19
+    revision: int = 20
     points_towards_d4: bool = True
     flip_d20: bool = True  # rotate D20 180 degrees about its vertical axis
     length: float = 208.9892
@@ -58,7 +58,9 @@ class Dimensions:
     # Actual D4 top: 21.5+8.2=29.7; D20: 22.5+6.4=28.9.
     # Relative to the target 27.8 mm (0.6 mm lid clearance), lower the
     # D4 by 1.9 and provisionally lower the resized D20 by 1.1.
-    seat_drops: tuple[float,...] = (1.9, 0., 0., 0., 0., 0., 1.1)
+    # Second physical fit: raise D10 (and matching percentile) 0.5 mm,
+    # and D20 1.0 mm from the V19 seats. Drops are signed: negative raises.
+    seat_drops: tuple[float,...] = (1.9, 0., 0., -0.5, -0.5, 0., 0.1)
     plain_d4: bool = True
     fit_target_height: float | None = 22.0
     test_ranges = ((-89, -15.5, 8.2), (-15.5, 89, 6.4))
@@ -77,7 +79,8 @@ class Dimensions:
 
 
 # Keep previous parameter sets available for archived projects.
-V18 = Dimensions(revision=18, flip_d20=False)
-V17 = Dimensions(revision=17, points_towards_d4=False, flip_d20=False)
+V19 = Dimensions(revision=19, seat_drops=(1.9, 0., 0., 0., 0., 0., 1.1))
+V18 = Dimensions(revision=18, flip_d20=False, seat_drops=V19.seat_drops)
+V17 = Dimensions(revision=17, points_towards_d4=False, flip_d20=False, seat_drops=V19.seat_drops)
 V16 = Dimensions(revision=16, points_towards_d4=False, flip_d20=False,width_reductions=(0.,)*7, seat_drops=(0.,)*7,
                  plain_d4=False, fit_target_height=None)
