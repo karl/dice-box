@@ -12,6 +12,32 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
 
+## Experimental equal lid bevel study (V30)
+
+Run `python cad/narrow_study.py` to create both A and B prototypes,
+or specify `--variant StandardEqual` or `--variant FineEqual`.
+`--verify-only` checks the saved projects and STLs. To regenerate
+the matched render comparisons:
+
+```sh
+blender -b -t 6 -P cad/render_narrow_study.py
+python cad/narrow_comparison.py
+python -m unittest discover -s cad -p 'test_*.py'
+```
+
+`NarrowBevelStudy` retains the V29 wall lattice and V28 sloped D4.
+Only the lid outer profile and its local texture mapping change:
+a continuous planar 45-degree bevel with X inset, Y inset and Z rise
+equal to the vertical corner bevel. The regular roof grid's row
+offset from the new boundary is compensated in the wall lattice's
+developed height; that compensation is distributed between the
+bevel shoulder and Z=10.8, with the seam-side metric unchanged.
+The bevel itself uses its true developed length. The long-edge
+groove alignment limit stays 0.06 mm, with a 0.15 mm allowance
+only for crossings within 0.8 mm of the three-face corner miter.
+The base geometry is unchanged from the corresponding V29 study.
+The V28 standard CLI defaults are unchanged.
+
 ## Experimental bevel-centred study (V29)
 
 The confirmed default D4 is the sloped flat-face seat from V28. The

@@ -12,9 +12,9 @@ STUDIES={
     "Framed":BevelStudy(study_style="framed"),
 }
 
-def build(key,p):
+def build(key,p,out=OUT,revision="29"):
     import packagev16 as common
-    folder=OUT/key;folder.mkdir(parents=True,exist_ok=True)
+    folder=out/key;folder.mkdir(parents=True,exist_ok=True)
     base,lid=names(p)
     for w in (3,4):
         b,l=mesh_pair(p,w)
@@ -28,9 +28,9 @@ def build(key,p):
         common.base_design,common.design=base,lid
         os.chdir(ROOT)
         for w in (3,4):
-            fn=f"DiceBox_V29_{key}_FlatBase_Hexagons_Hexagons_10x{w}x2.3mf"
+            fn=f"DiceBox_V{revision}_{key}_FlatBase_Hexagons_Hexagons_10x{w}x2.3mf"
             common.create(fn,[w,w],mesh_dir=folder,cavity_bounds=((13.4,15.6),(10.6,12.8)),
-                          pause_heights=(15.8,13.0),cad_version=f"V29 study {key} / sloped D4")
+                          pause_heights=(15.8,13.0),cad_version=f"V{revision} study {key} / sloped D4")
     finally:common.base_design,common.design=old
 
 if __name__=="__main__":

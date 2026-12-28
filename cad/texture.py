@@ -77,7 +77,15 @@ def surface_metric(p,lid,zs):
     metric=np.r_[0.,np.cumsum(np.hypot(np.diff(zs),np.diff(raw[:,2,1])))]
     if getattr(p,"study_style",None):
         target=(p.roof_row_index-.5)*sqrt(3)/2*p.virtual_pitch
-        metric=metric+(target-metric[-1])*np.minimum(zs/6.82,1.)
+        if lid and getattr(p,"narrow_bevel",False):
+            # Keep the sloping panel at its true developed length. Match the
+            # phase at the fold by distributing the small residual over
+            # the upper vertical wall, well before the shaped mating seam.
+            target-=p.rim_offset*p.virtual_pitch/p.roof_pitch
+            ramp=np.clip((zs-p.upper_bevel_height)/(10.8-p.upper_bevel_height),0,1)
+            metric=metric+(target-metric[-1])*ramp
+        else:
+            metric=metric+(target-metric[-1])*np.minimum(zs/6.82,1.)
     elif p.corner==0:
         # Position the roof rim on the even fourth cell-centre row.
         # Preserve the original metric derivative near the mating seam.

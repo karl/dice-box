@@ -110,6 +110,10 @@ def outer_profile_specs(p,lid):
     The current design uses the selected 2.5 mm outer chamfer through the entire height.
     The original profile is retained only for reproducing the V25 study.
     """
+    if lid and getattr(p,"narrow_bevel",False):
+        # A single plane per edge, with equal horizontal and vertical inset.
+        c=p.corner
+        return [(0,c,c,c,c),(c,0,0,c,c),(6.82,0,0,c,c),(10.8,0,0,c,c),(p.half_height,0,0,c,c)]
     start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
     if lid and getattr(p,"study_style",None)=="aligned":
         # Match the roof width exactly to an integer number of regular

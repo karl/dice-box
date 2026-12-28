@@ -100,7 +100,7 @@ def station_series(p,rings,zs,lid):
         roof=roof_stations(p,rings[0])
         # Spread the phase adjustment over the short upper transition; the
         # vertical main wall and contoured seam keep natural pitch.
-        weight=np.maximum(0,1-zs/2.71)
+        weight=np.maximum(0,1-zs/getattr(p,"upper_bevel_height",2.71))
         return (1-weight[:,None])*seam+weight[:,None]*roof
     return np.broadcast_to(seam,(len(zs),len(seam))).copy()
 

@@ -1,5 +1,57 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V30 — equal, narrower lid bevels (experimental)
+
+V30 refines both continuous V29 variants without changing their
+bases, mating seams, internal geometry or wall column counts (the
+base STLs are byte-for-byte identical to the corresponding V29
+exports). The 2.5 mm and 1.75 mm vertical corner bevels are retained.
+The lid now has a single 45-degree upper bevel plane along each
+straight side/end, with horizontal inset **and** vertical rise equal
+to the corresponding vertical corner bevel. The roof remains a
+regular planar honeycomb.
+
+![Long bevel comparison](renders/V30-LongBevel-Comparison.jpg)
+
+![Corner comparison](renders/V30-Corner-Comparison.jpg)
+
+| Variant | V29 long-side upper inset / rise | V30 upper inset / rise | Planar roof pitch | Max straight long-edge mismatch |
+| --- | --- | --- | --- | --- |
+| A | 3.376 / 2.71 mm | 2.5 / 2.5 mm | 5.072 mm | 0.010 mm |
+| B | 2.934 / 2.71 mm | 1.75 / 1.75 mm | 3.966 mm | 0.020 mm |
+
+B's horizontal upper bevel is about 40% narrower and its developed
+sloping length falls from 3.994 to 2.475 mm. A's developed length
+falls from 4.329 to 3.536 mm. The former two-slope transition is
+replaced by a single plane; the pattern's vertical metric is now
+exactly the developed distance on that plane. The planar roof row is
+allowed to cross the fold slightly off its centre (0.821 mm for A,
+1.010 mm for B) and the side lattice phase is adjusted accordingly.
+The small residual phase correction is distributed over the upper
+vertical wall, not stretched onto the bevel itself. The horizontal
+pitch still transitions slightly to match the roof, and cells that
+span a fold or the three-face junction still bend.
+
+All long-edge groove centres match within 0.020 mm; A's two outermost
+end grooves nearest the miter deviate by up to 0.105 mm, a trade-off
+for its narrower top. B's maximum end mismatch is 0.040 mm.
+These measurements are on the cutter/surface meshes before Boolean
+subtraction. All four full 3MFs passed digital assembly, clearance,
+dice insertion, magnet and archive checks. They have not been
+physically printed or slicer-tested.
+
+| Variant | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- |
+| A — equal 2.5 mm | [3MF](projects/DiceBox_V30_StandardEqual_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [3MF](projects/DiceBox_V30_StandardEqual_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| B — equal 1.75 mm | [3MF](projects/DiceBox_V30_FineEqual_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [3MF](projects/DiceBox_V30_FineEqual_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+
+[A overview](renders/V30-A-V30-Overview.jpg) ·
+[B overview](renders/V30-B-V30-Overview.jpg) ·
+[STL exports](cad/exports/narrow-bevel/) ·
+[Reproduction instructions](cad/README.md#experimental-equal-lid-bevel-study-v30).
+V28 remains the production exterior default; the confirmed sloped D4
+remains the default across these prototypes.
+
 ## V29 — bevel-centred hexagon study (experimental)
 
 The sloped flat-face D4 from V28 is now the confirmed default. V29
