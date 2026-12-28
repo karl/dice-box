@@ -48,6 +48,34 @@ and blank lids and smooth walls are still supported.
 | Point down | Smooth | Blank | [3 mm](projects/DiceBox_V32_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_None_None_10x4x2.3mf) |
 
 
+### Optional split-name grip engraving study
+
+This V32 study engraves **Karl** as a single word across the recessed base and
+lid thumb grip. The word is drawn in assembled coordinates and carved into
+both halves, so the strokes line up when the box is closed. The plain-grip
+V32 production default and all other design choices are unchanged.
+
+[Closed grip close-up](renders/V32-GripKarl-Close.jpg) ·
+[Closed box](renders/V32-GripKarl-Overview.jpg) ·
+[Separated grip](renders/V32-GripKarl-Open.jpg)
+
+The bold serif lettering is 28.56 mm wide, 9.4 mm high and 0.4 mm deep.
+The word sits slightly above the seam centre so the lowercase letters appear
+on both halves. Digital backing checks confirm at least 1.0 mm of material
+remains behind every engraved stroke. The engraving is removed only from the
+recessed grip; the dice holder, magnets, outer texture and join clearance
+are unchanged.
+
+| Magnet size | Optional personalised print project |
+| --- | --- |
+| 10 × 3 × 2 mm | [Karl grip, V32](projects/DiceBox_V32_GripKarl_10x3x2.3mf) |
+| 10 × 4 × 2 mm | [Karl grip, V32](projects/DiceBox_V32_GripKarl_10x4x2.3mf) |
+
+Both projects retain V32's profile and magnet pauses at 15.8 mm (base) and
+13.0 mm (lid). Mesh, assembly, local backing, plate placement, cavity and pause
+metadata checks passed for both magnet sizes. Letter clarity and the exact
+appearance of the seam are untested on the physical printer.
+
 ### Quick magnet fit and holding-force test
 
 Print the small matching V32 corner pair for the magnets you have:
