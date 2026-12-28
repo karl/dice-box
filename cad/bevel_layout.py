@@ -90,7 +90,14 @@ def roof_stations(p,r):
         elif np.isclose(y,-b):u[i]=1.5*(n+m)+x/q
     # Periodic closing point repeats the start in physical space.
     u[-1]=2*(n+m)
-    u[corner_indices(p,r)]=[m/2,m/2+n,m/2+n+m,m/2+2*n+m]
+    if getattr(p,"free_roof_corner",False):
+        # Let the top (not the vertical corner) midpoint float between the
+        # adjacent face stations. The diagonal's whole width is uniform.
+        ids=np.flatnonzero(~np.isfinite(u))
+        assert len(ids)==4,ids
+        u[ids]=(u[ids-1]+u[ids+1])/2
+    else:
+        u[corner_indices(p,r)]=[m/2,m/2+n,m/2+n+m,m/2+2*n+m]
     assert np.isfinite(u).all() and np.all(np.diff(u)>0),u
     return u*p.virtual_pitch
 

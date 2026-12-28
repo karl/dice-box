@@ -175,6 +175,10 @@ def surface_mesh(p,lid):
         fade=1 if lid and p.top=="hexagons" else min(1,max(0,local/p.texture_bed_fade))
         if dynamic and p.study_style=="framed":
             fade=np.clip((local-2.71)/.8,0,1)
+        if lid and getattr(p,"corner_cap",False):
+            from corner_refine import cap_factor
+            pos=(1-t)*ring[i]+t*ring[i+1]
+            fade*=cap_factor(p,*pos,local)
         # 0.02 outward numerical overlap: full-depth groove is 0.45 mm.
         off=-.02+(p.texture_depth+.02)*max(0,min(1,depth))*fade
         xy=(1-t)*(ring[i]+off*m[i])+t*(ring[i+1]+off*m[i+1])

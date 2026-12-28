@@ -12,6 +12,35 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
 
+## Experimental corner distortion study (V31)
+
+Reproduce three V31 fine-pattern prototypes based on V30 B:
+
+```sh
+python cad/corner_refine_study.py
+python cad/corner_refine_study.py --variant TaperedFine
+python cad/corner_refine_study.py --verify-only
+blender -b -t 6 -P cad/render_corner_refine.py
+python cad/corner_refine_comparison.py
+python -m unittest discover -s cad -p 'test_*.py'
+```
+
+`CornerRefine` inherits the V30 parameters. BalancedFine releases
+the roof diagonal midpoint (not the vertical corner station) and
+makes the roof chamfer 2.0 mm. TaperedFine and LockedFine set roof
+pitch exactly equal to the physical long-wall pitch and use the
+mirrored quarter-pitch crossing at the end of the regular roof.
+TaperedFine reduces the top diagonal chamfer to 0.946 mm so
+the diagonal bevel and long bevel have the same developed height.
+LockedFine uses a small four-corner tapering texture-depth mask
+on the roof and lid side envelope (not an added solid), leaving
+continuous, watertight outer material with no hidden voids.
+The base, internal register, sloped D4, seam, and magnets are
+unchanged. `verify_bevel.py` checks the straight edges outside
+the intentional cap; it reports and checks the near-miter grooves
+on the two continuous prototypes. V28 production defaults remain
+unchanged.
+
 ## Experimental equal lid bevel study (V30)
 
 Run `python cad/narrow_study.py` to create both A and B prototypes,

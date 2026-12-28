@@ -113,7 +113,7 @@ def outer_profile_specs(p,lid):
     if lid and getattr(p,"narrow_bevel",False):
         # A single plane per edge, with equal horizontal and vertical inset.
         c=p.corner
-        return [(0,c,c,c,c),(c,0,0,c,c),(6.82,0,0,c,c),(10.8,0,0,c,c),(p.half_height,0,0,c,c)]
+        return [(0,p.length/2-p.roof_a,p.width/2-p.roof_b,getattr(p,"roof_corner",c),getattr(p,"roof_corner",c)),(c,0,0,c,c),(6.82,0,0,c,c),(10.8,0,0,c,c),(p.half_height,0,0,c,c)]
     start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
     if lid and getattr(p,"study_style",None)=="aligned":
         # Match the roof width exactly to an integer number of regular

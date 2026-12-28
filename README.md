@@ -1,5 +1,67 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V31 — corner distortion study (experimental)
+
+V31 explores three alternatives based on V30 B, rather than further
+distorting the regular flat roof to force the pattern through the
+three-face junction. All three retain the 1.75 mm vertical corner
+bevel, 44/8 wall column counts, sloped D4 and calibrated interior.
+Their base STL files are byte-for-byte identical to V30 B.
+
+![V31 corner comparison](renders/V31-Corner-Comparison.jpg)
+
+![V31 long bevel near corner](renders/V31-LongEnd-Comparison.jpg)
+
+The V30 B regular roof pitch was 3.9663 mm versus 4.0676 mm on the
+long walls. The approximately 0.10 mm pitch difference accumulated
+to about 2.2 mm of horizontal drift near the ends of the long bevel,
+and the two halves of its diagonal rim had local horizontal scale
+factors of 1.42 and 1.60 relative to the virtual lattice.
+
+| Study | Roof pitch | Diagonal chamfer at roof | Long/end edge maximum groove shift | Print projects |
+| --- | --- | --- | --- | --- |
+| Balanced | 3.9663 mm | 2.0 mm | 0.055 / 0.075 mm | [3 mm](projects/DiceBox_V31_BalancedFine_FlatBase_Hexagons_Hexagons_10x3x2.3mf) / [4 mm](projects/DiceBox_V31_BalancedFine_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| **Tapered** | **4.0676 mm (locked)** | **0.946 mm** | **0.010 / 0.005 mm** | [3 mm](projects/DiceBox_V31_TaperedFine_FlatBase_Hexagons_Hexagons_10x3x2.3mf) / [4 mm](projects/DiceBox_V31_TaperedFine_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Local relief | 4.0676 mm (locked) | 1.75 mm | 0.010 / 0.005 mm outside caps | [3 mm](projects/DiceBox_V31_LockedFine_FlatBase_Hexagons_Hexagons_10x3x2.3mf) / [4 mm](projects/DiceBox_V31_LockedFine_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+
+**Balanced:** change only the top diagonal chamfer to 2.0 mm and let
+its midpoint interpolate between adjacent face stations. The local
+horizontal scale at the diagonal rim is now ~1.286 on both halves,
+close to the approximate diagonal developed-height scale ~1.284:
+the local enlargement is more isotropic, though the full cell still
+folds and shears in places.
+
+**Tapered (recommended continuous pattern):** lock the roof pitch to the
+actual long-wall pitch. Move the short roof edge inset from 1.75 to
+1.5295 mm, using the mirrored quarter-pitch crossing of the regular
+roof lattice to preserve groove alignment on the ends as well. This
+makes the roof and shoulder long-face station mapping identical in
+physical X, eliminating accumulated horizontal drift. Taper the
+diagonal corner chamfer from 1.75 mm at the shoulder to 0.946 mm
+at the roof, so its developed sloping length matches the long bevel
+(2.475 mm). Some deformation remains at the small upper diagonal
+and where the three surfaces meet.
+
+**Local relief:** use the same locked pitch, retain the 1.75 mm top
+diagonal chamfer, and fade the texture only in small triangular
+regions at the four upper corners. The 4.0 mm plan-distance cap
+with a 0.6 mm fade and tapered vertical boundary leaves the rest
+of the roof and walls patterned. This avoids visible distorted
+cells at the junction but deliberately interrupts the honeycomb there.
+The vertical corner columns below the cap remain centred.
+
+All six print projects passed the digital assembly, clearance, die
+insertion, pocket, magnet and archive checks. The groove measurements
+are on the cutter/surface meshes before subtraction. Physical print
+and slicer testing remain outstanding. V28 default exterior is unchanged
+pending feedback on the experimental designs.
+
+[Balanced overview](renders/V31-Balanced-Overview.jpg) ·
+[Tapered overview](renders/V31-Tapered-Overview.jpg) ·
+[Local relief overview](renders/V31-Locked-Overview.jpg) ·
+[STL exports](cad/exports/corner-refine/) ·
+[Reproduction instructions](cad/README.md#experimental-corner-distortion-study-v31).
+
 ## V30 — equal, narrower lid bevels (experimental)
 
 V30 refines both continuous V29 variants without changing their

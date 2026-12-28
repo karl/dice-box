@@ -18,7 +18,11 @@ def verify_layout(p):
     v,_,_=surface_mesh(p,True)
     vt,ft=top_cutter_mesh(p)
     cutter=trimesh.Trimesh(vt,ft,process=False)
-    for axis,edge,span,q in ((0,p.roof_a,p.roof_b-p.corner,p.roof_row),(1,p.roof_b,p.roof_a-p.corner,p.roof_pitch)):
+    c=getattr(p,"roof_corner",p.corner)
+    if getattr(p,"corner_cap",False):
+        # Only check grooves outside the intentionally smooth relief.
+        c=max(c,p.cap_run+p.cap_fade+.5)
+    for axis,edge,span,q in ((0,p.roof_a,p.roof_b-c,p.roof_row),(1,p.roof_b,p.roof_a-c,p.roof_pitch)):
         transverse=1-axis
         peaks=np.array([(k+.5)*q for k in range(-100,100) if abs((k+.5)*q)<span-.15])
         for sign in (-1,1):
@@ -43,5 +47,5 @@ def verify_layout(p):
             # edges under the original strict limit.
             limit=np.full(len(err),.06)
             if getattr(p,"narrow_bevel",False):
-                limit[span-abs(peaks)<.8]=.15
+                limit[span-abs(peaks)<(1.2 if getattr(p,"free_roof_corner",False) else .8)]=.15
             assert np.all(abs(err[:,3])<limit),err

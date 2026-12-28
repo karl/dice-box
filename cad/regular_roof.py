@@ -20,6 +20,13 @@ def cutter_mesh(p):
     edges=np.roll(rr,-1,axis=0)-rr
     nn=np.c_[-edges[:,1],edges[:,0]]/np.linalg.norm(edges,axis=1)[:,None]
     cc=-np.sum(nn*rr,axis=1)
+    cuts=list(zip(nn,cc))
+    if getattr(p,"corner_cap",False):
+        threshold=p.roof_a+p.roof_b-p.cap_run
+        for sx in (-1,1):
+            for sy in (-1,1):
+                for t in (threshold,threshold-p.cap_fade):
+                    cuts.append((np.array([sx,sy]),-t))
     verts=[];faces=[];lookup={};rim=set()
     def add(x,y,z):
         key=tuple(np.round([x,y,z],7))
@@ -32,7 +39,11 @@ def cutter_mesh(p):
         for x,y in orient(q,sign=1).exterior.coords[:-1]:
             dist=outline.exterior.distance(Point(x,y))
             d=np.clip(np.dot([x,y,1],coeff),0,1)
-            z=-.02+(p.top_texture_depth+.02)*d*min(1,dist/p.top_texture_edge_fade)
+            fade=min(1,dist/p.top_texture_edge_fade)
+            if getattr(p,"corner_cap",False):
+                from corner_refine import cap_factor
+                fade*=cap_factor(p,x,y,0.)
+            z=-.02+(p.top_texture_depth+.02)*d*fade
             i=add(x,y,z)
             if dist<1e-6:rim.add(i)
             if not ids or ids[-1]!=i:ids.append(i)
@@ -56,7 +67,7 @@ def cutter_mesh(p):
                 if aligned:
                     # Split at the actual folding edges, so the groove
                     # peaks have full depth where the two surfaces meet.
-                    for n,c in zip(nn,cc):
+                    for n,c in cuts:
                         nxt=[]
                         for poly in polys:
                             d=poly@n+c
