@@ -18,6 +18,50 @@ an explicitly labelled clearance envelope for these two dice only; insertion
 checks still use the full nominal solids. Check the actual seated dice
 with the following small test before printing the full box.
 
+### Refined larger hexagons — regular-height option (recommended)
+
+The 6 mm LargeHex option fitted the outside height into a whole number of
+rows, stretching the top/bottom rows on the walls. **RegularHex** uses a
+33-column long wall and six-column end wall, fitting the natural developed
+height much more closely. Instead of stretching the lower rows to meet
+the bed, the pattern runs at its developed scale and is cropped at the
+lower bevel. The lid needs only a small distributed adjustment to align
+its four roof folds. The odd long-column count is handled by a half-pitch
+roof phase shift.
+
+| Pattern | Original 4 mm | Earlier 6 mm LargeHex | Refined RegularHex |
+| --- | ---: | ---: | ---: |
+| Actual long-wall / roof pitch | 4.068 mm | 5.966 mm | 5.423 mm |
+| Actual end-wall pitch | 3.997 mm | 5.329 mm | 5.329 mm |
+| Groove width | 0.8 mm | 1.2 mm | 1.2 mm |
+| Maximum vertical stretch of developed side/end profile | — | 79.3% | 3.5% |
+
+The metric is the physical developed length of each side/end profile
+segment divided by its virtual pattern length (1.0 is no vertical
+stretch). This measures the mapping rather than claiming perfect cells on
+every diagonal or miter. Small local distortion remains on the bevels
+and partial cells at the bottom are intentional. The refined long/roof
+pitch is roughly 1.33× the original and 9% smaller than LargeHex. The end
+pitch is unchanged from LargeHex. There is no change to case dimensions,
+vertical-edge bevel, dice pockets, grip, magnets or pause heights. The
+roof diagonal is retuned to 0.606 mm.
+
+[**Compare original large vs refined side and end views**](renders/V33-RegularHex-Comparison.jpg) ·
+[Refined overview](renders/V33-RegularHex-Overview.jpg) ·
+[Corner detail](renders/V33-RegularHex-Corner.jpg)
+
+| Refined larger cells | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
+| --- | --- | --- |
+| **Karl — MedievalSharp** | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x4x2.3mf) |
+| Unengraved | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x4x2.3mf) |
+
+The earlier 6 mm and 4 mm options are preserved. Select the refined
+pattern with `--hex-size regular`. Digital checks verify the four corner
+centres, the roof edge groove alignment (maximum 0.090 mm at the corner
+transition), continuous contoured seam, pockets, engraving and 3MF
+placement/pause schedule. The actual print and real-dice headroom are
+still to be tested.
+
 ### Optional larger hexagons — nominal 6 mm (1.5×)
 
 Following physical print feedback, the original nominal 4 mm pattern is still

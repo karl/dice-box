@@ -144,7 +144,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text",default="Karl")
     parser.add_argument("--font",choices=tuple(FONTS),default=DEFAULT_GRIP_FONT)
-    parser.add_argument("--hex-size",choices=("standard","large"),default="standard")
+    parser.add_argument("--hex-size",choices=("standard","large","regular"),default="standard")
     parser.add_argument("--preview-only",action="store_true")
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument("--all-font-previews",action="store_true")

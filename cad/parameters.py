@@ -225,12 +225,26 @@ class LargeHexDimensions(Dimensions):
     roof_corner: float = .47085332011143954
 
 
+@dataclass(frozen=True)
+class RegularHexDimensions(LargeHexDimensions):
+    """Refined larger cells: let the bottom row crop, not stretch.
+
+    An odd 33-column long face and six-column end face fit the developed
+    wall height almost exactly. The regular roof lattice is phase-shifted
+    by half a pitch for the odd long count; all four edges still align.
+    """
+    long_columns: int = 33
+    texture_cell: float = 5.4
+    roof_corner: float = 1.75*sqrt(2) - (90-(33/2-.25)*(180-(2-sqrt(2))*1.75)/33)
+
+
 def hex_size_suffix(p):
+    if isinstance(p, RegularHexDimensions):return "_RegularHex"
     return "_LargeHex" if isinstance(p, LargeHexDimensions) else ""
 
 
 def dimensions_for_hex_size(size="standard", **kwargs):
-    return {"standard": Dimensions, "large": LargeHexDimensions}[size](**kwargs)
+    return {"standard": Dimensions, "large": LargeHexDimensions, "regular": RegularHexDimensions}[size](**kwargs)
 
 
 def outer_profile_specs(p,lid):
@@ -269,7 +283,7 @@ def design_arguments(parser):
     parser.add_argument("--d4", choices=["point-down", "flat-base"], default=default.d4_orientation)
     parser.add_argument("--outside", choices=["none", "hexagons"], default=default.outside_pattern)
     parser.add_argument("--top", choices=["none", "hexagons", "lorean"], default=default.top)
-    parser.add_argument("--hex-size", choices=["standard", "large"], default="standard")
+    parser.add_argument("--hex-size", choices=["standard", "large", "regular"], default="standard")
 
 def from_arguments(args):
     return dimensions_for_hex_size(args.hex_size, d4_orientation=args.d4, outside_pattern=args.outside, top=args.top)

@@ -32,8 +32,17 @@ def verify(p=P,fonts=tuple(FONTS)):
                     assert (a-b).volume()+(b-a).volume()<.005
                     v,part=project_mesh(z,i)
                     ev,ef,half=common.geom_for(name,w,False,mesh_dir=folder)
-                    assert np.allclose(v,ev,atol=1e-6)
-                    assert abs(part.volume()-stl.volume())<.01
+                    # Verify exact source connectivity and serialized
+                    # coordinates before the float32 manifold rotation.
+                    assert np.allclose(v,ev,atol=1e-7,rtol=0)
+                    obj=ET.fromstring(z.read(f"3D/Objects/object_{i+2}.model"))
+                    f=np.array([[int(t.get(k)) for k in ("v1","v2","v3")]
+                                for t in obj.findall(".//{*}triangle")])
+                    np.testing.assert_array_equal(f,ef)
+                    assert part.status().name=="NoError"
+                    # Rotating float32 vertices and recomputing manifold
+                    # volume may add a few hundredths of a cubic mm.
+                    assert abs(part.volume()-stl.volume())<.02
                     tr=np.array([float(x) for x in items[i].get("transform").split()])
                     placed=v@tr[:9].reshape(3,3)+tr[9:]
                     placed[:,0]-=216*i
@@ -44,7 +53,7 @@ def verify(p=P,fonts=tuple(FONTS)):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--hex-size",choices=("standard","large"),default="standard")
+    parser.add_argument("--hex-size",choices=("standard","large","regular"),default="standard")
     parser.add_argument("--font",choices=tuple(FONTS),default=None)
     args=parser.parse_args()
     verify(dimensions_for_hex_size(args.hex_size),(args.font,) if args.font else tuple(FONTS))

@@ -9,7 +9,7 @@ from math import ceil, floor, sqrt, pi
 from functools import lru_cache
 import numpy as np
 from shapely.geometry import Polygon, box, Point
-from parameters import outer_profile_specs
+from parameters import outer_profile_specs, RegularHexDimensions
 
 # V26's small numerical phase offset avoids a periodic mesh degeneracy.
 # The square study uses exact integer-column corner stations.
@@ -75,6 +75,15 @@ def surface_metric(p,lid,zs):
     # Actual developed height over the bevel avoids squashing the upper rows.
     _,raw=sections(p,lid)
     metric=np.r_[0.,np.cumsum(np.hypot(np.diff(zs),np.diff(raw[:,2,1])))]
+    if isinstance(p,RegularHexDimensions):
+        # The underside does not need to match a roof lattice. Use the
+        # true developed length right down to the crop at the bed.
+        if not lid:return metric
+        # Match the roof phase with only a tiny distributed correction
+        # along the straight wall, never stretching the bevel or seam.
+        target=(p.roof_row_index-.5)*sqrt(3)/2*p.virtual_pitch-p.rim_offset*p.virtual_pitch/p.roof_pitch
+        ramp=np.clip((zs-p.upper_bevel_height)/(10.8-p.upper_bevel_height),0,1)
+        return metric+(target-metric[-1])*ramp
     if getattr(p,"study_style",None):
         target=(p.roof_row_index-.5)*sqrt(3)/2*p.virtual_pitch
         if lid and getattr(p,"narrow_bevel",False):

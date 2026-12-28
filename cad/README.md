@@ -8,10 +8,39 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 | D4 orientation | `point-down`, `flat-base` (sloped flat face) | `flat-base` |
 | Outside pattern | `none`, `hexagons` | `hexagons` |
 | Top | `none`, `hexagons`, `lorean` | `hexagons` |
-| Hexagon size | `standard` (4 mm), `large` (6 mm) | `standard` |
+| Hexagon size | `standard` (4 mm), `large` (6 mm), `regular` (5.4 mm refined) | `standard` |
 
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
+
+## V33 refined larger honeycomb (RegularHex)
+
+`RegularHexDimensions` keeps the 1.2 mm groove and six end columns but
+changes the long wall to 33 columns. The 5.423 mm pitch is about one
+third larger than the standard size, and 9% smaller than LargeHex.
+The base uses the natural developed metric and allows the outer row
+to crop at the underside. The lid distributes the remaining 0.213 mm
+phase correction over its straight wall, retaining the natural bevel and
+seam metric. A half-pitch change in the regular roof lattice handles the
+odd long column count. The diagonal roof bevel is recalculated using the
+original tapered-developed-height equation. Across the side/end profile
+segments, vertical scale deviation is less than 4% (formerly up to 79.3%
+stretch). Some horizontal compression and corner miter distortion are
+still inherent in the varying circumference on the bevel.
+
+```sh
+python cad/build.py --hex-size regular
+python cad/verify.py --hex-size regular
+python cad/grip_engraving.py --hex-size regular
+python cad/verify_grip_fonts.py --hex-size regular --font Medieval
+blender -b -t 6 -P cad/render_regular_hex.py
+python cad/regular_hex_comparison.py
+```
+
+The suffix `_RegularHex` preserves all previous projects. As before,
+`--all-fonts` can generate the other font styles; the tested ready-to-print
+variants are the standard sloped flat-base D4 hex/hex box, plain or
+MedievalSharp engraving for both magnet widths.
 
 ## V33 large-cell option
 

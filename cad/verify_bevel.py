@@ -13,11 +13,11 @@ def verify_layout(p):
     offset=abs((phase(p)%0.5)*p.virtual_pitch)
     assert offset<.02
     print("Corner centring:",corners,"phase offset",offset,"mm",flush=True)
-    from parameters import LargeHexDimensions
+    from parameters import LargeHexDimensions,RegularHexDimensions
     # Large cells require six end columns rather than five to keep the
     # four-edge roof phase. End-face compression is independent of the
     # regular planar roof and long-wall scale.
-    assert abs(p.long_pitch/p.end_pitch-1)<(.13 if isinstance(p,LargeHexDimensions) else .03)
+    assert abs(p.long_pitch/p.end_pitch-1)<(.13 if type(p) is LargeHexDimensions else .03)
     if p.study_style=="framed":return
     v,_,_=surface_mesh(p,True)
     vt,ft=top_cutter_mesh(p)
@@ -28,7 +28,10 @@ def verify_layout(p):
         c=max(c,p.cap_run+p.cap_fade+.5)
     for axis,edge,span,q in ((0,p.roof_a,p.roof_b-c,p.roof_row),(1,p.roof_b,p.roof_a-c,p.roof_pitch)):
         transverse=1-axis
-        peaks=np.array([(k+.5)*q for k in range(-100,100) if abs((k+.5)*q)<span-.15])
+        # An odd number of long columns changes the roof lattice by half
+        # a pitch in X. End-edge peaks retain their original phase.
+        peak_phase=0. if axis==1 and p.long_columns%2 else .5
+        peaks=np.array([(k+peak_phase)*q for k in range(-100,100) if abs((k+peak_phase)*q)<span-.15])
         for sign in (-1,1):
             vv=v[(abs(v[:,2])<1e-7)&(abs(v[:,axis]-sign*edge)<.7)]
             vv=vv[np.argsort(vv[:,transverse])]

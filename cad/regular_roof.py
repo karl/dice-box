@@ -12,7 +12,7 @@ def cutter_mesh(p):
     outline=roof.buffer(.7 if aligned else -1.15,join_style="mitre")
     pitch=p.roof_pitch if p.study_style=="aligned" else p.virtual_pitch
     radius=pitch/sqrt(3);row=1.5*radius
-    mid=p.end_columns//2%2 if aligned else 0
+    mid=(p.end_columns//2+p.long_columns%2)%2 if aligned else 0
     scale=1-p.texture_width/pitch
     uv=np.c_[np.cos(np.arange(6)*pi/3+pi/6),np.sin(np.arange(6)*pi/3+pi/6)]*radius
     xmin,ymin,xmax,ymax=outline.bounds
