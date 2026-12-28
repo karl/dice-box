@@ -95,3 +95,30 @@ at 15.8 mm (base) and 13.0 mm (lid).
 
 Older revisions and their original source can be retrieved by checking out
 their respective Git commits. The active generator has no legacy switches.
+
+
+## Corner study
+
+The separate experimental chamfer comparison keeps V25's default geometry
+and its three existing choices unchanged. It uses a shared shell/texture
+profile specification, holds the internal register at 4.03 mm, and tries
+constant 2.5 mm and 1.5 mm outer chamfers through the entire height. A
+multiple-of-four circumference column count keeps the roof phase aligned.
+End-only seam relief is 0.06 mm and 0.18 mm respectively; the original
+0.18 mm gap is unchanged along the central long sides.
+
+From the repository root (after installing the CAD requirements):
+
+```sh
+python cad/corner_study.py
+python cad/corner_study.py --verify-only
+blender -b --python cad/render_corner_study.py
+python cad/corner_comparison.py
+```
+
+The eight fully hexagonal, unsliced comparison 3MFs and STL parts have
+unique names in `projects/` and `cad/exports/corner-study/`. The original
+V25 calibrated sizing references are copied into the comparison folders for
+verification. The default generator continues to build V25. All eight
+comparison projects and all 24 original V25 projects passed digital checks;
+physical and slicer testing remain open.

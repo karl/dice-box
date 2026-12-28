@@ -9,15 +9,14 @@ from math import ceil, floor, sqrt, pi
 from functools import lru_cache
 import numpy as np
 from shapely.geometry import Polygon, box, Point
+from parameters import outer_profile_specs
 
 # Small numerical phase offset avoids a periodic mesh degeneracy at the end.
 PHASE = .002
 
 def sections(p,lid):
     x,y=p.length/2,p.width/2
-    start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
-    specs=[start,(.55,2.282,2.171,6.09,5.77),(2.71,0,0,8.37,7.94),
-           (6.82,0,0,p.corner,p.corner),(p.half_height,0,0,p.corner,p.corner)]
+    specs=outer_profile_specs(p,lid)
     rings=[]
     for z,dx,dy,cx,cy in specs:
         a,b=x-dx,y-dy
@@ -60,6 +59,12 @@ def inset_ring(r):
     v=(a+n)/(1+(a*n).sum(axis=1))[:,None]
     return np.vstack([v,v[0]])
 
+def lattice_pitch(p,perimeter):
+    """Use a whole multiple of four columns to align both long roof edges."""
+    n=4*round(perimeter/(4*p.texture_cell)) if p.compact_corners else round(perimeter/p.texture_cell)
+    return perimeter/n
+
+
 def surface_mesh(p,lid):
     zs,rings=anchored_sections(p,lid)
     metric=surface_metric(p,lid,zs)
@@ -70,7 +75,7 @@ def surface_mesh(p,lid):
     lengths=np.linalg.norm(np.diff(rings[-1],axis=0),axis=1)
     us=np.r_[0.,np.cumsum(lengths)]
     perimeter=us[-1]
-    pitch=perimeter/round(perimeter/p.texture_cell)
+    pitch=lattice_pitch(p,perimeter)
     radius=pitch/sqrt(3)
     row=1.5*radius
     # Inset 0.55 mm from each hex edge for the central untouched facet.
@@ -178,7 +183,7 @@ def top_cutter_mesh(p):
     outline=roof.buffer(.7 if aligned else -p.top_texture_edge_inset,join_style="mitre")
     seam=sections(p,True)[1][-1]
     perimeter=np.linalg.norm(np.diff(seam,axis=0),axis=1).sum()
-    pitch=perimeter/round(perimeter/p.texture_cell)
+    pitch=lattice_pitch(p,perimeter)
     radius=pitch/sqrt(3); row=1.5*radius
     uv=np.c_[np.cos(np.arange(6)*pi/3+pi/6),np.sin(np.arange(6)*pi/3+pi/6)]*radius
     scale=1-p.texture_width/pitch

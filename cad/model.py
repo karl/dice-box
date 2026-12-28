@@ -5,7 +5,7 @@ from shapely.geometry import MultiPoint, Polygon
 from shapely.geometry.polygon import orient
 from shapely import affinity
 from geometry import box, wire, loft, polyhedron, solid, volume
-from parameters import Dimensions
+from parameters import Dimensions, outer_profile_specs
 from dice import make_seats
 
 def octagon(x,y,cx,cy,z):
@@ -13,17 +13,14 @@ def octagon(x,y,cx,cy,z):
             (-x,-y+cy,z),(-x+cx,-y,z),(x-cx,-y,z),(x,-y+cy,z)]
 
 def profile(p,inset,z):
-    c=p.corner-.585786*inset
+    c=p.register_corner-.585786*inset
     return octagon(p.length/2-inset,p.width/2-inset,c,c,z)
 
 def tapered_shell(p,lid=False):
     # V16's slightly irregular scanned bevel is replaced by symmetric ruled
     # profiles measured from the reference exterior, not imported mesh faces.
     x,y=p.length/2,p.width/2
-    start = (0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
-    sections=[start,(.55,2.282,2.171,6.09,5.77),
-              (2.71,0,0,8.37,7.94),(6.82,0,0,p.corner,p.corner),
-              (p.half_height,0,0,p.corner,p.corner)]
+    sections=outer_profile_specs(p,lid)
     return solid(loft([octagon(x-dx,y-dy,cx,cy,z) for z,dx,dy,cx,cy in sections]),"outer shell")
 
 def thumb_grip(p,sign):

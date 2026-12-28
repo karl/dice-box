@@ -1,14 +1,14 @@
 """Zigzag exterior joint, preserving the planar internal register."""
 import numpy as np
 from math import sqrt
-from texture import anchored_sections, inset_ring, PHASE
+from texture import anchored_sections, inset_ring, PHASE, lattice_pitch
 import manifold3d as mf
 
 def seam_geometry(p):
     _,rings=anchored_sections(p,False)
     ring=rings[-1]
     us=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(ring,axis=0),axis=1))]
-    pitch=us[-1]/round(us[-1]/p.texture_cell)
+    pitch=lattice_pitch(p,us[-1])
     s=sorted(set([*us,*np.arange(PHASE*pitch,us[-1],pitch/2)]))
     s=[x for i,x in enumerate(s) if i==0 or x-s[i-1]>1e-7]
     s=np.asarray(s[:-1])
@@ -21,13 +21,17 @@ def seam_geometry(p):
     normals=(1-frac[:,None])*normal[indices]+frac[:,None]*normal[indices+1]
     return xy,normals,z,ring
 
+def corner_relief(p, xy):
+    """Taper any extra fit clearance in over the final 10 mm of each end."""
+    return p.seam_corner_relief*np.clip((np.abs(np.asarray(xy)[...,0])-(p.length/2-10))/6,0,1)
+
 def seam_volume(p,shift):
     xy,n,z,_=seam_geometry(p)
     count=len(xy)
     # Top zigzag is radially aligned across the external band.
     outer=xy-.15*n
     inner=xy+(p.seam_band_remove+.35)*n
-    z=z+shift
+    z=z+shift+np.sign(shift)*corner_relief(p,xy)/2
     low=p.half_height-2
     vertices=np.vstack([np.c_[outer,z],np.c_[inner,z],np.c_[outer,np.full(count,low)],[[0,0,p.half_height+shift],[0,0,low]]])
     faces=[]

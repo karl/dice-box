@@ -14,6 +14,7 @@ class Dimensions:
     texture_width: float = 1.1
     texture_depth: float = 0.45
     seam_gap: float = 0.18  # vertical fit clearance, hidden in the V-groove
+    seam_corner_relief: float = 0.0  # extra local vertical clearance at short ends
     seam_band_remove: float = 1.20
     seam_band_add: float = 0.95
     seam_extension: float = 1.20
@@ -29,6 +30,9 @@ class Dimensions:
     half_height: float = 14.8
     # Nominal corner bevel at the centre seam.
     corner: float = 4.03
+    # Experimental outer profiles only. Keep the calibrated internal register.
+    compact_corners: bool = False
+    register_corner: float = 4.03
     lip_height: float = 1.2
     lip_inset: float = 1.55
     alignment_clearance: float = 0.30  # per side
@@ -97,6 +101,23 @@ class Dimensions:
     @property
     def fit_floor(self):
         return self.die_top-self.fit_target_height
+
+
+def outer_profile_specs(p,lid):
+    """Shared shell/texture section dimensions: z, X/Y inset, X/Y chamfer.
+
+    V25 remains the default. In the corner study, narrow the corner for
+    the entire height rather than leaving the original wide shoulder.
+    Keep a constant nonzero chamfer width through all wall sections.
+    """
+    start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
+    specs=[start,(.55,2.282,2.171,6.09,5.77),(2.71,0,0,8.37,7.94),
+           (6.82,0,0,p.corner,p.corner),(p.half_height,0,0,p.corner,p.corner)]
+    if p.compact_corners:
+        # Constant corner width through the bevel keeps the original
+        # face metric in the horizontal direction, avoiding the broad shoulder.
+        specs=[(z,dx,dy,p.corner,p.corner) for z,dx,dy,_,_ in specs]
+    return specs
 
 
 REVISION = 25

@@ -12,7 +12,7 @@ from shapely.geometry import Polygon
 from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug
 from build import OUT, ROOT, names, load
 from model import magnet_tools
-from texture import sections, surface_mesh, top_cutter_mesh, PHASE
+from texture import sections, surface_mesh, top_cutter_mesh, PHASE, lattice_pitch
 from math import sqrt
 
 def mesh(path):
@@ -68,13 +68,15 @@ def verify_roof_alignment(p):
             sign, "roof/side groove alignment", shift, corr[nearby][best])
         print(f"Roof edge {sign:+d}: groove profile shift {shift:+.2f} mm",flush=True)
 
-def verify(p=Dimensions()):
+def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
+    mesh_dir=Path(mesh_dir)
+    project_prefix=project_prefix or f"DiceBox_V{REVISION}"
     base,lid=names(p)
     if p.outside_pattern=="hexagons" and p.top=="hexagons":
         verify_roof_alignment(replace(p,d4_orientation="point-down"))
     for w in (3,4):
-        b=mesh(OUT/(base+str(w)+".stl"))
-        l=mesh(OUT/(lid+str(w)+".stl"))
+        b=mesh(mesh_dir/(base+str(w)+".stl"))
+        l=mesh(mesh_dir/(lid+str(w)+".stl"))
         assert len(b.decompose())==len(l.decompose())==1
         cap=l.rotate((180,0,0)).translate((0,0,2*p.half_height))
         assert (b^cap).volume()<.005,(p,w,"assembly")
@@ -83,7 +85,7 @@ def verify(p=Dimensions()):
         if p.outside_pattern=="hexagons":
             ring=sections(p,False)[1][-1]
             perimeter=np.linalg.norm(np.diff(ring,axis=0),axis=1).sum()
-            pitch=perimeter/round(perimeter/p.texture_cell)
+            pitch=lattice_pitch(p,perimeter)
             for sign in (-1,1):
                 # +Y is continuous; -Y contains the thumb opening.
                 xs=(-60,-40,-20,0,20,40,60) if sign==1 else (-60,-40,40,60)
@@ -99,7 +101,7 @@ def verify(p=Dimensions()):
         for lift in (.2,.5,1,2,4,8):
             assert (b^cap.translate((0,0,lift))).volume()<.005,(p,w,"lift",lift)
         for name in p.dice_names:
-            die=mesh(OUT/((("D4_"+slug(p.d4_orientation)) if name=="D4" else name)+".stl"))
+            die=mesh(mesh_dir/((("D4_"+slug(p.d4_orientation)) if name=="D4" else name)+".stl"))
             assert (die^b).volume()+(die^cap).volume()<.005,(p,w,name,(die^b).volume(),(die^cap).volume())
             for dz in (1,3,6,12):
                 assert (die.translate((0,0,dz))^b).volume()<.005,(name,dz,"insertion")
@@ -118,7 +120,7 @@ def verify(p=Dimensions()):
                 assert len(before)==len(after),(w,oldname,z,len(before),len(after))
                 for a,c in zip(before,after):
                     assert a.hausdorff_distance(c)<.025,(w,oldname,z,a.hausdorff_distance(c))
-        filename=f"DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}_10x{w}x2.3mf"
+        filename=f"{project_prefix}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}_10x{w}x2.3mf"
         with ZipFile(ROOT/"projects"/filename) as z, ZipFile(ROOT/f"projects/Lorean_V23_CAD_10x{w}x2.3mf") as prev:
             assert z.testzip() is None
             for key in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):

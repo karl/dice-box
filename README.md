@@ -1,5 +1,60 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V25 corner study — experimental smaller chamfers
+
+![Side-by-side comparison of all three chamfers](renders/CornerStudy-Comparison.jpg)
+
+[Original 4.03 mm detail](renders/CornerStudy-4p03-Detail.jpg) · [2.5 mm detail](renders/CornerStudy-2p5-Detail.jpg) · [1.5 mm detail](renders/CornerStudy-1p5-Detail.jpg)
+
+The V25 corner widens from a nominal 4.03 mm at the join to a horizontal
+diagonal face width of 11.54 mm at the shoulder. The study removes that
+wide shoulder while keeping the top/bottom X/Y bevel insets, the original
+internal lip, die pockets, magnet cavities, thumb grip and overall size.
+The two compact profiles have a constant chamfer at every height. Their
+side pattern keeps regular spacing along the central long panels and
+absorbs the remaining bevel distortion in narrower corner transitions.
+The circumference uses 76 whole columns for both candidates to keep both
+long roof edges and the zigzag seam in phase.
+
+| CAD measure | V25 4.03 mm | 2.5 mm | 1.5 mm |
+| --- | ---: | ---: | ---: |
+| Widest horizontal diagonal corner face | 11.54 mm | 3.54 mm | 2.12 mm |
+| Horizontal chamfer scale relative to seam | 1–2.02× | 1× | 1× |
+| Long-side transition length at each end | 9.90 mm | 7.70 mm | 7.70 mm |
+| Actual lattice pitch | 5.481 mm | 5.528 mm | 5.559 mm |
+| Sampled top/side groove phase shift | 0.20 mm | 0.12 mm | 0.08 mm |
+| Nominal external seam gap, long side / end | 0.18 / 0.18 mm | 0.18 / 0.24 mm | 0.18 / 0.36 mm |
+
+Extra clearance tapers in over the last 10 mm of each end, maintaining
+the original 0.18 mm seam along the long sides. The 2.5 mm version is the
+recommended compromise: the shoulder distortion is eliminated without the
+sharper corner and wider end clearance of the 1.5 mm option. Some distortion
+at the roof/chamfer and short-end transitions remains.
+
+### Experimental print projects
+
+Both the top and sides are hexagonal. Both D4 orientations and both
+embedded magnet sizes are provided. These are separate studies; the normal
+V25 generator and all original projects remain unchanged.
+
+| Chamfer | D4 | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- |
+| 2.5 mm | Point down | [3 mm](projects/DiceBox_V25_Corner2p5_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_Corner2p5_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| 2.5 mm | Flat base | [3 mm](projects/DiceBox_V25_Corner2p5_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_Corner2p5_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| 1.5 mm | Point down | [3 mm](projects/DiceBox_V25_Corner1p5_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_Corner1p5_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| 1.5 mm | Flat base | [3 mm](projects/DiceBox_V25_Corner1p5_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_Corner1p5_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+
+[STL exports](cad/exports/corner-study/) · [Rebuild and verify](cad/README.md#corner-study)
+
+All eight candidate projects passed digital mesh, assembly, 0.23 mm
+lateral displacement, vertical opening, dice insertion, magnet-pocket
+and plate/3MF checks. End/corner seam samples had maximum groove-centre
+deviation of 0.119 mm and 0.126 mm respectively at 0.55 mm inward from the
+perimeter. The original V25 hexagonal meshes were regenerated without
+geometric change and all 24 V25 projects passed the existing verifier.
+The geometry has not been physically printed or sliced; inspect toolpaths
+at the corners and the magnet pauses before printing.
+
 ## V25 — continuous honeycomb and hidden zigzag seam
 
 ![Continuous honeycomb](renders/V25-Continuous.jpg)
