@@ -12,6 +12,37 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
 
+## Experimental bevel-centred study (V29)
+
+The confirmed default D4 is the sloped flat-face seat from V28. The
+V29 study changes the exterior only, and is isolated behind
+`BevelStudy` in `bevel_layout.py`. The production build CLI and V28
+defaults are unchanged. Reproduce the alternatives from the repository
+root, using the same Python dependencies as the regular build:
+
+```sh
+python cad/bevel_study.py
+python cad/bevel_study.py --variant AlignedStandard  # one alternative
+python cad/bevel_study.py --verify-only
+python -m unittest discover -s cad -p 'test_*.py'
+blender -b -t 6 -P cad/render_bevel_study.py
+python cad/bevel_comparison.py
+```
+
+The study exports STL parts under `cad/exports/bevel-study/` and two
+3MFs per alternative under `projects/`. The virtual wall lattice assigns
+integer column stations to the midpoint of each diagonal corner bevel
+and keeps natural developed distance between them. AlignedStandard and
+AlignedFine use regular roof lattices with pitch derived from the length,
+and select the roof width inset from the resulting regular row spacing.
+The wall-to-roof coordinate remapping is confined to the upper bevel.
+The Framed alternative deliberately terminates the wall texture before
+the smooth upper bevel and uses a separately clipped regular roof grid.
+The original mating seam is preserved with study-specific 0.12 mm extra
+end clearance. `verify_bevel.py` checks corner centring and the groove
+alignment on the four straight roof edges. `verify.py` checks the
+finished assembly, fit and 3MF metadata for both magnet presets.
+
 ## Experimental square-corner study (V27)
 
 The current V28 defaults retain the 2.5 mm chamfers. Run `python cad/square_study.py` to reproduce the

@@ -1,5 +1,57 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V29 — bevel-centred hexagon study (experimental)
+
+The sloped flat-face D4 from V28 is now the confirmed default. V29
+compares three exterior treatments using that same calibrated interior.
+The standard V28 exterior and design choices remain the defaults until
+the study is reviewed.
+
+![V29 corner comparison](renders/V29-Corner-Comparison.jpg)
+
+![V27 versus V29 roof comparison](renders/V29-Roof-Comparison.jpg)
+
+| Study | Vertical corner bevel | Wall pitch, long / end | Planar roof pitch | Bambu Studio projects |
+| --- | --- | --- | --- | --- |
+| **A: Continuous, standard** | 2.5 mm | 5.251 / 5.256 mm | 5.051 mm | [3 mm](projects/DiceBox_V29_AlignedStandard_FlatBase_Hexagons_Hexagons_10x3x2.3mf) / [4 mm](projects/DiceBox_V29_AlignedStandard_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| **B: Continuous, fine** | 1.75 mm | 4.068 / 3.997 mm | 3.916 mm | [3 mm](projects/DiceBox_V29_AlignedFine_FlatBase_Hexagons_Hexagons_10x3x2.3mf) / [4 mm](projects/DiceBox_V29_AlignedFine_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| **C: Smooth frame** | 2.5 mm | 5.251 / 5.256 mm | 5.252 mm | [3 mm](projects/DiceBox_V29_Framed_FlatBase_Hexagons_Hexagons_10x3x2.3mf) / [4 mm](projects/DiceBox_V29_Framed_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+
+Pitch means hexagon centre-to-centre spacing along a row. All three
+centre the wall lattice on the four diagonal bevel midpoints (within
+0.011 mm), rather than counting each bevel as an independent face.
+The zigzag join still follows cell boundaries. A uses 34 columns along
+each side and six along each end; B uses 44 and eight, with narrower
+0.8 mm grooves instead of 1.1 mm.
+
+A and B start with a single regular hexagonal lattice across the entire
+planar roof, then adapt the upper bevel depth and the pattern mapping
+on the bevel to meet it. The horizontal roof inset is 2.8625 mm along X
+and approximately 3.376 mm (A) or 2.934 mm (B) along Y.
+The maximum measured mismatch of the groove centres at the four
+straight roof edges is 0.010 mm (76 crossings) for A and 0.025 mm
+(100 crossings) for B, measured on the cutter/surface meshes before
+Boolean subtraction. Remaining transition distortion is concentrated
+on the bevels and three-face corner junctions; it is not eliminated
+on those non-coplanar surfaces.
+
+C intentionally separates the regular roof honeycomb from the walls
+with a smooth bevel and 1.15 mm roof border. It is the cleanest roof
+transition, but sacrifices the continuous pattern across that border.
+
+A is the suggested first continuous-pattern prototype because its long
+and short face pitches differ by less than 0.1%, while retaining the
+existing 2.5 mm vertical bevel. All six projects passed the digital
+assembly, clearance, die insertion, magnet and print-project checks.
+The exterior envelope remains 180 × 33 × 29.6 mm. Physical print and
+slicer validation have not yet been performed.
+
+[A overview](renders/V29-AlignedStandard-Overview.jpg) ·
+[A end](renders/V29-AlignedStandard-End.jpg) ·
+[B overview](renders/V29-AlignedFine-Overview.jpg) ·
+[C overview](renders/V29-Framed-Overview.jpg) ·
+[STL exports](cad/exports/bevel-study/) · [Reproduction instructions](cad/README.md#experimental-bevel-centred-study-v29)
+
 ## V28 — enlarged, sloped flat-face D4 seat
 
 ![V28 open box with sloped flat-face D4](renders/V28-Open.jpg)

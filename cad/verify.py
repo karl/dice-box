@@ -39,6 +39,9 @@ def verify_roof_alignment(p):
     edge. Compare the phase (rather than equal depth: the roof fade changes
     groove depth). The chamfer/short-end transitions are intentionally excluded.
     """
+    if getattr(p,"study_style",None):
+        from verify_bevel import verify_layout
+        return verify_layout(p)
     if p.corner==0:
         from verify_square import roof_alignment
         return roof_alignment(p)
@@ -137,7 +140,10 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
                 # +Y is continuous; -Y contains the thumb opening.
                 xs=(-60,-40,-20,0,20,40,60) if sign==1 else (-60,-40,40,60)
                 for x in xs:
-                    if p.corner==0:
+                    if getattr(p,"study_style",None):
+                        from bevel_layout import wall_u
+                        u=wall_u(p,(x,sign*p.width/2))
+                    elif p.corner==0:
                         u=(3+(p.length/2-x)*33/p.length)*pitch if sign==1 else (42+(p.length/2+x)*33/p.length)*pitch
                     else:
                         u=perimeter/4-x if sign==1 else 3*perimeter/4+x

@@ -10,11 +10,13 @@ def seam_geometry(p):
     us=surface_stations(p,ring)
     pitch=lattice_pitch(p,us[-1])
     extra=[]
-    if p.corner==0:
+    if p.corner==0 or getattr(p,"study_style",None):
         # Split at the extra-clearance ramp boundaries: interpolating a
         # station across a ramp kink would otherwise alter the intended gap.
         for i,(a,b) in enumerate(zip(ring[:-1],ring[1:])):
-            for axis,values in ((0,(p.length/2-10,p.length/2-4)),(1,(p.width/2-8,p.width/2-4))):
+            axes=[(0,(p.length/2-10,p.length/2-4))]
+            if p.corner==0:axes.append((1,(p.width/2-8,p.width/2-4)))
+            for axis,values in axes:
                 if a[axis]==b[axis]:continue
                 for v in (*values,*(-np.asarray(values)),):
                     t=(v-a[axis])/(b[axis]-a[axis])

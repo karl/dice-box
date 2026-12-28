@@ -111,7 +111,14 @@ def outer_profile_specs(p,lid):
     The original profile is retained only for reproducing the V25 study.
     """
     start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
-    specs=[start,(.55,2.282,2.171,6.09,5.77),(2.71,0,0,8.37,7.94),
+    if lid and getattr(p,"study_style",None)=="aligned":
+        # Match the roof width exactly to an integer number of regular
+        # hexagon rows; preserve the bevel taper and mechanical datums.
+        dy=p.width/2-p.roof_b
+        start=(start[0],start[1],dy,start[3],start[4])
+        shoulder_dy=2.171*dy/2.717
+    else:shoulder_dy=2.171
+    specs=[start,(.55,2.282,shoulder_dy,6.09,5.77),(2.71,0,0,8.37,7.94),
            (6.82,0,0,p.corner,p.corner),(p.half_height,0,0,p.corner,p.corner)]
     if p.compact_corners:
         # Constant corner width through the bevel keeps the original

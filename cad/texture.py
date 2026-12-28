@@ -16,6 +16,8 @@ from parameters import outer_profile_specs
 PHASE = .002
 
 def phase(p):
+    if getattr(p,"study_style",None):
+        return (p.roof_row_index%2)*.5+PHASE
     return 0. if p.corner==0 else PHASE
 
 def sections(p,lid):
@@ -35,6 +37,9 @@ def sections(p,lid):
 def anchored_sections(p,lid):
     """Keep long central panels at fixed X; absorb distortion near each corner."""
     zs, raw=sections(p,lid)
+    if getattr(p,"study_style",None):
+        from bevel_layout import study_rings
+        return zs,study_rings(p,raw)
     if p.corner==0:
         # Localize the inward groove miter to the corner cell only. All
         # interior face samples retain a normal perpendicular to that face.
@@ -70,7 +75,10 @@ def surface_metric(p,lid,zs):
     # Actual developed height over the bevel avoids squashing the upper rows.
     _,raw=sections(p,lid)
     metric=np.r_[0.,np.cumsum(np.hypot(np.diff(zs),np.diff(raw[:,2,1])))]
-    if p.corner==0:
+    if getattr(p,"study_style",None):
+        target=(p.roof_row_index-.5)*sqrt(3)/2*p.virtual_pitch
+        metric=metric+(target-metric[-1])*np.minimum(zs/6.82,1.)
+    elif p.corner==0:
         # Position the roof rim on the even fourth cell-centre row.
         # Preserve the original metric derivative near the mating seam.
         pitch=surface_stations(p,raw[-1])[-1]/78
@@ -89,6 +97,9 @@ def inset_ring(r):
 
 def surface_stations(p,ring):
     """Virtual developed coordinates: square faces use 33 and 6 columns."""
+    if getattr(p,"study_style",None):
+        from bevel_layout import seam_stations
+        return seam_stations(p,ring)
     if p.corner==0:
         pitch=2*(p.length+p.width)/78
         segments=np.abs(np.diff(ring,axis=0))
@@ -97,6 +108,7 @@ def surface_stations(p,ring):
 
 def lattice_pitch(p,perimeter):
     """Use a whole multiple of four columns to align both long roof edges."""
+    if getattr(p,"study_style",None):return p.virtual_pitch
     if p.corner==0:return perimeter/78
     n=4*round(perimeter/(4*p.texture_cell)) if p.compact_corners else round(perimeter/p.texture_cell)
     return perimeter/n
@@ -110,6 +122,11 @@ def surface_mesh(p,lid):
     rings=np.concatenate((rings,rings[-1:]),axis=0)
     metric=np.r_[metric,extent+p.seam_extension]
     us=surface_stations(p,rings[-1])
+    dynamic=bool(getattr(p,"study_style",None))
+    if dynamic:
+        from bevel_layout import station_series
+        # The row for the seam extension has the same physical station map.
+        series=station_series(p,rings,zs,lid)
     perimeter=us[-1]
     pitch=lattice_pitch(p,perimeter)
     radius=pitch/sqrt(3)
@@ -121,9 +138,21 @@ def surface_mesh(p,lid):
     # after mapping, which keeps hexagon vertices aligned across the seam.
     zmin,zmax=(p.half_height-p.seam_extension,p.half_height+extent) if lid else (p.half_height-extent,p.half_height+p.seam_extension)
     origin=p.half_height-row/2
-    local_breaks=sorted(set([*zs,p.texture_bed_fade]))
+    extra=[2.71,3.51] if dynamic and p.study_style=="framed" else []
+    local_breaks=sorted(set([*zs,p.texture_bed_fade,*extra]))
     developed=np.interp(local_breaks,zs,metric)
     breaks=np.array(sorted(p.half_height+extent-developed if lid else p.half_height-extent+developed))
+    if dynamic:
+        def station_at(z):
+            distance=p.half_height+extent-z if lid else z-p.half_height+extent
+            local=np.interp(distance,metric,zs)
+            return np.array([np.interp(local,zs,series[:,i]) for i in range(len(us))])
+        station_breaks=np.array([station_at(z) for z in breaks])
+        # Precompute convex UV panels with slanted boundaries through the
+        # bevel; clipping exactly at these boundaries avoids warped bridges.
+        panels={(i,j):Polygon([(station_breaks[j,i],breaks[j]),(station_breaks[j,i+1],breaks[j]),
+                              (station_breaks[j+1,i+1],breaks[j+1]),(station_breaks[j+1,i],breaks[j+1])])
+                for j in range(len(breaks)-1) for i in range(len(us)-1)}
     vertices=[];faces=[];lookup={}; rim={0:{},1:{}}
     def point(u,z,depth):
         distance=p.half_height+extent-z if lid else z-p.half_height+extent
@@ -132,9 +161,12 @@ def surface_mesh(p,lid):
         alpha=(local-zs[j])/(zs[j+1]-zs[j])
         ring=(1-alpha)*rings[j]+alpha*rings[j+1]
         m=inset_ring(ring)
-        i=max(0,min(len(us)-2,np.searchsorted(us,u,side='right')-1))
-        t=(u-us[i])/(us[i+1]-us[i])
+        stations=(1-alpha)*series[j]+alpha*series[j+1] if dynamic else us
+        i=max(0,min(len(us)-2,np.searchsorted(stations,u,side='right')-1))
+        t=(u-stations[i])/(stations[i+1]-stations[i])
         fade=1 if lid and p.top=="hexagons" else min(1,max(0,local/p.texture_bed_fade))
+        if dynamic and p.study_style=="framed":
+            fade=np.clip((local-2.71)/.8,0,1)
         # 0.02 outward numerical overlap: full-depth groove is 0.45 mm.
         off=-.02+(p.texture_depth+.02)*max(0,min(1,depth))*fade
         xy=(1-t)*(ring[i]+off*m[i])+t*(ring[i+1]+off*m[i+1])
@@ -177,11 +209,16 @@ def surface_mesh(p,lid):
                 poly=Polygon(coords)
                 a,b,c,d=poly.bounds
                 coeff=np.linalg.lstsq(np.c_[coords,np.ones(len(coords))],depth,rcond=None)[0]
-                iu=max(0,np.searchsorted(us,a,side='right')-1); ju=min(len(us)-2,np.searchsorted(us,c,side='left'))
+                if dynamic:
+                    imin=station_breaks.min(0);imax=station_breaks.max(0)
+                    iu=max(0,np.searchsorted(imax,a,side='right')-1)
+                    ju=min(len(us)-2,np.searchsorted(imin,c,side='left'))
+                else:
+                    iu=max(0,np.searchsorted(us,a,side='right')-1); ju=min(len(us)-2,np.searchsorted(us,c,side='left'))
                 iz=max(0,np.searchsorted(breaks,b,side='right')-1); jz=min(len(breaks)-2,np.searchsorted(breaks,d,side='left'))
                 for i in range(iu,ju+1):
                     for j in range(iz,jz+1):
-                        q=poly.intersection(box(us[i],breaks[j],us[i+1],breaks[j+1]))
+                        q=poly.intersection(panels[i,j] if dynamic else box(us[i],breaks[j],us[i+1],breaks[j+1]))
                         if q.is_empty or q.geom_type!='Polygon' or q.area<1e-10:continue
                         from shapely.geometry.polygon import orient
                         pts=np.array(orient(q,sign=1).exterior.coords[:-1])
@@ -214,6 +251,9 @@ def surface_mesh(p,lid):
 def top_cutter_mesh(p):
     """Continuous recessed hexagons on the print-bed-facing lid roof."""
     from shapely.geometry.polygon import orient
+    if getattr(p,"study_style",None):
+        from regular_roof import cutter_mesh
+        return cutter_mesh(p)
     if p.corner==0 and p.outside_pattern=="hexagons":
         from square_roof import cutter_mesh
         return cutter_mesh(p)
