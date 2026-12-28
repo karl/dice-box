@@ -1,5 +1,62 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V26 — compact corners and flat-base D4
+
+![V26 default box: hexagonal sides and Lorean top](renders/V26-Default.jpg)
+
+**Current defaults:** 2.5 mm outer chamfers, flat-base D4, hexagonal sides,
+and Lorean top. The point-down D4, smooth sides, and blank or hexagonal top
+are still selectable. The outer chamfer is now constant through the height,
+eliminating the broad V25 shoulder. The internal 4.03 mm register,
+calibrated die placements, magnets, thumb opening and 180 × 33 × 29.6 mm
+enclosure remain unchanged. The honeycomb uses 76 columns around the wall;
+the 0.18 mm zigzag join opens very slightly to 0.24 mm at the short ends.
+The top-to-side groove phase differs by about 0.12 mm along the long roof
+edges on the fully hexagonal version.
+
+[Default flat-base D4 seated](renders/V26-D4-FlatBase.jpg) · [D4 detail](renders/V26-D4-FlatBase-Detail.jpg) · [Point-down alternative](renders/V26-D4-PointDown.jpg)
+
+[Hexagonal top](renders/V26-Hexagons.jpg) · [Corner close-up](renders/V26-Corner-Detail.jpg) · [Blank top](renders/V26-Hexagon-Sides.jpg) · [Smooth](renders/V26-Smooth.jpg) · [Smooth / Lorean](renders/V26-Smooth-Lorean.jpg) · [Smooth / hexagonal top](renders/V26-Smooth-Hexagons.jpg)
+
+### V26 print projects
+
+Choose either magnet size. The first row is the default in source and
+the live preview; the remaining 11 configurations are also prebuilt.
+
+| D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- | --- |
+| **Flat base** | **Hexagons** | **Lorean** | [3 mm](projects/DiceBox_V26_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
+| Flat base | Hexagons | Hexagons | [3 mm](projects/DiceBox_V26_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Flat base | Hexagons | Blank | [3 mm](projects/DiceBox_V26_FlatBase_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_FlatBase_Hexagons_None_10x4x2.3mf) |
+| Flat base | Smooth | Lorean | [3 mm](projects/DiceBox_V26_FlatBase_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_FlatBase_None_Lorean_10x4x2.3mf) |
+| Flat base | Smooth | Hexagons | [3 mm](projects/DiceBox_V26_FlatBase_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_FlatBase_None_Hexagons_10x4x2.3mf) |
+| Flat base | Smooth | Blank | [3 mm](projects/DiceBox_V26_FlatBase_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_FlatBase_None_None_10x4x2.3mf) |
+| Point down | Hexagons | Lorean | [3 mm](projects/DiceBox_V26_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_PointDown_Hexagons_Lorean_10x4x2.3mf) |
+| Point down | Hexagons | Hexagons | [3 mm](projects/DiceBox_V26_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| Point down | Hexagons | Blank | [3 mm](projects/DiceBox_V26_PointDown_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_PointDown_Hexagons_None_10x4x2.3mf) |
+| Point down | Smooth | Lorean | [3 mm](projects/DiceBox_V26_PointDown_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_PointDown_None_Lorean_10x4x2.3mf) |
+| Point down | Smooth | Hexagons | [3 mm](projects/DiceBox_V26_PointDown_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_PointDown_None_Hexagons_10x4x2.3mf) |
+| Point down | Smooth | Blank | [3 mm](projects/DiceBox_V26_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V26_PointDown_None_None_10x4x2.3mf) |
+
+
+### Fit tests
+
+Print the [flat-base D4-only test](projects/DiceBox_V26_FlatBase_D4Only.3mf)
+before committing to a complete case if the flat-base D4 fit is untested.
+The [point-down D4-only test](projects/DiceBox_V26_PointDown_D4Only.3mf) and
+[six separate holders for the full set](projects/DiceBox_V26_FlatBase_Fit.3mf)
+are also available. The point-down seating calibration and flat-base D4 tool
+are unchanged from V25. The fit tests are unsliced and use no magnets or pauses.
+
+[Full-case and fit STL/STEP exports](cad/exports/v26/) · [CAD build, validation and live preview instructions](cad/README.md).
+
+All 24 full projects and the three fit projects passed digital checks,
+including the end/corner seam, 0.23 mm lateral displacement, vertical
+opening, dice insertion, the existing pocket geometry (including the
+flat-base D4), magnet cavities, plate positions and 3MF archive checks.
+The 0.20 mm layer profile and pauses at 15.8 mm (base) and 13.0 mm (lid)
+are retained. Physical print/toolpath verification has not yet been done.
+
 ## V25 corner study — experimental smaller chamfers
 
 ![Side-by-side comparison of all three chamfers](renders/CornerStudy-Comparison.jpg)

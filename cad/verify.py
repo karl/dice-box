@@ -68,6 +68,30 @@ def verify_roof_alignment(p):
             sign, "roof/side groove alignment", shift, corr[nearby][best])
         print(f"Roof edge {sign:+d}: groove profile shift {shift:+.2f} mm",flush=True)
 
+
+def verify_corner_seam(p,b,cap):
+    """Check the tapered clearance and groove centre around both short ends."""
+    from seam import seam_geometry, corner_relief
+    xy,n,z,_=seam_geometry(p)
+    points=(xy+np.roll(xy,-1,axis=0))/2
+    normals=(n+np.roll(n,-1,axis=0))/2
+    centres=(z+np.roll(z,-1))/2
+    active=np.abs(points[:,0])>p.length/2-10
+    gap_errors=[]; centre_errors=[]
+    for point,normal,target in zip(points[active],normals[active],centres[active]):
+        x,y=point+.55*normal
+        probe=m.Manifold.cube((.005,.005,2*p.seam_extension)).translate(
+            (x-.0025,y-.0025,p.half_height-p.seam_extension))
+        bz=(b^probe).bounding_box()[-1]
+        lz=(cap^probe).bounding_box()[2]
+        gap_errors.append(abs(lz-bz-p.seam_gap-corner_relief(p,point)))
+        centre_errors.append(abs((bz+lz)/2-target))
+    assert max(gap_errors)<.04,(p,"end/corner seam gap",max(gap_errors))
+    assert max(centre_errors)<.25,(p,"end/corner groove centre",max(centre_errors))
+    print(f"{len(gap_errors)} end/corner samples: max gap error "
+          f"{max(gap_errors):.3f} mm; max centre error {max(centre_errors):.3f} mm",flush=True)
+
+
 def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
     mesh_dir=Path(mesh_dir)
     project_prefix=project_prefix or f"DiceBox_V{REVISION}"
@@ -98,6 +122,7 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
                     bz=(b^zone).bounding_box()[-1];lz=(cap^zone).bounding_box()[2]
                     assert abs((bz+lz)/2-target)<.02,(p,w,sign,x,"seam tracks groove")
                     assert abs(lz-bz-p.seam_gap)<.02,(p,w,sign,x,"seam gap")
+            verify_corner_seam(p,b,cap)
         for lift in (.2,.5,1,2,4,8):
             assert (b^cap.translate((0,0,lift))).volume()<.005,(p,w,"lift",lift)
         for name in p.dice_names:
@@ -112,11 +137,10 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
                 lo=np.asarray(tuple(bb.min));hi=np.asarray(tuple(bb.max))
                 zone=m.Manifold.cube(tuple(hi-lo+1.7)).translate(tuple(lo-.85))
                 assert abs((part^zone).volume()-(old^zone).volume())<.02,(p,w,oldname,"magnet safeguard")
+            # Preserve the complete calibrated flat-base D4 cavity too.
+            reference=mesh(ROOT/f"cad/exports/v25/Base_FlatBase_None{w}.stl") if not is_lid and p.d4_orientation=="flat-base" else old
             for z in np.arange(.8,p.half_height-(p.seam_extension+.1 if p.outside_pattern=="hexagons" else .1),.2):
-                before,after=loops(old,z),loops(part,z)
-                if not is_lid and p.d4_orientation=="flat-base":
-                    before=[g for g in before if g.centroid.x>-60]
-                    after=[g for g in after if g.centroid.x>-60]
+                before,after=loops(reference,z),loops(part,z)
                 assert len(before)==len(after),(w,oldname,z,len(before),len(after))
                 for a,c in zip(before,after):
                     assert a.hausdorff_distance(c)<.025,(w,oldname,z,a.hausdorff_distance(c))

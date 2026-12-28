@@ -38,7 +38,7 @@ def verify(p,only_d4=False):
             print(h.key,"watertight, on plate, calibrated seat verified",flush=True)
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--d4",choices=["point-down","flat-base"],default="flat-base")
+    parser.add_argument("--d4",choices=["point-down","flat-base"],default=Dimensions().d4_orientation)
     parser.add_argument("--only-d4",action="store_true")
     args=parser.parse_args()
     verify(Dimensions(d4_orientation=args.d4),args.only_d4)

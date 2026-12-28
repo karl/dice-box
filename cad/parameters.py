@@ -7,19 +7,19 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Dimensions:
-    d4_orientation: str = "point-down"
+    d4_orientation: str = "flat-base"
     outside_pattern: str = "hexagons"
     top: str = "lorean"
     texture_cell: float = 5.5  # nominal across flats, fitted to whole circumference
     texture_width: float = 1.1
     texture_depth: float = 0.45
     seam_gap: float = 0.18  # vertical fit clearance, hidden in the V-groove
-    seam_corner_relief: float = 0.0  # extra local vertical clearance at short ends
+    seam_corner_relief: float = 0.06  # extra local vertical clearance at short ends
     seam_band_remove: float = 1.20
     seam_band_add: float = 0.95
     seam_extension: float = 1.20
     texture_bed_fade: float = 0.7
-    texture_corner_cells: float = 1.8
+    texture_corner_cells: float = 1.4
     top_texture_depth: float = 0.45
     top_texture_edge_inset: float = 0.35
     top_texture_edge_fade: float = 0.7
@@ -29,9 +29,9 @@ class Dimensions:
     width: float = 33.0
     half_height: float = 14.8
     # Nominal corner bevel at the centre seam.
-    corner: float = 4.03
-    # Experimental outer profiles only. Keep the calibrated internal register.
-    compact_corners: bool = False
+    corner: float = 2.5
+    # Constant narrow outer profile; keep the calibrated internal register.
+    compact_corners: bool = True
     register_corner: float = 4.03
     lip_height: float = 1.2
     lip_inset: float = 1.55
@@ -106,9 +106,8 @@ class Dimensions:
 def outer_profile_specs(p,lid):
     """Shared shell/texture section dimensions: z, X/Y inset, X/Y chamfer.
 
-    V25 remains the default. In the corner study, narrow the corner for
-    the entire height rather than leaving the original wide shoulder.
-    Keep a constant nonzero chamfer width through all wall sections.
+    V26 uses the selected 2.5 mm outer chamfer through the entire height.
+    The original profile is retained only for reproducing the V25 study.
     """
     start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
     specs=[start,(.55,2.282,2.171,6.09,5.77),(2.71,0,0,8.37,7.94),
@@ -120,7 +119,7 @@ def outer_profile_specs(p,lid):
     return specs
 
 
-REVISION = 25
+REVISION = 26
 
 def design_arguments(parser):
     default = Dimensions()

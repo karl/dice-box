@@ -13,13 +13,14 @@ import sys
 import numpy as np
 
 from parameters import Dimensions, slug
-from build import ROOT, OUT, names, mesh_pair, save, load
+from build import ROOT, names, mesh_pair, save, load
 from verify import verify, verify_roof_alignment, mesh
 from texture import sections, anchored_sections, lattice_pitch
 from seam import seam_geometry, corner_relief
 import manifold3d as mf
 
 STUDY = ROOT / "cad/exports/corner-study"
+V25_OUT = ROOT / "cad/exports/v25"
 
 def study_parameters(c, d4="point-down"):
     return replace(Dimensions(d4_orientation=d4, top="hexagons"),
@@ -46,7 +47,7 @@ def build_projects(p):
     # Verify against the actual V25 sizing references (no new seats).
     for name in p.dice_names:
         fn = ("D4_"+slug(p.d4_orientation) if name=="D4" else name)+".stl"
-        shutil.copyfile(OUT/fn,folder/fn)
+        shutil.copyfile(V25_OUT/fn,folder/fn)
     old = common.base_design, common.design
     try:
         common.base_design,common.design=base,lid
@@ -112,7 +113,8 @@ def main():
     parser.add_argument("--verify-only",action="store_true")
     parser.add_argument("--point-down-only",action="store_true")
     args=parser.parse_args()
-    metrics(Dimensions(top="hexagons"))
+    metrics(replace(Dimensions(d4_orientation="point-down",top="hexagons"),
+                    corner=4.03,compact_corners=False,texture_corner_cells=1.8,seam_corner_relief=0.0))
     for c in (2.5,1.5):
         metrics(study_parameters(c))
         for d4 in ("point-down",) if args.point_down_only else ("point-down","flat-base"):

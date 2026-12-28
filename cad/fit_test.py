@@ -84,7 +84,7 @@ def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None,only_d4=False)
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--d4",choices=["point-down","flat-base"],default="flat-base")
+    parser.add_argument("--d4",choices=["point-down","flat-base"],default=Dimensions().d4_orientation)
     parser.add_argument("--only-d4",action="store_true",help="print one D4 holder only")
     args=parser.parse_args()
     p=Dimensions(d4_orientation=args.d4)
