@@ -10,9 +10,9 @@ from fit_test import ROOT, OUT, make_holders, layout
 from fit_package import TEMPLATE
 from verify import mesh
 
-def verify(p,only_d4=False):
+def verify(p,only_d4=False,output=OUT,destination=None):
     holders=make_holders(p,only_d4=only_d4)
-    path=ROOT/f"projects/DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{'D4Only' if only_d4 else 'Fit'}.3mf"
+    path=destination or ROOT/f"projects/DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{'D4Only' if only_d4 else 'Fit'}.3mf"
     with ZipFile(path) as z, ZipFile(TEMPLATE) as template:
         assert z.testzip() is None
         assert z.read("Metadata/project_settings.config")==template.read("Metadata/project_settings.config")
@@ -26,7 +26,7 @@ def verify(p,only_d4=False):
             v=np.array([[float(a.get(k)) for k in "xyz"] for a in x.findall(".//{*}vertex")],np.float32)
             f=np.array([[int(a.get(k)) for k in ("v1","v2","v3")] for a in x.findall(".//{*}triangle")],np.uint32)
             part=m.Manifold(m.Mesh(v,f))
-            stl=mesh(OUT/(h.key+".stl"))
+            stl=mesh(Path(output)/(h.key+".stl"))
             assert part.status()==m.Error.NoError and len(part.decompose())==1
             assert abs(stl.volume()-part.volume())<.02
             tr=np.array([float(a) for a in item.get("transform").split()])

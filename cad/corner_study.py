@@ -25,6 +25,7 @@ V25_OUT = ROOT / "cad/exports/v25"
 def study_parameters(c, d4="point-down"):
     return replace(Dimensions(d4_orientation=d4, top="hexagons"),
                    corner=c, compact_corners=True, texture_corner_cells=1.4,
+                   d4_flat_clearance=.4, d4_flat_tilt=False,
                    seam_corner_relief=.06 if c==2.5 else .18)
 
 def prefix(c):

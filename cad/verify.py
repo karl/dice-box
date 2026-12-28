@@ -10,7 +10,7 @@ import numpy as np
 import trimesh
 from shapely.geometry import Polygon
 from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug
-from build import OUT, ROOT, names, load
+from build import OUT, ROOT, names, load, seats, native
 from model import magnet_tools
 from texture import sections, surface_mesh, top_cutter_mesh, lattice_pitch, phase
 from math import sqrt
@@ -95,6 +95,26 @@ def verify_corner_seam(p,b,cap):
           f"{max(gap_errors):.3f} mm; max centre error {max(centre_errors):.3f} mm",flush=True)
 
 
+def revised_d4(p):
+    return p.d4_orientation=="flat-base" and (p.d4_flat_tilt or abs(p.d4_flat_clearance-.4)>1e-9)
+
+def is_d4_pocket(poly):
+    # The D4/D6 web separates the D4 opening from every other cavity, and
+    # the two end magnet pockets have centres beyond this interval.
+    return -82.5 < poly.centroid.x < -60.4
+
+@lru_cache(maxsize=8)
+def d4_tool_mesh(p):
+    bp=replace(p,outside_pattern="none",top="none")
+    return native(seats(bp)[1][0])
+
+def verify_d4_slice(p,part,z):
+    expected=[Polygon(q) for q in d4_tool_mesh(p).slice(z).to_polygons()]
+    actual=[q for q in loops(part,z) if is_d4_pocket(q)]
+    assert len(actual)==len(expected),(z,"D4 pocket count",len(actual),len(expected))
+    for a,c in zip(actual,expected):
+        assert a.hausdorff_distance(c)<.025,(z,"D4 pocket shape",a.hausdorff_distance(c))
+
 def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
     mesh_dir=Path(mesh_dir)
     project_prefix=project_prefix or f"DiceBox_V{REVISION}"
@@ -147,6 +167,10 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
             reference=mesh(ROOT/f"cad/exports/v25/Base_FlatBase_None{w}.stl") if not is_lid and p.d4_orientation=="flat-base" else old
             for z in np.arange(.8,p.half_height-(p.seam_extension+.1 if p.outside_pattern=="hexagons" else .1),.2):
                 before,after=loops(reference,z),loops(part,z)
+                if not is_lid and revised_d4(p):
+                    verify_d4_slice(p,part,z)
+                    before=[q for q in before if not is_d4_pocket(q)]
+                    after=[q for q in after if not is_d4_pocket(q)]
                 assert len(before)==len(after),(w,oldname,z,len(before),len(after))
                 for a,c in zip(before,after):
                     assert a.hausdorff_distance(c)<.025,(w,oldname,z,a.hausdorff_distance(c))

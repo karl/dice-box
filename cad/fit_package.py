@@ -33,6 +33,7 @@ def package(output=OUT,holders=None,destination=None,p=Dimensions()):
     if holders is None:
         holders=make_holders(p)
     version=f"V{REVISION}"
+    d4_detail=("sloped flat face" if p.d4_flat_tilt else "level flat face") if p.d4_orientation=="flat-base" else "point down"
     destination=destination or ROOT/f"projects/DiceBox_{version}_{slug(p.d4_orientation)}_{'D4Only' if len(holders)==1 else 'Fit'}.3mf"
     positioned=layout(holders)
     with ZipFile(TEMPLATE) as z:
@@ -40,7 +41,7 @@ def package(output=OUT,holders=None,destination=None,p=Dimensions()):
     r=ET.fromstring(data["3D/3dmodel.model"])
     for key,value in [
         ("Title",f"Lorean {version} - separate dice fit test"),
-        ("Description",f"{len(holders)} independent seats; {p.d4_orientation} D4. No magnet pauses. Attribution in README."),
+        ("Description",f"{len(holders)} independent seats; {d4_detail} D4. No magnet pauses. Attribution in README."),
         ("ProfileTitle","A1 mini 0.20 mm - separate ultralight fit test"),
     ]:
         common.source_meta(r,key,value)
@@ -113,7 +114,7 @@ def package(output=OUT,holders=None,destination=None,p=Dimensions()):
     pic=plate_img.resize((480,480)); im.paste(pic,(15,70),pic)
     d=ImageDraw.Draw(im)
     d.text((24,24),f"Lorean {version} - separate fit holders",fill=(35,40,43))
-    d.text((24,575),f"D4: {p.d4_orientation}",fill=(35,40,43))
+    d.text((24,575),f"D4: {d4_detail}",fill=(35,40,43))
     if len(holders)>1:
         d.text((24,600),"D6 / D8 / D10 / D12 / D20",fill=(35,40,43))
     for name,sz in [("thumbnail_3mf",(180,240)),("thumbnail_middle",(510,680)),("thumbnail_small",(141,188))]:

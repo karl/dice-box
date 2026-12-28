@@ -1,8 +1,76 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V28 — enlarged, sloped flat-face D4 seat
+
+![V28 open box with sloped flat-face D4](renders/V28-Open.jpg)
+
+Physical feedback: the level flat-base D4 holder was about 0.5 mm too small.
+V28 increases the horizontal clearance from 0.40 to 0.65 mm per edge
+(0.50 mm total additional width). The default `flat-base` D4 now rests
+on a triangular floor sloped by 19.471°, so the triangular face toward the
+D6 is vertical. The floor is a true contact plane, not a loose offset
+of the tilted solid. Its normal is preserved while expanding the footprint.
+The nominal die top remains 22.0 mm above the fit-test bed and 0.6 mm
+below the assembled roof; the modelled projected D4/D6 gap is 3.50 mm.
+The nominal pocket tools remain at least 0.70 mm apart in X at the flared
+mouth. The point-down alternative, all other dice seats, magnets,
+2.5 mm exterior chamfers and exterior patterning are unchanged. The separate
+V27 square-corner study is still experimental.
+
+[Seated D4 close-up](renders/V28-D4-Detail.jpg) ·
+[Side profile](renders/V28-D4-Side.jpg) ·
+[Sloped holder](renders/V28-D4-Fit-Sloped.jpg) ·
+[Enlarged level holder](renders/V28-D4-Fit-Level.jpg)
+
+### D4 fit tests — print first
+
+| Test | Bambu Studio project |
+| --- | --- |
+| **New sloped flat face, +0.50 mm width** | [3MF](projects/DiceBox_V28_FlatBase_D4Only.3mf) |
+| Level flat face, +0.50 mm width (control) | [3MF](projects/DiceBox_V28_LevelBase_D4Only.3mf) |
+| Point-down reference | [3MF](projects/DiceBox_V28_PointDown_D4Only.3mf) |
+| Six separate holders with new sloped D4 | [3MF](projects/DiceBox_V28_FlatBase_Fit.3mf) |
+
+Try the sloped and level tests with the actual die. Both have the same
+clearance increase to isolate the effect of the tilt. The level control is
+a fit-test only, not an additional full-case design choice. The slope
+creates a deeper low end (D6 side), without changing the maximum die
+height. Check that the actual die touches the floor, goes in easily and
+is removable; with the die seated, check the top height from the bed.
+These tests have no magnets or pauses.
+
+### V28 full print projects
+
+The three design choices remain D4 orientation, side pattern and lid design.
+`flat-base` now means the sloped flat-face seat. Both magnet presets are
+available and the first row is the default.
+
+| D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- | --- |
+| **Sloped flat face** | **Hexagons** | **Lorean** | [3 mm](projects/DiceBox_V28_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
+| Sloped flat face | Hexagons | Hexagons | [3 mm](projects/DiceBox_V28_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Sloped flat face | Hexagons | Blank | [3 mm](projects/DiceBox_V28_FlatBase_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_FlatBase_Hexagons_None_10x4x2.3mf) |
+| Sloped flat face | Smooth | Lorean | [3 mm](projects/DiceBox_V28_FlatBase_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_FlatBase_None_Lorean_10x4x2.3mf) |
+| Sloped flat face | Smooth | Hexagons | [3 mm](projects/DiceBox_V28_FlatBase_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_FlatBase_None_Hexagons_10x4x2.3mf) |
+| Sloped flat face | Smooth | Blank | [3 mm](projects/DiceBox_V28_FlatBase_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_FlatBase_None_None_10x4x2.3mf) |
+| Point down | Hexagons | Lorean | [3 mm](projects/DiceBox_V28_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_PointDown_Hexagons_Lorean_10x4x2.3mf) |
+| Point down | Hexagons | Hexagons | [3 mm](projects/DiceBox_V28_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| Point down | Hexagons | Blank | [3 mm](projects/DiceBox_V28_PointDown_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_PointDown_Hexagons_None_10x4x2.3mf) |
+| Point down | Smooth | Lorean | [3 mm](projects/DiceBox_V28_PointDown_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_PointDown_None_Lorean_10x4x2.3mf) |
+| Point down | Smooth | Hexagons | [3 mm](projects/DiceBox_V28_PointDown_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_PointDown_None_Hexagons_10x4x2.3mf) |
+| Point down | Smooth | Blank | [3 mm](projects/DiceBox_V28_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V28_PointDown_None_None_10x4x2.3mf) |
+
+[STL and fit STEP exports](cad/exports/v28/) · [CAD build instructions](cad/README.md).
+The exterior appearance is unchanged from V26, so its closed-case renders
+remain representative. All 24 full projects and four fit projects passed
+digital geometry, assembly, dice insertion, magnet, archive and plate
+checks. The unchanged 0.20 mm layer profile retains pauses at 15.8 mm
+(base) and 13.0 mm (lid). These are unsliced and physically untested;
+print the D4 test first.
+
 ## V27 — square-corner alignment study (experimental)
 
-V26 remains the default. This prototype tests zero outer vertical chamfer,
+This archived prototype (not the current default) tests zero outer vertical chamfer,
 retaining the original top/bottom bevels, 4.03 mm internal register, flat-base
 D4 and the contoured mating seam. It is not a new selectable design option.
 
@@ -43,7 +111,7 @@ and the unchanged sizing references.
 
 ![V26 default box: hexagonal sides and Lorean top](renders/V26-Default.jpg)
 
-**Current defaults:** 2.5 mm outer chamfers, flat-base D4, hexagonal sides,
+**V26 defaults (superseded by V28):** 2.5 mm outer chamfers, level flat-base D4, hexagonal sides,
 and Lorean top. The point-down D4, smooth sides, and blank or hexagonal top
 are still selectable. The outer chamfer is now constant through the height,
 eliminating the broad V25 shoulder. The internal 4.03 mm register,

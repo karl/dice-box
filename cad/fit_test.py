@@ -27,7 +27,8 @@ class Holder:
 def make_holders(p, dice=None, tools=None, only_d4=False):
     if dice is None or tools is None:
         dice, tools = make_seats(p)
-    specs=[(0,"D4_"+slug(p.d4_orientation),"D4 - "+p.d4_orientation),
+    d4_name=("D4 - sloped flat face" if p.d4_flat_tilt else "D4 - level flat face") if p.d4_orientation=="flat-base" else "D4 - point down"
+    specs=[(0,"D4_"+slug(p.d4_orientation),d4_name),
            (1,"D6","D6"),(2,"D8","D8"),(3,"D10","D10 / percentile"),
            (5,"D12","D12"),(6,"D20","D20")]
     out=[]

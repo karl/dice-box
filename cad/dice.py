@@ -3,7 +3,8 @@ from itertools import product
 import numpy as np
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
-from geometry import polyhedron, box, solid
+from geometry import polyhedron, box, solid, wire
+from build123d import Face, Solid
 
 def canonical_vertices():
     g=(1+np.sqrt(5))/2
@@ -67,6 +68,14 @@ def align_point_left(v, name, flat_d4=False):
     rotated[:,:2]-=(rotated[:,:2].min(0)+rotated[:,:2].max(0))/2
     return rotated
 
+def tilt_flat_d4(v):
+    """Rotate the D6-facing triangular face until its normal is +X."""
+    normals=ConvexHull(v).equations[:,:3]
+    normal=normals[np.argmax(normals[:,0])]
+    r=Rotation.align_vectors([[1.,0.,0.]],[normal])[0].apply(v)
+    r[:,:2]-=(r[:,:2].min(0)+r[:,:2].max(0))/2
+    return r
+
 def make_dice(p):
     verts=[orient(v,h) for v,h in zip(canonical_vertices(),p.dice_heights)]
     verts[0]=verts[0][:,[1,0,2]]
@@ -81,6 +90,8 @@ def make_dice(p):
         if reduce:
             v=v*(1-reduce/span)
         v=align_point_left(v,name,p.d4_orientation=="flat-base")
+        if name=="D4" and p.d4_orientation=="flat-base" and p.d4_flat_tilt:
+            v=tilt_flat_d4(v)
         if name=="D20":
             v=v.copy()
             v[:,:2]*=-1  # exact half-turn about the centred local Z axis
@@ -89,6 +100,21 @@ def make_dice(p):
         result.append(v+[x,0,p.die_top-drop-v[:,2].max()])
     return result
 
+def sloped_d4_tool(v,clearance):
+    """Enlarge the triangular footprint in XY, retaining the exact base plane.
+
+    A horizontal Minkowski offset of a tilted solid moves its floor down.
+    Instead project the enlarged base outline onto the original contact
+    plane, then sweep vertically for unobstructed insertion/removal.
+    """
+    hull=ConvexHull(v)
+    eq=hull.equations[np.argmin(hull.equations[:,2])]
+    face=v[hull.simplices[np.argmin(hull.equations[:,2])]]
+    floor=(face[:,None,:]+disk(clearance)).reshape(-1,3)
+    floor=floor[ConvexHull(floor[:,:2]).vertices]
+    floor[:,2]=-(floor[:,:2]@eq[:2]+eq[3])/eq[2]
+    return solid(Solid.extrude(Face(wire(floor)),(0,0,21)), "sloped D4 tool")
+
 def make_seats(p):
     dice=[]; tools=[]
     for n,v,h in zip(p.dice_names,make_dice(p),p.dice_heights):
@@ -96,6 +122,8 @@ def make_seats(p):
         dice.append(die)
         if n=="D4" and p.d4_orientation=="point-down":
             tool=die
+        elif n=="D4" and p.d4_flat_tilt:
+            tool=sloped_d4_tool(v,p.d4_flat_clearance)
         else:
             clearance=p.d4_flat_clearance if n=="D4" else p.seat_clearance
             points=(np.vstack([v,v+[0,0,21]])[:,None,:]+disk(clearance)).reshape(-1,3)

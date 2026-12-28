@@ -23,7 +23,8 @@ class Dimensions:
     top_texture_depth: float = 0.45
     top_texture_edge_inset: float = 0.35
     top_texture_edge_fade: float = 0.7
-    d4_flat_clearance: float = 0.4
+    d4_flat_clearance: float = 0.65  # +0.25 per side after physical fit feedback
+    d4_flat_tilt: bool = True  # triangular face rests on a slope, face toward D6 vertical
     d4_flat_drop: float = 0.0
     length: float = 180.0
     width: float = 33.0
@@ -106,7 +107,7 @@ class Dimensions:
 def outer_profile_specs(p,lid):
     """Shared shell/texture section dimensions: z, X/Y inset, X/Y chamfer.
 
-    V26 uses the selected 2.5 mm outer chamfer through the entire height.
+    The current design uses the selected 2.5 mm outer chamfer through the entire height.
     The original profile is retained only for reproducing the V25 study.
     """
     start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
@@ -119,7 +120,7 @@ def outer_profile_specs(p,lid):
     return specs
 
 
-REVISION = 26
+REVISION = 28
 
 def design_arguments(parser):
     default = Dimensions()

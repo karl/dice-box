@@ -14,7 +14,8 @@ OUT=ROOT/"cad/exports/square-study"
 PREFIX="DiceBox_V27_SquareStudy"
 
 def study_parameters(top="hexagons"):
-    return replace(Dimensions(),corner=0.,top=top,compact_corners=True,seam_corner_relief=.26)
+    return replace(Dimensions(),corner=0.,top=top,compact_corners=True,seam_corner_relief=.26,
+                   d4_flat_clearance=.4,d4_flat_tilt=False)
 
 def build(p):
     sys.path.insert(0,str(ROOT))

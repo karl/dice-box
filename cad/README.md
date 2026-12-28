@@ -1,11 +1,11 @@
 # Current parametric dice box
 
-The current model (V26) has exactly three design choices, defined at the
+The current model (V28) has exactly three design choices, defined at the
 top of `parameters.py`. The dimensions and pocket adjustments are shared.
 
 | Option | Values | Default |
 | --- | --- | --- |
-| D4 orientation | `point-down`, `flat-base` | `flat-base` |
+| D4 orientation | `point-down`, `flat-base` (sloped flat face) | `flat-base` |
 | Outside pattern | `none`, `hexagons` | `hexagons` |
 | Top | `none`, `hexagons`, `lorean` | `lorean` |
 
@@ -14,7 +14,7 @@ They are print hardware presets, not additional design choices.
 
 ## Experimental square-corner study (V27)
 
-V26 remains the default. Run `python cad/square_study.py` to reproduce the
+The current V28 defaults retain the 2.5 mm chamfers. Run `python cad/square_study.py` to reproduce the
 isolated square-corner full-hexagonal prototype, or add `--verify-only` to
 validate its prebuilt 3MFs and STLs. Run
 `blender -b -t 6 -P cad/render_square_study.py` for the study previews.
@@ -28,7 +28,7 @@ crossings are checked by `verify_square.py`, and `verify.py` checks the
 finished assembly, inserts, magnets, seam and print project. Additional
 clearance at the sharp corners is tapered while the straight end centre
 keeps the nominal clearance. The study uses the existing calibrated
-flat-base D4 and both magnet hardware presets.
+level flat-base D4 from V26 and both magnet hardware presets.
 
 ## Build
 
@@ -44,15 +44,15 @@ python cad/build.py --d4 point-down --outside none --top none
 python cad/build_matrix.py  # rebuild all 24 full-case projects
 ```
 
-Build writes STL parts in `cad/exports/v26/` and two 3MF projects in
+Build writes STL parts in `cad/exports/v28/` and two 3MF projects in
 `projects/`, with unique filenames for the chosen options. The mechanical
 solids are generated using build123d; for fast print exports the faceted
 recessed texture is applied to the tessellated solids using manifold3d.
 Mechanical geometry is created as native build123d solids. Both the print
 exports and textured preview use the same manifold3d mesh pipeline, including
 the exterior seam and top groove phase. The 2.5 mm constant outer chamfer
-and flat-base D4 are now the defaults, while the internal register and
-all calibrated seats remain unchanged. Current source regenerates the
+and sloped flat-face D4 are the defaults. The internal register, all
+other calibrated seats and point-down D4 remain unchanged. Current source regenerates the
 geometry without loading old meshes. All 12 configurations
 have 3MFs for both magnet widths. The D4 fit test continues to include native
 STEP. No new full-box STEP archive is provided.
@@ -71,13 +71,16 @@ corners contain the unavoidable transition distortion.
 ```sh
 python cad/fit_test.py --only-d4
 python cad/verify_fit_test.py --only-d4
+python cad/d4_fit_revision.py  # all four fit projects, including enlarged level control
 ```
 
 Omit `--only-d4` to generate the six independent holders, or select
 `--d4 point-down` to generate the original D4 orientation.
-The flat-base D4 uses a flat floor and a triangular withdrawal pocket,
-with 0.4 mm nominal XY clearance. Its nominal top is 22.0 mm above the
-test bed and 0.6 mm below the assembled lid roof. It does not inherit
+The default flat-base D4 uses a 19.471° tilted planar floor, leaving the
+D6-facing face exactly vertical. Its triangular withdrawal pocket now
+uses 0.65 mm nominal XY clearance (+0.25 mm per side after the physical
+fit feedback). Its nominal top is 22.0 mm above the test bed and 0.6 mm
+below the assembled lid roof. It does not inherit
 the point-down D4's measured 1.9 mm seating correction. Real dice differ
 from the mathematical reference, so test before printing the complete box.
 
@@ -105,13 +108,14 @@ python cad/verify.py
 python cad/verify.py --d4 flat-base --top hexagons
 python cad/verify_matrix.py  # all 24 prebuilt projects
 python -m unittest discover -s cad -p "test_*.py"
-blender -b --python cad/render_v26.py
+blender -b --python cad/render_v28.py
 ```
 
 The verifier compares protected internal regions to archived V22 and print settings
 to V23, including actual assembled clearance and vertical removal. It also
 checks the groove-following seam on both long sides and both ends,
-the existing flat-base D4 pocket geometry and the top/side groove
+the revised flat-base D4 pocket against its generated seat tool (the
+other cavities are protected against prior references) and the top/side groove
 phase on both long roof edges (0.25 mm maximum measured shift). These are digital tests, not a physical print or sliced-toolpath
 test. Inspect the 0.2 mm layers in Bambu Studio, especially magnet pauses
 at 15.8 mm (base) and 13.0 mm (lid).
@@ -142,7 +146,7 @@ python cad/corner_comparison.py
 The eight fully hexagonal, unsliced comparison 3MFs and STL parts have
 unique names in `projects/` and `cad/exports/corner-study/`. The original
 V25 calibrated sizing references are copied into the comparison folders for
-verification. The default generator now builds V26; the study keeps its V25 names and
+verification. The default generator now builds V28; the study keeps its V25 names and
 uses the archived V25 reference meshes. All eight
 comparison projects and all 24 original V25 projects passed digital checks;
 physical and slicer testing remain open.
