@@ -12,6 +12,24 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
 
+## Experimental square-corner study (V27)
+
+V26 remains the default. Run `python cad/square_study.py` to reproduce the
+isolated square-corner full-hexagonal prototype, or add `--verify-only` to
+validate its prebuilt 3MFs and STLs. Run
+`blender -b -t 6 -P cad/render_square_study.py` for the study previews.
+
+The 78-column wall lattice allocates 33 columns to each long face and six
+to each end, without any diagonal chamfer face. Exact corner phase and the
+roof's boundary-seeded Voronoi lattice are isolated behind `corner == 0`;
+the existing default and CLI are unchanged. The roof transition has
+non-regular cells near the ends; the bevel remains. All 78 roof edge
+crossings are checked by `verify_square.py`, and `verify.py` checks the
+finished assembly, inserts, magnets, seam and print project. Additional
+clearance at the sharp corners is tapered while the straight end centre
+keeps the nominal clearance. The study uses the existing calibrated
+flat-base D4 and both magnet hardware presets.
+
 ## Build
 
 Python 3.12 recommended. From the root of the repository:

@@ -1,19 +1,29 @@
 """Zigzag exterior joint, preserving the planar internal register."""
 import numpy as np
 from math import sqrt
-from texture import anchored_sections, inset_ring, PHASE, lattice_pitch
+from texture import anchored_sections, inset_ring, phase, lattice_pitch, surface_stations
 import manifold3d as mf
 
 def seam_geometry(p):
     _,rings=anchored_sections(p,False)
     ring=rings[-1]
-    us=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(ring,axis=0),axis=1))]
+    us=surface_stations(p,ring)
     pitch=lattice_pitch(p,us[-1])
-    s=sorted(set([*us,*np.arange(PHASE*pitch,us[-1],pitch/2)]))
+    extra=[]
+    if p.corner==0:
+        # Split at the extra-clearance ramp boundaries: interpolating a
+        # station across a ramp kink would otherwise alter the intended gap.
+        for i,(a,b) in enumerate(zip(ring[:-1],ring[1:])):
+            for axis,values in ((0,(p.length/2-10,p.length/2-4)),(1,(p.width/2-8,p.width/2-4))):
+                if a[axis]==b[axis]:continue
+                for v in (*values,*(-np.asarray(values)),):
+                    t=(v-a[axis])/(b[axis]-a[axis])
+                    if 0<t<1:extra.append((1-t)*us[i]+t*us[i+1])
+    s=sorted(set([*us,*extra,*np.arange(phase(p)*pitch,us[-1],pitch/2)]))
     s=[x for i,x in enumerate(s) if i==0 or x-s[i-1]>1e-7]
     s=np.asarray(s[:-1])
     # At the mid-row boundary hexagon vertices alternate high/low.
-    z=p.half_height+pitch/(4*sqrt(3))*(1-4*np.minimum(((s/pitch)-PHASE)%1,1-((s/pitch)-PHASE)%1))
+    z=p.half_height+pitch/(4*sqrt(3))*(1-4*np.minimum(((s/pitch)-phase(p))%1,1-((s/pitch)-phase(p))%1))
     indices=np.clip(np.searchsorted(us,s,side="right")-1,0,len(us)-2)
     frac=(s-us[indices])/(us[indices+1]-us[indices])
     xy=(1-frac[:,None])*ring[indices]+frac[:,None]*ring[indices+1]
@@ -23,7 +33,13 @@ def seam_geometry(p):
 
 def corner_relief(p, xy):
     """Taper any extra fit clearance in over the final 10 mm of each end."""
-    return p.seam_corner_relief*np.clip((np.abs(np.asarray(xy)[...,0])-(p.length/2-10))/6,0,1)
+    xy=np.asarray(xy)
+    relief=p.seam_corner_relief*np.clip((np.abs(xy[...,0])-(p.length/2-10))/6,0,1)
+    if p.corner==0:
+        # Keep the straight part of the end at the nominal clearance;
+        # extra clearance is needed only near the sharp 90-degree folds.
+        relief*=np.clip((np.abs(xy[...,1])-(p.width/2-8))/4,0,1)
+    return relief
 
 def seam_volume(p,shift):
     xy,n,z,_=seam_geometry(p)

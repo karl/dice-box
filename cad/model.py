@@ -9,6 +9,8 @@ from parameters import Dimensions, outer_profile_specs
 from dice import make_seats
 
 def octagon(x,y,cx,cy,z):
+    if cx==cy==0:
+        return [(x,y,z),(-x,y,z),(-x,-y,z),(x,-y,z)]
     return [(x,y-cy,z),(x-cx,y,z),(-x+cx,y,z),(-x,y-cy,z),
             (-x,-y+cy,z),(-x+cx,-y,z),(x-cx,-y,z),(x,-y+cy,z)]
 

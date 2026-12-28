@@ -12,7 +12,7 @@ from shapely.geometry import Polygon
 from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug
 from build import OUT, ROOT, names, load
 from model import magnet_tools
-from texture import sections, surface_mesh, top_cutter_mesh, PHASE, lattice_pitch
+from texture import sections, surface_mesh, top_cutter_mesh, lattice_pitch, phase
 from math import sqrt
 
 def mesh(path):
@@ -39,6 +39,9 @@ def verify_roof_alignment(p):
     edge. Compare the phase (rather than equal depth: the roof fade changes
     groove depth). The chamfer/short-end transitions are intentionally excluded.
     """
+    if p.corner==0:
+        from verify_square import roof_alignment
+        return roof_alignment(p)
     from scipy.signal import correlate, correlation_lags
     v, _, pitch = surface_mesh(p, True)
     vt, ft = top_cutter_mesh(p)
@@ -114,9 +117,12 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
                 # +Y is continuous; -Y contains the thumb opening.
                 xs=(-60,-40,-20,0,20,40,60) if sign==1 else (-60,-40,40,60)
                 for x in xs:
-                    u=perimeter/4-x if sign==1 else 3*perimeter/4+x
-                    phase=(u/pitch-PHASE)%1
-                    target=p.half_height+pitch/(4*sqrt(3))*(1-4*min(phase,1-phase))
+                    if p.corner==0:
+                        u=(3+(p.length/2-x)*33/p.length)*pitch if sign==1 else (42+(p.length/2+x)*33/p.length)*pitch
+                    else:
+                        u=perimeter/4-x if sign==1 else 3*perimeter/4+x
+                    ph=(u/pitch-phase(p))%1
+                    target=p.half_height+pitch/(4*sqrt(3))*(1-4*min(ph,1-ph))
                     zone=m.Manifold.cube((.005,.005,2*p.seam_extension)).translate(
                         (x-.0025,sign*(p.width/2-.5)-.0025,p.half_height-p.seam_extension))
                     bz=(b^zone).bounding_box()[-1];lz=(cap^zone).bounding_box()[2]

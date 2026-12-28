@@ -1,5 +1,44 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V27 — square-corner alignment study (experimental)
+
+V26 remains the default. This prototype tests zero outer vertical chamfer,
+retaining the original top/bottom bevels, 4.03 mm internal register, flat-base
+D4 and the contoured mating seam. It is not a new selectable design option.
+
+![V27 square-corner prototype](renders/V27-SquareStudy-Overview.jpg)
+
+[Corner close-up](renders/V27-SquareStudy-Corner.jpg) ·
+[End / lid alignment](renders/V27-SquareStudy-End.jpg) ·
+[Roof from above](renders/V27-SquareStudy-Roof.jpg) ·
+[V26 2.5 mm chamfer, same close-up angle](renders/V26-Chamfer-Comparison.jpg)
+
+- The long faces have 33 columns (5.455 mm across flats); the ends have
+  six (5.500 mm). This is a 0.83% pitch difference on the vertical faces.
+  All four vertical edges bisect a cell on alternating rows.
+- The short-end roof pattern changes orientation through a Voronoi transition
+  over four columns, rather than twisting the whole roof. Some cells near the
+  transition are not regular hexagons. The roof and wall groove peak positions
+  agreed at every one of 78 measured edge crossings (0.005 mm sample step in
+  the pre-boolean texture meshes). The bevel still compresses the end cells
+  toward the roof.
+- The nominal 0.18 mm zigzag seam opens locally to 0.44 mm near sharp corners
+  for lateral fit clearance; the middle of each short end stays at 0.18 mm.
+  Both projects passed the aligned assembly, ±0.23 mm lateral shift, vertical
+  removal, die insertion, pocket, magnet, project and plate checks. 60 probes
+  around the ends found a maximum gap error of 0.005 mm and maximum groove
+  centre error of 0.189 mm. This is digital verification only, not a sliced or
+  physically printed fit result.
+
+| All-hexagon V27 prototype | Print project |
+| --- | --- |
+| 10 × 3 × 2 mm magnets | [3MF](projects/DiceBox_V27_SquareStudy_FlatBase_Hexagons_Hexagons_10x3x2.3mf) |
+| 10 × 4 × 2 mm magnets | [3MF](projects/DiceBox_V27_SquareStudy_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+
+Rebuild with `python cad/square_study.py`. The separate study export folder
+is [cad/exports/square-study](cad/exports/square-study), with both STL pairs
+and the unchanged sizing references.
+
 ## V26 — compact corners and flat-base D4
 
 ![V26 default box: hexagonal sides and Lorean top](renders/V26-Default.jpg)

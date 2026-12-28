@@ -1,8 +1,8 @@
 """Continuous, periodic recessed honeycomb on the current exterior.
 
 One common (circumferential distance, assembled Z) lattice is mapped over
-the actual ruled octagon sections. The pattern bends continuously at the
-eight panel boundaries and across both halves; the groove is a 1.1 mm V,
+the actual ruled octagonal or rectangular sections. The pattern bends
+continuously at panel boundaries and across both halves; the groove is a 1.1 mm V,
 not raised material. The joint follows the groove between rows.
 """
 from math import ceil, floor, sqrt, pi
@@ -11,8 +11,12 @@ import numpy as np
 from shapely.geometry import Polygon, box, Point
 from parameters import outer_profile_specs
 
-# Small numerical phase offset avoids a periodic mesh degeneracy at the end.
+# V26's small numerical phase offset avoids a periodic mesh degeneracy.
+# The square study uses exact integer-column corner stations.
 PHASE = .002
+
+def phase(p):
+    return 0. if p.corner==0 else PHASE
 
 def sections(p,lid):
     x,y=p.length/2,p.width/2
@@ -21,6 +25,9 @@ def sections(p,lid):
     for z,dx,dy,cx,cy in specs:
         a,b=x-dx,y-dy
         # Start at the middle of the +X end; the wrap is exactly periodic.
+        if cx==cy==0:
+            rings.append(np.array([(a,0),(a,b),(-a,b),(-a,-b),(a,-b),(a,0)]))
+            continue
         rings.append(np.array([(a,0),(a,b-cy),(a-cx,b),(-a+cx,b),(-a,b-cy),
                      (-a,-b+cy),(-a+cx,-b),(a-cx,-b),(a,-b+cy),(a,0)]))
     return np.array([s[0] for s in specs]),np.array(rings)
@@ -28,6 +35,20 @@ def sections(p,lid):
 def anchored_sections(p,lid):
     """Keep long central panels at fixed X; absorb distortion near each corner."""
     zs, raw=sections(p,lid)
+    if p.corner==0:
+        # Localize the inward groove miter to the corner cell only. All
+        # interior face samples retain a normal perpendicular to that face.
+        rings=[]
+        counts=(3,33,6,33,3)
+        for r in raw:
+            rr=[]
+            for j,(a,b) in enumerate(zip(r[:-1],r[1:])):
+                rr.append(a)
+                ts=([.4/counts[j]] if j!=0 else [])+([1-.4/counts[j]] if j!=4 else [])
+                rr.extend((1-t)*a+t*b for t in ts)
+            rr.append(r[-1])
+            rings.append(rr)
+        return zs,np.asarray(rings)
     ax=raw[-1,2,0]-p.texture_corner_cells*p.texture_cell
     ay=min(raw[:,1,1].min()-.5,max(.5,raw[-1,1,1]-p.texture_cell))
     rings=[]
@@ -48,7 +69,14 @@ def anchored_sections(p,lid):
 def surface_metric(p,lid,zs):
     # Actual developed height over the bevel avoids squashing the upper rows.
     _,raw=sections(p,lid)
-    return np.r_[0.,np.cumsum(np.hypot(np.diff(zs),np.diff(raw[:,2,1])))]
+    metric=np.r_[0.,np.cumsum(np.hypot(np.diff(zs),np.diff(raw[:,2,1])))]
+    if p.corner==0:
+        # Position the roof rim on the even fourth cell-centre row.
+        # Preserve the original metric derivative near the mating seam.
+        pitch=surface_stations(p,raw[-1])[-1]/78
+        target=3.5*sqrt(3)/2*pitch
+        metric=metric+(target-metric[-1])*np.minimum(zs/6.82,1.)
+    return metric
 
 def inset_ring(r):
     """Inward miter vector per vertex, yielding 1 mm depth on each face."""
@@ -59,8 +87,17 @@ def inset_ring(r):
     v=(a+n)/(1+(a*n).sum(axis=1))[:,None]
     return np.vstack([v,v[0]])
 
+def surface_stations(p,ring):
+    """Virtual developed coordinates: square faces use 33 and 6 columns."""
+    if p.corner==0:
+        pitch=2*(p.length+p.width)/78
+        segments=np.abs(np.diff(ring,axis=0))
+        return np.r_[0.,np.cumsum(segments[:,0]*(33*pitch/p.length)+segments[:,1]*(6*pitch/p.width))]
+    return np.r_[0.,np.cumsum(np.linalg.norm(np.diff(ring,axis=0),axis=1))]
+
 def lattice_pitch(p,perimeter):
     """Use a whole multiple of four columns to align both long roof edges."""
+    if p.corner==0:return perimeter/78
     n=4*round(perimeter/(4*p.texture_cell)) if p.compact_corners else round(perimeter/p.texture_cell)
     return perimeter/n
 
@@ -72,8 +109,7 @@ def surface_mesh(p,lid):
     zs=np.r_[zs,p.half_height+p.seam_extension]
     rings=np.concatenate((rings,rings[-1:]),axis=0)
     metric=np.r_[metric,extent+p.seam_extension]
-    lengths=np.linalg.norm(np.diff(rings[-1],axis=0),axis=1)
-    us=np.r_[0.,np.cumsum(lengths)]
+    us=surface_stations(p,rings[-1])
     perimeter=us[-1]
     pitch=lattice_pitch(p,perimeter)
     radius=pitch/sqrt(3)
@@ -129,7 +165,7 @@ def surface_mesh(p,lid):
     for k in range(floor((zmin-origin-radius)/row)-1,ceil((zmax-origin+radius)/row)+2):
         zc=origin+k*row
         for col in range(-1,round(perimeter/pitch)+2):
-            uc=(col+(k%2)*.5+PHASE)*pitch
+            uc=(col+(k%2)*.5+phase(p))*pitch
             outer=uv+[uc,zc];inner=uv*inner_scale+[uc,zc]
             if outer[:,0].max()<-1e-8 or outer[:,0].min()>perimeter+1e-8:continue
             if outer[:,1].max()<zmin or outer[:,1].min()>zmax:continue
@@ -178,6 +214,9 @@ def surface_mesh(p,lid):
 def top_cutter_mesh(p):
     """Continuous recessed hexagons on the print-bed-facing lid roof."""
     from shapely.geometry.polygon import orient
+    if p.corner==0 and p.outside_pattern=="hexagons":
+        from square_roof import cutter_mesh
+        return cutter_mesh(p)
     roof=Polygon(sections(p,True)[1][0])
     aligned=p.outside_pattern=="hexagons"
     outline=roof.buffer(.7 if aligned else -p.top_texture_edge_inset,join_style="mitre")
