@@ -4,9 +4,10 @@ Coordinate system: X along the seven dice, Z up from the print bed.
 Lid is defined in its print orientation and flips about X when assembled.
 """
 from dataclasses import dataclass
+from math import sqrt, hypot
 
 @dataclass(frozen=True)
-class Dimensions:
+class LegacyDimensions:
     d4_orientation: str = "flat-base"
     outside_pattern: str = "hexagons"
     top: str = "lorean"
@@ -104,14 +105,103 @@ class Dimensions:
         return self.die_top-self.fit_target_height
 
 
+@dataclass(frozen=True)
+class BevelStudy(LegacyDimensions):
+    study_style: str = "aligned"
+    long_columns: int = 34
+    end_columns: int = 6
+    corner: float = 2.5
+    top: str = "hexagons"
+    seam_corner_relief: float = .12
+
+    @property
+    def columns(self):return 2*(self.long_columns+self.end_columns)
+    @property
+    def virtual_pitch(self):
+        return (2*(self.length+self.width)-8*self.corner+4*sqrt(2)*self.corner)/self.columns
+    @property
+    def roof_a(self):return self.length/2-2.8625
+    @property
+    def roof_pitch(self):return self.roof_a/(self.long_columns/2+.25)
+    @property
+    def roof_row(self):return sqrt(3)*self.roof_pitch/2
+    @property
+    def roof_b(self):return self.end_columns/2*self.roof_row
+    @property
+    def roof_row_index(self):
+        # Match a full cell-centre row at the roof while preserving the
+        # unchanged z metric next to the mating seam.
+        dz=2.71
+        inset=self.width/2-self.roof_b if self.study_style=="aligned" else 2.717
+        actual=self.half_height-dz+hypot(dz,inset)
+        return round(actual/(sqrt(3)*self.virtual_pitch/2)+.5)
+    @property
+    def long_pitch(self):return (self.length-(2-sqrt(2))*self.corner)/self.long_columns
+    @property
+    def end_pitch(self):return (self.width-(2-sqrt(2))*self.corner)/self.end_columns
+
+@dataclass(frozen=True)
+class NarrowBevelStudy(BevelStudy):
+    narrow_bevel: bool = True
+    match_rim_phase: bool = True
+
+    @property
+    def upper_bevel_height(self):return self.corner
+    @property
+    def roof_a(self):return self.length/2-self.corner
+    @property
+    def roof_b(self):return self.width/2-self.corner
+    @property
+    def rim_offset(self):
+        return self.roof_b-self.end_columns/2*self.roof_row if self.match_rim_phase else 0.
+    @property
+    def roof_row_index(self):
+        dz=self.upper_bevel_height
+        actual=self.half_height-dz+hypot(dz,dz)
+        shift=self.rim_offset*self.virtual_pitch/self.roof_pitch
+        return round((actual+shift)/(sqrt(3)*self.virtual_pitch/2)+.5)
+
+@dataclass(frozen=True)
+class CornerRefine(NarrowBevelStudy):
+    free_roof_corner: bool = True
+    roof_corner: float = 2.0
+    lock_long_pitch: bool = False
+    corner_cap: bool = False
+    # Dimensions of the triangular corner relief, in print orientation.
+    cap_run: float = 4.0
+    cap_slope: float = 1.7
+    cap_fade: float = .6
+
+    @property
+    def roof_a(self):
+        if self.lock_long_pitch:
+            return (self.long_columns/2-.25)*self.long_pitch
+        return super().roof_a
+
+    @property
+    def roof_pitch(self):
+        return self.long_pitch if self.lock_long_pitch else super().roof_pitch
+
+@dataclass(frozen=True)
+class Dimensions(CornerRefine):
+    """V32 production default: the approved V31 tapered fine honeycomb."""
+    long_columns: int = 44
+    end_columns: int = 8
+    corner: float = 1.75
+    texture_cell: float = 4.
+    texture_width: float = .8
+    roof_corner: float = .946
+    lock_long_pitch: bool = True
+
+
 def outer_profile_specs(p,lid):
     """Shared shell/texture section dimensions: z, X/Y inset, X/Y chamfer.
 
-    The current design uses the selected 2.5 mm outer chamfer through the entire height.
-    The original profile is retained only for reproducing the V25 study.
+    The current lid uses the selected tapered diagonal bevel. Historical
+    profiles remain available to reproduce earlier studies.
     """
     if lid and getattr(p,"narrow_bevel",False):
-        # A single plane per edge, with equal horizontal and vertical inset.
+        # A single plane per edge; tapered studies set the roof insets and corner.
         c=p.corner
         return [(0,p.length/2-p.roof_a,p.width/2-p.roof_b,getattr(p,"roof_corner",c),getattr(p,"roof_corner",c)),(c,0,0,c,c),(6.82,0,0,c,c),(10.8,0,0,c,c),(p.half_height,0,0,c,c)]
     start=(0,2.8625,2.717,5.51,5.23) if lid else (0,2.275,2.156,6.69,6.34)
@@ -131,7 +221,7 @@ def outer_profile_specs(p,lid):
     return specs
 
 
-REVISION = 28
+REVISION = 32
 
 def design_arguments(parser):
     default = Dimensions()

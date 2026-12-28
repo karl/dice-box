@@ -1,7 +1,7 @@
 """Regression tests for the versioned default choices and corner profile."""
 import argparse
 import unittest
-from dataclasses import replace
+from dataclasses import replace, asdict
 import numpy as np
 
 from parameters import Dimensions, REVISION, design_arguments, from_arguments, outer_profile_specs
@@ -11,13 +11,13 @@ from dice import make_dice
 class DefaultDesignTest(unittest.TestCase):
     def test_default_and_cli(self):
         p=Dimensions()
-        self.assertEqual(REVISION,28)
+        self.assertEqual(REVISION,32)
         self.assertTrue(p.d4_flat_tilt)
         self.assertAlmostEqual(p.d4_flat_clearance,.65)
         self.assertEqual((p.d4_orientation,p.outside_pattern,p.top),
-                         ("flat-base","hexagons","lorean"))
+                         ("flat-base","hexagons","hexagons"))
         self.assertEqual((p.corner,p.register_corner,p.seam_gap,p.seam_corner_relief),
-                         (2.5,4.03,.18,.06))
+                         (1.75,4.03,.18,.12))
         self.assertTrue(p.compact_corners)
         parser=argparse.ArgumentParser()
         design_arguments(parser)
@@ -30,14 +30,22 @@ class DefaultDesignTest(unittest.TestCase):
         self.assertEqual({action.dest for action in parser._actions},
                          {"help","d4","outside","top"})
 
-    def test_same_narrow_profile_on_both_halves(self):
+    def test_approved_tapered_profile_exact(self):
+        from corner_refine import STUDIES
         p=Dimensions()
+        self.assertEqual(asdict(p),asdict(STUDIES["TaperedFine"]))
         for lid in (False,True):
-            for _,_,_,cx,cy in outer_profile_specs(p,lid):
-                self.assertEqual((cx,cy),(2.5,2.5))
+            specs=outer_profile_specs(p,lid)
+            for _,_,_,cx,cy in specs[1:] if lid else specs:
+                self.assertEqual((cx,cy),(1.75,1.75))
+            if lid:
+                self.assertEqual(specs[0][-2:],(.946,.946))
+                self.assertAlmostEqual(specs[0][1],1.52946582459488)
             ring=sections(p,lid)[1][-1]
             perimeter=np.linalg.norm(np.diff(ring,axis=0),axis=1).sum()
-            self.assertAlmostEqual(perimeter/lattice_pitch(p,perimeter),76)
+            self.assertAlmostEqual(perimeter/lattice_pitch(p,perimeter),104)
+        self.assertAlmostEqual(p.roof_pitch,p.long_pitch)
+        self.assertEqual(replace(p,top="lorean").top,"lorean")
 
     def test_level_and_point_down_D4(self):
         p=Dimensions()

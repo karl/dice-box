@@ -1,27 +1,6 @@
 """V31 corner experiments: balanced diagonal and pitch-locked miter cap."""
-from dataclasses import dataclass
-from narrow_bevel import NarrowBevelStudy
+from parameters import CornerRefine
 
-@dataclass(frozen=True)
-class CornerRefine(NarrowBevelStudy):
-    free_roof_corner: bool = True
-    roof_corner: float = 2.0
-    lock_long_pitch: bool = False
-    corner_cap: bool = False
-    # Dimensions of the triangular corner relief, in print orientation.
-    cap_run: float = 4.0
-    cap_slope: float = 1.7
-    cap_fade: float = .6
-
-    @property
-    def roof_a(self):
-        if self.lock_long_pitch:
-            return (self.long_columns/2-.25)*self.long_pitch
-        return super().roof_a
-
-    @property
-    def roof_pitch(self):
-        return self.long_pitch if self.lock_long_pitch else super().roof_pitch
 
 STUDIES={
     "BalancedFine":CornerRefine(long_columns=44,end_columns=8,corner=1.75,texture_width=.8,texture_cell=4.),

@@ -6,7 +6,7 @@ from bevel_study import STUDIES as OLD
 from narrow_bevel import STUDIES
 from texture import sections,surface_metric,anchored_sections
 from bevel_layout import seam_stations
-from parameters import Dimensions, REVISION
+from parameters import LegacyDimensions
 
 class NarrowBevelTest(unittest.TestCase):
     def test_equal_bevel_and_actual_developed_length(self):
@@ -31,7 +31,7 @@ class NarrowBevelTest(unittest.TestCase):
             np.testing.assert_array_equal(za,zb)
             np.testing.assert_array_equal(surface_metric(a,False,za),surface_metric(b,False,zb))
             np.testing.assert_array_equal(seam_stations(a,ra[-1]),seam_stations(b,rb[-1]))
-        p=Dimensions()
-        self.assertEqual((REVISION,p.corner,p.d4_orientation,p.d4_flat_tilt),(28,2.5,"flat-base",True))
+        p=LegacyDimensions()
+        self.assertEqual((p.corner,p.d4_orientation,p.d4_flat_tilt),(2.5,"flat-base",True))
 
 if __name__=="__main__":unittest.main()

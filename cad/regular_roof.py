@@ -8,9 +8,9 @@ from square_roof import clip
 def cutter_mesh(p):
     from texture import sections
     roof=Polygon(sections(p,True)[1][0])
-    aligned=p.study_style=="aligned"
+    aligned=p.study_style=="aligned" and p.outside_pattern=="hexagons"
     outline=roof.buffer(.7 if aligned else -1.15,join_style="mitre")
-    pitch=p.roof_pitch if aligned else p.virtual_pitch
+    pitch=p.roof_pitch if p.study_style=="aligned" else p.virtual_pitch
     radius=pitch/sqrt(3);row=1.5*radius
     mid=p.end_columns//2%2 if aligned else 0
     scale=1-p.texture_width/pitch

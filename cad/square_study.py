@@ -6,7 +6,7 @@ python cad/square_study.py (or --verify-only).
 from dataclasses import replace
 from pathlib import Path
 import argparse,sys,os,shutil
-from parameters import Dimensions,slug
+from parameters import LegacyDimensions as Dimensions,slug
 from build import ROOT,names,mesh_pair,save
 from verify import verify
 

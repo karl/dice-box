@@ -12,7 +12,7 @@ def build_all():
     generated=set()
     for d4,outside,top in product(
             (defaults.d4_orientation,*[x for x in ("flat-base","point-down") if x!=defaults.d4_orientation]),
-            ("hexagons","none"),("lorean","hexagons","none")):
+            ("hexagons","none"),(defaults.top,*[x for x in ("lorean","hexagons","none") if x!=defaults.top])):
         p=replace(defaults,d4_orientation=d4,outside_pattern=outside,top=top)
         bn,ln=names(p)
         for w in (3,4):

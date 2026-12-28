@@ -1,5 +1,73 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V32 — approved tapered exterior (current default)
+
+V32 promotes the approved V31 TaperedFine prototype to the production
+CAD generator, preview and print matrix. The default is the **sloped
+flat-face D4, hexagonal walls and a regular hexagonal lid**. The default
+base and lid STL files for both magnet sizes are byte-for-byte identical
+to the approved V31 tapered prototype. All other interior dimensions,
+magnet locations and the groove-following mating seam are unchanged.
+
+![V32 default dice box](renders/V32-Default.jpg)
+
+[Corner close-up](renders/V32-Corner.jpg) ·
+[Roof](renders/V32-Roof.jpg) ·
+[Open box with dice](renders/V32-Open.jpg) ·
+[Lorean lid](renders/V32-Lorean.jpg) ·
+[Plain lid](renders/V32-Plain.jpg) ·
+[Smooth walls with hexagonal lid](renders/V32-SmoothWallsHexLid.jpg)
+
+The vertical corner bevel is 1.75 mm and tapers to 0.946 mm at the roof.
+The roof pitch is locked to the physical long-wall pitch (4.0676 mm).
+The upper end inset is 1.5295 mm to preserve the end groove alignment.
+Some cells still bend at the three-face corner junction. The lid groove
+alignment checks are within 0.010 mm on long edges and 0.005 mm on ends.
+The smooth-wall/hex-lid option deliberately terminates the regular lid
+pattern before the bevel, using a 1.15 mm outline inset.
+
+### Current print projects
+
+Choose the D4 orientation, outside pattern and top design, then the
+embedded magnet width. The first row is the approved default; the Lorean
+and blank lids and smooth walls are still supported.
+
+| D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- | --- |
+| **Sloped flat face** | **Hexagons** | **Hexagons** | [3 mm](projects/DiceBox_V32_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Sloped flat face | Hexagons | Lorean | [3 mm](projects/DiceBox_V32_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
+| Sloped flat face | Hexagons | Blank | [3 mm](projects/DiceBox_V32_FlatBase_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_FlatBase_Hexagons_None_10x4x2.3mf) |
+| Sloped flat face | Smooth | Hexagons | [3 mm](projects/DiceBox_V32_FlatBase_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_FlatBase_None_Hexagons_10x4x2.3mf) |
+| Sloped flat face | Smooth | Lorean | [3 mm](projects/DiceBox_V32_FlatBase_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_FlatBase_None_Lorean_10x4x2.3mf) |
+| Sloped flat face | Smooth | Blank | [3 mm](projects/DiceBox_V32_FlatBase_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_FlatBase_None_None_10x4x2.3mf) |
+| Point down | Hexagons | Hexagons | [3 mm](projects/DiceBox_V32_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| Point down | Hexagons | Lorean | [3 mm](projects/DiceBox_V32_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_Hexagons_Lorean_10x4x2.3mf) |
+| Point down | Hexagons | Blank | [3 mm](projects/DiceBox_V32_PointDown_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_Hexagons_None_10x4x2.3mf) |
+| Point down | Smooth | Hexagons | [3 mm](projects/DiceBox_V32_PointDown_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_None_Hexagons_10x4x2.3mf) |
+| Point down | Smooth | Lorean | [3 mm](projects/DiceBox_V32_PointDown_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_None_Lorean_10x4x2.3mf) |
+| Point down | Smooth | Blank | [3 mm](projects/DiceBox_V32_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_None_None_10x4x2.3mf) |
+
+
+### Fit tests
+
+The approved D4 holder is unchanged from V28. These correspondingly
+versioned fit projects keep the same fit dimensions and have no magnet pauses.
+
+| Test | Bambu Studio project |
+| --- | --- |
+| **Sloped flat-face D4** | [3MF](projects/DiceBox_V32_FlatBase_D4Only.3mf) |
+| Level flat-face D4 (control) | [3MF](projects/DiceBox_V32_LevelBase_D4Only.3mf) |
+| Point-down D4 | [3MF](projects/DiceBox_V32_PointDown_D4Only.3mf) |
+| Six separate holders | [3MF](projects/DiceBox_V32_FlatBase_Fit.3mf) |
+
+[Current STL and fit STEP exports](cad/exports/v32/) ·
+[CAD build instructions](cad/README.md).
+
+All 24 full print projects and four fit projects passed digital geometry,
+assembly, archive and plate-placement checks. Physical and slicer testing
+are not yet performed. Historical projects and the V29–V31 experiments
+are retained below. The CLI remains limited to the three design choices.
+
 ## V31 — corner distortion study (experimental)
 
 V31 explores three alternatives based on V30 B, rather than further
@@ -53,8 +121,8 @@ The vertical corner columns below the cap remain centred.
 All six print projects passed the digital assembly, clearance, die
 insertion, pocket, magnet and archive checks. The groove measurements
 are on the cutter/surface meshes before subtraction. Physical print
-and slicer testing remain outstanding. V28 default exterior is unchanged
-pending feedback on the experimental designs.
+and slicer testing remain outstanding. The selected Tapered prototype is now the V32 default; the other
+V31 prototype files remain available for comparison.
 
 [Balanced overview](renders/V31-Balanced-Overview.jpg) ·
 [Tapered overview](renders/V31-Tapered-Overview.jpg) ·
@@ -111,15 +179,15 @@ physically printed or slicer-tested.
 [B overview](renders/V30-B-V30-Overview.jpg) ·
 [STL exports](cad/exports/narrow-bevel/) ·
 [Reproduction instructions](cad/README.md#experimental-equal-lid-bevel-study-v30).
-V28 remains the production exterior default; the confirmed sloped D4
-remains the default across these prototypes.
+V28 was the production exterior default during this study; V32 now
+uses the approved V31 tapered exterior.
 
 ## V29 — bevel-centred hexagon study (experimental)
 
 The sloped flat-face D4 from V28 is now the confirmed default. V29
 compares three exterior treatments using that same calibrated interior.
-The standard V28 exterior and design choices remain the defaults until
-the study is reviewed.
+At the time of this experiment the standard V28 exterior remained the
+default; V32 now uses the approved V31 tapered exterior.
 
 ![V29 corner comparison](renders/V29-Corner-Comparison.jpg)
 
@@ -209,7 +277,7 @@ These tests have no magnets or pauses.
 
 The three design choices remain D4 orientation, side pattern and lid design.
 `flat-base` now means the sloped flat-face seat. Both magnet presets are
-available and the first row is the default.
+available and the first row was the V28 default.
 
 | D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
 | --- | --- | --- | --- | --- |

@@ -12,7 +12,7 @@ import os
 import sys
 import numpy as np
 
-from parameters import Dimensions, slug
+from parameters import LegacyDimensions as Dimensions, slug
 from build import ROOT, names, mesh_pair, save, load
 from verify import verify, verify_roof_alignment, mesh
 from texture import sections, anchored_sections, lattice_pitch

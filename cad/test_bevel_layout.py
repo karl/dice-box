@@ -5,12 +5,12 @@ from math import sqrt
 from bevel_study import STUDIES
 from bevel_layout import corner_indices,seam_stations,roof_stations
 from texture import anchored_sections,sections,phase
-from parameters import Dimensions,REVISION
+from parameters import LegacyDimensions
 
 class BevelLayoutTest(unittest.TestCase):
-    def test_current_default_unchanged(self):
-        p=Dimensions()
-        self.assertEqual((REVISION,p.corner,p.d4_orientation,p.d4_flat_tilt),(28,2.5,"flat-base",True))
+    def test_legacy_default_unchanged(self):
+        p=LegacyDimensions()
+        self.assertEqual((p.corner,p.d4_orientation,p.d4_flat_tilt),(2.5,"flat-base",True))
 
     def test_corner_centres(self):
         for key,p in STUDIES.items():

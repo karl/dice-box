@@ -1,13 +1,13 @@
 # Current parametric dice box
 
-The current model (V28) has exactly three design choices, defined at the
+The current model (V32, approved V31 tapered profile) has exactly three design choices, defined at the
 top of `parameters.py`. The dimensions and pocket adjustments are shared.
 
 | Option | Values | Default |
 | --- | --- | --- |
 | D4 orientation | `point-down`, `flat-base` (sloped flat face) | `flat-base` |
 | Outside pattern | `none`, `hexagons` | `hexagons` |
-| Top | `none`, `hexagons`, `lorean` | `lorean` |
+| Top | `none`, `hexagons`, `lorean` | `hexagons` |
 
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
@@ -38,8 +38,8 @@ continuous, watertight outer material with no hidden voids.
 The base, internal register, sloped D4, seam, and magnets are
 unchanged. `verify_bevel.py` checks the straight edges outside
 the intentional cap; it reports and checks the near-miter grooves
-on the two continuous prototypes. V28 production defaults remain
-unchanged.
+on the two continuous prototypes. V32 uses the TaperedFine profile
+as its production default.
 
 ## Experimental equal lid bevel study (V30)
 
@@ -65,14 +65,13 @@ The bevel itself uses its true developed length. The long-edge
 groove alignment limit stays 0.06 mm, with a 0.15 mm allowance
 only for crossings within 0.8 mm of the three-face corner miter.
 The base geometry is unchanged from the corresponding V29 study.
-The V28 standard CLI defaults are unchanged.
+These were isolated from the V28 standard CLI defaults at the time.
 
 ## Experimental bevel-centred study (V29)
 
 The confirmed default D4 is the sloped flat-face seat from V28. The
 V29 study changes the exterior only, and is isolated behind
-`BevelStudy` in `bevel_layout.py`. The production build CLI and V28
-defaults are unchanged. Reproduce the alternatives from the repository
+`BevelStudy` in `bevel_layout.py`. This was isolated from the production V28 build at the time. Reproduce the alternatives from the repository
 root, using the same Python dependencies as the regular build:
 
 ```sh
@@ -100,7 +99,7 @@ finished assembly, fit and 3MF metadata for both magnet presets.
 
 ## Experimental square-corner study (V27)
 
-The current V28 defaults retain the 2.5 mm chamfers. Run `python cad/square_study.py` to reproduce the
+V28 retained the 2.5 mm chamfers. Run `python cad/square_study.py` to reproduce the
 isolated square-corner full-hexagonal prototype, or add `--verify-only` to
 validate its prebuilt 3MFs and STLs. Run
 `blender -b -t 6 -P cad/render_square_study.py` for the study previews.
@@ -108,7 +107,7 @@ validate its prebuilt 3MFs and STLs. Run
 The 78-column wall lattice allocates 33 columns to each long face and six
 to each end, without any diagonal chamfer face. Exact corner phase and the
 roof's boundary-seeded Voronoi lattice are isolated behind `corner == 0`;
-the existing default and CLI are unchanged. The roof transition has
+the then-current default and CLI were unchanged. The roof transition has
 non-regular cells near the ends; the bevel remains. All 78 roof edge
 crossings are checked by `verify_square.py`, and `verify.py` checks the
 finished assembly, inserts, magnets, seam and print project. Additional
@@ -125,32 +124,34 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r cad/requirements.txt
 python cad/build.py
-python cad/build.py --top hexagons
+python cad/build.py --top lorean
 python cad/build.py --d4 point-down --outside none --top none
 python cad/build_matrix.py  # rebuild all 24 full-case projects
 ```
 
-Build writes STL parts in `cad/exports/v28/` and two 3MF projects in
+Build writes STL parts in `cad/exports/v32/` and two 3MF projects in
 `projects/`, with unique filenames for the chosen options. The mechanical
 solids are generated using build123d; for fast print exports the faceted
 recessed texture is applied to the tessellated solids using manifold3d.
 Mechanical geometry is created as native build123d solids. Both the print
 exports and textured preview use the same manifold3d mesh pipeline, including
-the exterior seam and top groove phase. The 2.5 mm constant outer chamfer
-and sloped flat-face D4 are the defaults. The internal register, all
+the exterior seam and top groove phase. The 1.75 mm vertical chamfer tapered to 0.946 mm at the roof,
+regular hexagonal lid, and sloped flat-face D4 are the defaults. The internal register, all
 other calibrated seats and point-down D4 remain unchanged. Current source regenerates the
 geometry without loading old meshes. All 12 configurations
 have 3MFs for both magnet widths. The D4 fit test continues to include native
 STEP. No new full-box STEP archive is provided.
 
 For hexagon sides, a zigzag seam transfers a narrow outer strip between the
-base and lid. Its central 0.18 mm fit clearance opens to 0.24 mm at the ends
+base and lid. Its central 0.18 mm fit clearance opens to 0.30 mm at the ends
 and is hidden within the grooves; the
 internal lip, scoop, and magnets are untouched. Both halves use the same
 perimeter lattice with the seam midway between rows. When top and sides
-are both hexagonal, the long top edges share the same phase; only outer
-top rows are compressed to make both edges match. Short ends and bevelled
-corners contain the unavoidable transition distortion.
+are both hexagonal, the roof pitch equals the actual long-wall pitch,
+and the end bevel inset uses the mirrored quarter-pitch crossing. The
+regular planar roof does not stretch; some distortion remains local to
+the three-face junction. The smooth-wall/hex-roof option uses a 1.15 mm
+outline inset so its regular lid pattern need not cross onto plain walls.
 
 ## Fit test
 
@@ -194,7 +195,7 @@ python cad/verify.py
 python cad/verify.py --d4 flat-base --top hexagons
 python cad/verify_matrix.py  # all 24 prebuilt projects
 python -m unittest discover -s cad -p "test_*.py"
-blender -b --python cad/render_v28.py
+blender -b --python cad/render_v32.py
 ```
 
 The verifier compares protected internal regions to archived V22 and print settings
@@ -202,7 +203,8 @@ to V23, including actual assembled clearance and vertical removal. It also
 checks the groove-following seam on both long sides and both ends,
 the revised flat-base D4 pocket against its generated seat tool (the
 other cavities are protected against prior references) and the top/side groove
-phase on both long roof edges (0.25 mm maximum measured shift). These are digital tests, not a physical print or sliced-toolpath
+phase on all four straight roof edges (0.010 mm maximum measured shift
+along the long sides and 0.005 mm along the ends in the default). These are digital tests, not a physical print or sliced-toolpath
 test. Inspect the 0.2 mm layers in Bambu Studio, especially magnet pauses
 at 15.8 mm (base) and 13.0 mm (lid).
 
@@ -232,7 +234,7 @@ python cad/corner_comparison.py
 The eight fully hexagonal, unsliced comparison 3MFs and STL parts have
 unique names in `projects/` and `cad/exports/corner-study/`. The original
 V25 calibrated sizing references are copied into the comparison folders for
-verification. The default generator now builds V28; the study keeps its V25 names and
+verification. The default generator now builds V32; the study keeps its V25 names and
 uses the archived V25 reference meshes. All eight
 comparison projects and all 24 original V25 projects passed digital checks;
 physical and slicer testing remain open.

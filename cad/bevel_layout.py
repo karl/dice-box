@@ -4,45 +4,9 @@ Integer virtual column stations at the four diagonal-face midpoints keep
 the wall lattice symmetric. On aligned study lids, change only the upper
 bevel's mapping to meet a perfectly regular planar roof lattice.
 """
-from dataclasses import dataclass
-from math import sqrt, hypot
 import numpy as np
-from parameters import Dimensions
+from parameters import BevelStudy
 
-@dataclass(frozen=True)
-class BevelStudy(Dimensions):
-    study_style: str = "aligned"
-    long_columns: int = 34
-    end_columns: int = 6
-    corner: float = 2.5
-    top: str = "hexagons"
-    seam_corner_relief: float = .12
-
-    @property
-    def columns(self):return 2*(self.long_columns+self.end_columns)
-    @property
-    def virtual_pitch(self):
-        return (2*(self.length+self.width)-8*self.corner+4*sqrt(2)*self.corner)/self.columns
-    @property
-    def roof_a(self):return self.length/2-2.8625
-    @property
-    def roof_pitch(self):return self.roof_a/(self.long_columns/2+.25)
-    @property
-    def roof_row(self):return sqrt(3)*self.roof_pitch/2
-    @property
-    def roof_b(self):return self.end_columns/2*self.roof_row
-    @property
-    def roof_row_index(self):
-        # Match a full cell-centre row at the roof while preserving the
-        # unchanged z metric next to the mating seam.
-        dz=2.71
-        inset=self.width/2-self.roof_b if self.study_style=="aligned" else 2.717
-        actual=self.half_height-dz+hypot(dz,inset)
-        return round(actual/(sqrt(3)*self.virtual_pitch/2)+.5)
-    @property
-    def long_pitch(self):return (self.length-(2-sqrt(2))*self.corner)/self.long_columns
-    @property
-    def end_pitch(self):return (self.width-(2-sqrt(2))*self.corner)/self.end_columns
 
 def is_study(p):return isinstance(p,BevelStudy)
 
