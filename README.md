@@ -48,6 +48,46 @@ and blank lids and smooth walls are still supported.
 | Point down | Smooth | Blank | [3 mm](projects/DiceBox_V32_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V32_PointDown_None_None_10x4x2.3mf) |
 
 
+### Quick magnet fit and holding-force test
+
+Print the small matching V32 corner pair for the magnets you have:
+
+| Magnet size | Bambu Studio project |
+| --- | --- |
+| 10 × 3 × 2 mm | [V32 magnet test](projects/DiceBox_V32_MagnetTest_10x3x2.3mf) |
+| 10 × 4 × 2 mm | [V32 magnet test](projects/DiceBox_V32_MagnetTest_10x4x2.3mf) |
+
+[Print orientation preview](renders/V32-MagnetTest-Print.jpg) ·
+[Assembled preview](renders/V32-MagnetTest-Assembled.jpg) ·
+[STL files](cad/exports/v32/magnet-test/)
+
+Each project uses one plate with a base corner and the matching lid corner,
+each approximately 11 × 16.5 mm; base height 4.2 mm, lid maximum height 6.3 mm.
+The two parts are cropped from the actual V32 mesh, preserving the alignment
+register, exterior seam and the 0.4 mm (base) and 0.6 mm (lid) magnet covers.
+The nominal gap between the two cavity ceilings is 1.2 mm when assembled
+(including 0.2 mm between mating surfaces). Actual magnet-to-magnet separation
+depends on where the magnets sit in the 0.2 mm vertical-clearance pockets.
+
+1. Open the chosen 3MF as a project, retain the A1 mini 0.20 mm PLA profile and
+   print **by layer**. Slice it and check the single pause at 4.0 mm (layer 20),
+   before the first layer that bridges the two pocket openings.
+2. At the pause, insert one magnet in each piece, with opposite poles facing
+   upward. Ensure both sit flat and securely below the nozzle path. Do not
+   resume if a magnet lifts or protrudes; keep loose magnets away from children
+   and pets.
+3. After cooling, flip the lid over so the two matching textured corners and
+   magnet centres line up. Test attraction,
+   local opening/closing and holding force.
+
+The paired models total about 1.25–1.30 cm³ of solid geometry (before infill,
+purge or brim). The 3MFs are unsliced, so check time and material estimates in
+Bambu Studio. Both sizes passed digital mesh, enclosed-cavity, roof thickness,
+assembly, plate placement and pause metadata checks. Physical holding force
+and sliced pause behaviour have not yet been verified. Each pair tests just
+one of the four magnet pairs in the full box; it does not measure whole-box
+holding force.
+
 ### Fit tests
 
 The approved D4 holder is unchanged from V28. These correspondingly

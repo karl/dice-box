@@ -12,6 +12,27 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
 
+## V32 quick magnet test
+
+After generating the default V32 3MFs and meshes, run:
+
+```sh
+python cad/magnet_fit_test.py
+python cad/magnet_fit_test.py --verify-only
+blender -b -t 6 -P cad/render_magnet_fit_test.py
+```
+
+The fixture intersects one real magnet corner from each default V32 half,
+trimming away unnecessary height and the other three magnet positions.
+Both cavity ceilings are positioned at 3.8 mm in print coordinates, so a
+single 4.0 mm pause serves both pieces on a single A1 mini plate. The specimen
+retains the exact 0.4/0.6 mm covers, magnet clearance, register and external
+seam from the full box. Geometry and packaging checks verify the one closed
+pocket per specimen, local mating clearance, 1.2 mm nominal ceiling-to-ceiling
+gap, profile parity, placement and pause marker, for each magnet width.
+The two print projects and four STLs are additional files; the default full
+case and its fit projects are unchanged.
+
 ## Experimental corner distortion study (V31)
 
 Reproduce three V31 fine-pattern prototypes based on V30 B:
