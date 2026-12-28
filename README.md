@@ -1,5 +1,46 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V24 — uniform hexagons and selectable design
+
+![Lorean lid](renders/V24-Lorean.jpg)
+
+![Hexagon lid](renders/V24-Hexagons.jpg)
+
+[Side detail](renders/V24-Side-detail.jpg) · [Flat-base D4 seated](renders/V24-Flat-base.jpg)
+
+Keep the 180 × 33 × 29.6 mm enclosure, calibrated dice positions, centred
+seam, original scoop and embedded magnet pockets. The long-side honeycomb
+now uses fixed anchors, with deformation confined to corner transitions
+of roughly two cells. Rows use actual developed bevel height. The optional
+hexagon roof is recessed 0.45 mm into the existing lid, with a narrow edge
+fade; it is a separate lattice from the side pattern.
+
+Three independent design choices: D4 orientation, outside texture, and
+top design. See [CAD instructions](cad/README.md) for all 12 combinations.
+Both magnet widths have identical layer-pause positions to V23.
+
+### Ready-to-slice print projects
+
+| D4 | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- |
+| Point down | Lorean | [3 mm](projects/DiceBox_V24_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_Hexagons_Lorean_10x4x2.3mf) |
+| Point down | Hexagons | [3 mm](projects/DiceBox_V24_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| Flat base | Lorean | [3 mm](projects/DiceBox_V24_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
+| Flat base | Hexagons | [3 mm](projects/DiceBox_V24_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+
+
+- [D4 flat-base standalone test](projects/DiceBox_V24_FlatBase_D4Only.3mf)
+- [D4 test STL](cad/exports/v24/fit-separate/D4_FlatBase.stl)
+- [D4 test STEP](cad/exports/v24/fit-separate/V24_FlatBase_D4Only_STEP.zip)
+
+All eight textured projects passed mesh, assembled clearance, dice insertion,
+magnet-pocket and print-project checks. The flat-base D4 fixture also passed
+digital geometry and plate checks. Projects are unsliced and not physically
+tested. Check the top pattern's first layers and pause markers in Bambu Studio.
+Older sections below are historical; to reproduce a revision, check out its
+Git commit rather than using obsolete CLI flags with V24.
+
+
 ## V23 — continuous honeycomb texture
 
 ![V23 front and end](renders/V23-Honeycomb-Front.jpg)
@@ -442,4 +483,5 @@ The V2 STLs in v2/ use 3 or 4 to indicate magnet width in millimetres. The earli
 ## Credits
 
 Based on [Cool D&D Dice-Set Container (Beginner Friendly)](https://makerworld.com/en/models/980387) by Nollva, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original A1 mini profile by Little Printy. Upstream designs [434601](https://www.printables.com/model/434601) and [428297](https://www.printables.com/model/428297). Polyhedral dice icons by Lonnie Tapscott via The Noun Project, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes include enclosed magnet pockets, placement and pause metadata, test pieces, the lip and scoop.
+
 

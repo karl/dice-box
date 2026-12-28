@@ -8,20 +8,13 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from build123d import Pos, export_step, export_stl
-from parameters import Dimensions, V16, V17, V18, V19, V20, V21, V22
-from dice import make_seats, flare_seat
+from parameters import Dimensions, REVISION, slug
+from dice import make_seats
 from geometry import box, solid, volume
 from model import fit_mask
 
 ROOT = Path(__file__).resolve().parent.parent
-LEGACY_OUT = ROOT / "cad/exports/fit-separate"
-OUT = ROOT / "cad/exports/v23/fit-separate"
-V22_OUT = ROOT / "cad/exports/v22/fit-separate"
-V21_OUT = ROOT / "cad/exports/v21/fit-separate"
-V20_OUT = ROOT / "cad/exports/v20/fit-separate"
-V19_OUT = ROOT / "cad/exports/v19/fit-separate"
-V18_OUT = ROOT / "cad/exports/v18/fit-separate"
-V17_OUT = ROOT / "cad/exports/v17/fit-separate"
+OUT = ROOT / f"cad/exports/v{REVISION}/fit-separate"
 
 @dataclass
 class Holder:
@@ -31,32 +24,18 @@ class Holder:
     die: object
 
 
-def make_holders(p, dice=None, tools=None):
+def make_holders(p, dice=None, tools=None, only_d4=False):
     if dice is None or tools is None:
         dice, tools = make_seats(p)
-    specs = [
-        (0, "D4_Relief", "D4 - point and edge relief", False),
-        (0, "D4_Plain", "D4 - no point or edge relief", True),
-        (1, "D6", "D6", False),
-        (2, "D8", "D8", False),
-        (3, "D10", "D10 / percentile", False),
-        (5, "D12", "D12", False),
-        (6, "D20", "D20", False),
-    ]
-    if p.revision>=17:
-        specs=[specs[1] if p.plain_d4 else specs[0]]+specs[2:]
-    out = []
-    for i,key,name,plain in specs:
-        left,right,z=p.test_ranges[0 if i<3 else 1]
-        if p.fit_floor is not None:
-            z=p.fit_floor
-        # Independent holders no longer need the archived group boundaries.
-        # With rotated points, those could clip the D20 test holder at the end.
-        blank=(box(60,60,z,p.mouth_z,p.dice_centres[i]) if p.revision>=18
-               else box(right-left,30.6,z,p.mouth_z,(left+right)/2))
+    specs=[(0,"D4_"+slug(p.d4_orientation),"D4 - "+p.d4_orientation),
+           (1,"D6","D6"),(2,"D8","D8"),(3,"D10","D10 / percentile"),
+           (5,"D12","D12"),(6,"D20","D20")]
+    out=[]
+    for i,key,name in specs[:1] if only_d4 else specs:
+        z=p.fit_floor
+        blank=box(60,60,z,p.mouth_z,p.dice_centres[i])
         mask,_=fit_mask(p,tools[i],blank,z)
-        tool=flare_seat(p,dice[i],"D4 plain") if plain and not p.plain_d4 else tools[i]
-        shape=solid(blank.intersect(mask).cut(tool),name)
+        shape=solid(blank.intersect(mask).cut(tools[i]),name)
         bb=shape.bounding_box()
         transform=Pos(-(bb.min.X+bb.max.X)/2,-(bb.min.Y+bb.max.Y)/2,-z)
         shape=transform*shape
@@ -66,23 +45,15 @@ def make_holders(p, dice=None, tools=None):
         assert abs(shape.bounding_box().max.Z-(p.mouth_z-z))<1e-5
         shape.label=name
         out.append(Holder(key,name,shape,die))
-    # If the two comparison pockets differ, it should be only by material
-    # restored inside the relief cut-outs, not by alterations to the outside.
-    if p.revision==16:
-        relief,plain=out[:2]
-        delta=volume(relief.shape.cut(plain.shape))
-        assert delta<1e-4,delta
-        assert plain.shape.volume>relief.shape.volume
     return out
-
 
 def layout(holders,gap=7):
     """Centred two-row layout, with a 7 mm bounding-box gap."""
     out=[]
     split=(len(holders)+1)//2
-    rows=(holders[:split],holders[split:])
+    rows=[r for r in (holders[:split],holders[split:]) if r]
     heights=[max(h.shape.bounding_box().size.Y for h in row) for row in rows]
-    total_y=sum(heights)+gap
+    total_y=sum(heights)+gap*(len(rows)-1)
     y=total_y/2
     for row,height in zip(rows,heights):
         widths=[h.shape.bounding_box().size.X for h in row]
@@ -95,11 +66,11 @@ def layout(holders,gap=7):
     return out
 
 
-def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None):
+def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None,only_d4=False):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    holders=make_holders(p,dice,tools)
+    holders=make_holders(p,dice,tools,only_d4)
     with TemporaryDirectory() as tmp:
-        with ZipFile(output/(f"Lorean_V{p.revision}_Fit_STEP.zip" if p.revision>=17 else "Lorean_V16_Fit_Separate_STEP.zip"),"w",ZIP_DEFLATED,compresslevel=6) as z:
+        with ZipFile(output/(f"V{REVISION}_{slug(p.d4_orientation)}_{'D4Only' if only_d4 else 'Fit'}_STEP.zip"),"w",ZIP_DEFLATED,compresslevel=6) as z:
             for h in holders:
                 path=output/(h.key+".stl")
                 assert export_stl(h.shape,path,tolerance=.005,angular_tolerance=.1)
@@ -112,18 +83,11 @@ def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None):
 
 if __name__=="__main__":
     import argparse
-    ap=argparse.ArgumentParser()
-    ap.add_argument("--legacy-v16",action="store_true")
-    ap.add_argument("--legacy-v17",action="store_true")
-    ap.add_argument("--legacy-v18",action="store_true")
-    ap.add_argument("--legacy-v19",action="store_true")
-    ap.add_argument("--legacy-v20",action="store_true")
-    ap.add_argument("--legacy-v21",action="store_true")
-    ap.add_argument("--legacy-v22",action="store_true")
-    args=ap.parse_args()
-    p=V16 if args.legacy_v16 else V17 if args.legacy_v17 else V18 if args.legacy_v18 else V19 if args.legacy_v19 else V20 if args.legacy_v20 else V21 if args.legacy_v21 else V22 if args.legacy_v22 else Dimensions()
-    output=LEGACY_OUT if args.legacy_v16 else V17_OUT if args.legacy_v17 else V18_OUT if args.legacy_v18 else V19_OUT if args.legacy_v19 else V20_OUT if args.legacy_v20 else V21_OUT if args.legacy_v21 else V22_OUT if args.legacy_v22 else OUT
-    holders=export_holders(p,output)
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--d4",choices=["point-down","flat-base"],default="flat-base")
+    parser.add_argument("--only-d4",action="store_true",help="print one D4 holder only")
+    args=parser.parse_args()
+    p=Dimensions(d4_orientation=args.d4)
+    holders=export_holders(p,only_d4=args.only_d4)
     from fit_package import package
-    package(output,holders=holders,p=p)
-
+    package(OUT,holders=holders,p=p)

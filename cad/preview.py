@@ -13,14 +13,14 @@ import time
 
 CAD_DIR = Path(__file__).resolve().parent
 
-def scene(part, width=4, plain=False, with_dice=False):
+def scene(part, width=4, p=None, with_dice=False):
     """Create a named scene from the same solids used by build.py."""
     from build123d import Pos
     from parameters import Dimensions
     from model import make_base, make_lid, assembled_lid
     from dice import make_seats
 
-    p = Dimensions()
+    p = p or Dimensions()
     objects, names, colors = [], [], []
     teal, copper, purple = "#266569", "#C27A4F", "#7655B4"
 
@@ -29,7 +29,7 @@ def scene(part, width=4, plain=False, with_dice=False):
         names.append(name)
         colors.append(color)
 
-    if part in ("base", "open", "closed", "fit"):
+    if part in ("base", "open", "closed", "fit", "d4-fit"):
         dice, tools = make_seats(p)
     if part in ("base", "open", "closed"):
         add(make_base(p, tools, width), "Base", teal)
@@ -37,15 +37,15 @@ def scene(part, width=4, plain=False, with_dice=False):
             for die, name in zip(dice, p.dice_names):
                 add(die, name, purple)
     if part in ("lid", "open", "closed"):
-        lid = make_lid(p, width, engrave=not plain)
+        lid = make_lid(p, width)
         if part == "open":
             lid = Pos(0, p.width + 12, 0) * lid
         elif part == "closed":
             lid = assembled_lid(p, lid)
         add(lid, "Lid", copper)
-    if part == "fit":
+    if part in ("fit", "d4-fit"):
         from fit_test import make_holders, layout
-        for holder in layout(make_holders(p, dice, tools)):
+        for holder in layout(make_holders(p, dice, tools, only_d4=part=="d4-fit")):
             add(holder.shape, holder.name, teal)
             if with_dice:
                 add(holder.die, holder.name + " (die)", purple)
@@ -54,7 +54,8 @@ def scene(part, width=4, plain=False, with_dice=False):
 def render(args):
     from ocp_vscode import Camera, show
     start = time.monotonic()
-    objects, names, colors = scene(args.part, args.magnets, args.plain, args.dice)
+    from parameters import from_arguments
+    objects, names, colors = scene(args.part, args.magnets, from_arguments(args), args.dice)
     options = dict(names=names, colors=colors, reset_camera=Camera.KEEP)
     if args.port is not None:
         options["port"] = args.port
@@ -97,10 +98,11 @@ def watch(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--part", choices=["base", "lid", "open", "closed", "fit"], default="base")
+    parser.add_argument("--part", choices=["base", "lid", "open", "closed", "fit", "d4-fit"], default="base")
     parser.add_argument("--magnets", type=int, choices=[3, 4], default=4,
                         help="magnet width in mm; default 4")
-    parser.add_argument("--plain", action="store_true", help="skip slow lid engraving")
+    from parameters import design_arguments
+    design_arguments(parser)
     parser.add_argument("--dice", action="store_true", help="show representative seated dice")
     parser.add_argument("--port", type=int, help="viewer port if more than one viewer is running")
     parser.add_argument("--watch", action="store_true", help="refresh on saved Python changes")
@@ -112,3 +114,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

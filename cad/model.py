@@ -72,7 +72,7 @@ def engraving_tools(p):
         tools.append(Solid.extrude(face,(0,0,p.engraving_depth+.2)))
     return tools
 
-def make_lid(p,width,engrave=True,art_tools=None):
+def make_lid(p,width,art_tools=None):
     # The inside roof is a clean flat plane at the existing V16 headroom datum;
     # original inherited interior icons are intentionally not re-created.
     body=tapered_shell(p,True)
@@ -86,10 +86,10 @@ def make_lid(p,width,engrave=True,art_tools=None):
     # Stop the rim recess behind the thumb grip, leaving a solid landing.
     body=body.fuse(box(54,2.7,p.half_height-1.6,p.half_height,0,p.width/2-1.686))
     body=solid(body.cut(thumb_grip(p,1),*magnet_tools(p,width,True)),"plain lid")
-    if engrave:
+    if p.top=="lorean":
         body=solid(body.cut(*(art_tools if art_tools is not None else engraving_tools(p))),"engraved lid")
-    from texture import textured
-    return textured(body,p,True)
+    from texture import textured, textured_top
+    return textured_top(textured(body,p,True),p)
 
 def fit_mask(p, t, blank, z):
     """Exact existing tapered footprint for one seat, before adding bridges."""
@@ -105,31 +105,18 @@ def fit_mask(p, t, blank, z):
     x0,_,x1,_=outline.bounds
     return mask,(x0+x1)/2
 
-def make_fit_group(p,tools,idx):
-    left,right,z=p.test_ranges[idx]
-    centre=(left+right)/2
-    blank=box(right-left,30.6,z,p.mouth_z,centre)
-    group=tools[:3] if idx==0 else tools[3:]
-    masks=[]; centres=[]
-    for t in group:
-        mask,cx=fit_mask(p,t,blank,z)
-        masks.append(mask)
-        centres.append(cx)
-    masks.append(box(centres[-1]-centres[0],p.test_bridge_width,z,z+p.test_bridge_height,(centres[0]+centres[-1])/2))
-    shape=solid(blank.intersect(solid(masks[0].fuse(*masks[1:]),"test mask")).cut(*group),"fit test")
-    return Pos(-centre,0,-z)*shape
-
 def assembled_lid(p,lid):
     return Pos(0,0,2*p.half_height)*Rot(180,0,0)*lid
 
 def check_pair(p,base,lid,dice):
     cap=assembled_lid(p,lid)
     assert volume(base.intersect(cap))<1e-4,"base/lid collision"
-    for n,d,drop in zip(p.dice_names,dice,p.seat_drops):
+    for n,d,drop in zip(p.dice_names,dice,p.effective_seat_drops):
         assert volume(base.intersect(d))<1e-4,n+" base collision"
         assert volume(cap.intersect(d))<1e-4,n+" lid collision"
         assert abs(d.bounding_box().max.Z-(p.die_top-drop))<1e-5
     for dx,dy in ((.23,0),(0,.23)):
         assert volume(base.intersect(Pos(dx,dy,0)*cap))<1e-4,"lip clearance"
     return cap
+
 

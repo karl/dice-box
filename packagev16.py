@@ -42,7 +42,7 @@ def geom_for(name, width, test, lite=False, ultra=False, mesh_dir=None):
         ROOT
         / (
             ((str(mesh_dir).rstrip("/") + "/") if mesh_dir is not None else "fit-ultra/" if ultra else "fit-lite/" if lite else "v16/")
-            + (design if name == "Lid" else name)
+            + (design if name == "Lid" else base_design)
             + ("Test" if test else str(width))
             + ".stl"
         )
@@ -381,9 +381,11 @@ def create(filename, widths, test=False, lite=False, ultra=False, mesh_dir=None,
     print("OK", path)
 
 
+base_design = "Base"
 design = "Lorean"
 if __name__ == "__main__":
     for design in ["Lorean"]:
         for w in (3, 4):
             create(f"Lorean_V16_10x{w}x2.3mf", [w, w])
         create("Lorean_V16_Fit_Test.3mf", [3, 4], True)
+

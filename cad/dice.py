@@ -35,7 +35,7 @@ def disk(r,n=24):
     t=np.arange(n)*2*np.pi/n
     return np.c_[np.cos(t)*r,np.sin(t)*r,np.zeros(n)]
 
-def align_point_left(v, name):
+def align_point_left(v, name, flat_d4=False):
     """Align the symmetry axis of the seated face with the case's X axis.
 
     The D4 rests point-down, so use its top triangle; all other pointed
@@ -46,7 +46,7 @@ def align_point_left(v, name):
     """
     if name=="D6":
         return v
-    z=v[:,2].max() if name=="D4" else v[:,2].min()
+    z=v[:,2].max() if name=="D4" and not flat_d4 else v[:,2].min()
     face=v[abs(v[:,2]-z)<1e-4,:2]
     face=face[ConvexHull(face).vertices]
     centre=face.mean(0)
@@ -70,18 +70,18 @@ def align_point_left(v, name):
 def make_dice(p):
     verts=[orient(v,h) for v,h in zip(canonical_vertices(),p.dice_heights)]
     verts[0]=verts[0][:,[1,0,2]]
-    verts[0][:,2]=p.dice_heights[0]-verts[0][:,2]
+    if p.d4_orientation=="point-down":
+        verts[0][:,2]=p.dice_heights[0]-verts[0][:,2]
     verts[1][:,0]*=-1
     result=[]
-    for name,v,x,drop,reduce in zip(p.dice_names,verts,p.dice_centres,p.seat_drops,p.width_reductions):
+    for name,v,x,drop,reduce in zip(p.dice_names,verts,p.dice_centres,p.effective_seat_drops,p.width_reductions):
         span=max(np.ptp(v[:,0]),np.ptp(v[:,1]))
         if not 0 <= reduce < span:
             raise ValueError("Invalid die width reduction")
         if reduce:
             v=v*(1-reduce/span)
-        if p.points_towards_d4:
-            v=align_point_left(v,name)
-        if name=="D20" and p.flip_d20:
+        v=align_point_left(v,name,p.d4_orientation=="flat-base")
+        if name=="D20":
             v=v.copy()
             v[:,:2]*=-1  # exact half-turn about the centred local Z axis
         # Keep the intended top fixed while scaling the whole die. Explicit
@@ -94,21 +94,12 @@ def make_seats(p):
     for n,v,h in zip(p.dice_names,make_dice(p),p.dice_heights):
         die=polyhedron(v)
         dice.append(die)
-        points=(np.vstack([v,v+[0,0,21]])[:,None,:]+disk(p.seat_clearance)).reshape(-1,3)
-        tool=polyhedron(points)
-        if n=="D4" and p.plain_d4:
+        if n=="D4" and p.d4_orientation=="point-down":
             tool=die
-        elif n=="D4":
-            # Upright point-down pocket: supporting facets, point relief and ridge relief.
-            tip=v[v[:,2].argmin()]
-            foot=tip.copy();foot[2]-=1.0
-            r=disk(1.85,48)+foot
-            cylinder=polyhedron(np.vstack([r,r+[0,0,12]]))
-            tool=die.fuse(cylinder)
-            for corner in v[v[:,2]>p.die_top-.8]:
-                ridge=polyhedron(np.vstack([disk(.65)+tip,disk(.65)+corner,disk(.65)+tip+[0,0,h]]))
-                tool=tool.fuse(ridge)
-            tool=solid(tool,"D4 seat")
+        else:
+            clearance=p.d4_flat_clearance if n=="D4" else p.seat_clearance
+            points=(np.vstack([v,v+[0,0,21]])[:,None,:]+disk(clearance)).reshape(-1,3)
+            tool=polyhedron(points)
         tool=flare_seat(p,tool,n)
         tools.append(tool)
     return dice,tools
@@ -121,3 +112,4 @@ def flare_seat(p, tool, name):
     edge=pts[pts[:,2]>p.mouth_z-1e-5]
     flare=polyhedron(np.vstack([pts,(edge[:,None,:]+disk(p.mouth_flare)).reshape(-1,3)]))
     return solid(tool.fuse(flare),name+" seat")
+

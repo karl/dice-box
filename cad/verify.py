@@ -1,73 +1,84 @@
-"""Regression checks for the native exports against the preserved V16 reference."""
+"""Digital checks of a current generated pair and its unsliced print projects."""
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from zipfile import ZipFile
-import tarfile
-import numpy as np
+from dataclasses import replace
+import argparse
+import xml.etree.ElementTree as ET
 import manifold3d as m
-from build123d import import_step
-ROOT=Path(__file__).resolve().parent.parent
-EX=ROOT/"cad/exports"
+import numpy as np
+import trimesh
+from shapely.geometry import Polygon
+from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug
+from build import OUT, ROOT, names, load
+from model import magnet_tools
 
 def mesh(path):
-    a=np.fromfile(path,dtype="3f4,(3,3)f4,u2",offset=84)["f1"].reshape(-1,3)
-    v,i=np.unique(a,axis=0,return_inverse=True)
-    o=m.Manifold(m.Mesh(v,i.reshape(-1,3).astype("uint32")))
-    assert o.status()==m.Error.NoError,path
-    return o
+    t=trimesh.load_mesh(path)
+    assert t.is_watertight and t.is_winding_consistent,path
+    return load(path)
 
-def compare():
-    for n in ("BaseTest","LoreanTest","Base3","Base4","Lorean3","Lorean4"):
-        old=mesh(ROOT/("fit-ultra" if n.endswith("Test") else "v16")/(n+".stl"))
-        new=mesh(EX/(n+".stl"))
-        assert len(new.decompose())==1
-        print(n,"old",round(old.volume(),3),"new",round(new.volume(),3),
-              "symmetric difference",round((old-new).volume()+(new-old).volume(),4),flush=True)
-        if n.endswith("Test"):
-            assert abs(new.volume()-old.volume())<4
-            # Test the physical seat rather than the total outer-trim volume.
-            assert (new-old).volume()<.01
-            prev=new.slice(.001)
-            worst=0
-            for z in np.arange(.2,new.bounding_box()[5],.2):
-                curr=new.slice(z)
-                worst=max(worst,(curr-prev.offset(.215,quality=32)).area())
-                prev=curr
-            assert worst<.08,(n,worst)
-        elif n.startswith("Base"):
-            assert abs(new.volume()-old.volume())/old.volume()<.001
-        else:
-            assert abs(new.volume()-old.volume())/old.volume()<.02
+def project_mesh(zf,i):
+    x=ET.fromstring(zf.read(f"3D/Objects/object_{i+2}.model"))
+    ns={'m':'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'}
+    v=np.array([[float(a.get(k)) for k in 'xyz'] for a in x.findall('.//m:vertex',ns)])
+    f=np.array([[int(a.get(k)) for k in ('v1','v2','v3')] for a in x.findall('.//m:triangle',ns)])
+    return v,m.Manifold(m.Mesh(v.astype(np.float32),f.astype(np.uint32)))
+
+def loops(s,z):
+    def area(q):return .5*float(np.sum(q[:,0]*np.roll(q[:,1],-1)-q[:,1]*np.roll(q[:,0],-1)))
+    return sorted([Polygon(q) for q in s.slice(z).to_polygons() if area(q)<0],key=lambda g:(round(g.centroid.x,3),round(g.centroid.y,3)))
+
+def verify(p=Dimensions()):
+    base,lid=names(p)
     for w in (3,4):
-        b=mesh(EX/f"Base{w}.stl")
-        l=mesh(EX/f"Lorean{w}.stl").rotate((180,0,0)).translate((0,0,32.8))
-        assert (b^l).volume()<1e-3
-        for n in ("D4","D6","D8","D10","Percentile","D12","D20"):
-            d=mesh(EX/(n+".stl"))
-            assert (b^d).volume()+(l^d).volume()<1e-3
-    # Import the generated STEP archive again; ensure it's native solid geometry.
-    path=EX/"Lorean_V16_CAD_STEP.zip"
-    with TemporaryDirectory() as tmp:
-        # The repo keeps the smaller tar.xz archive; each fresh build also
-        # produces a normal ZIP for convenient extraction on other devices.
-        if path.exists():
-            with ZipFile(path) as z:
-                assert z.testzip() is None
-                for name in z.namelist():
-                    (Path(tmp)/Path(name).name).write_bytes(z.read(name))
-        else:
-            with tarfile.open(EX/"Lorean_V16_CAD_STEP.tar.xz","r:xz") as t:
-                for member in t.getmembers():
-                    (Path(tmp)/Path(member.name).name).write_bytes(t.extractfile(member).read())
-        for f in sorted(Path(tmp).glob("*.step")):
-            name=f.name
-            part=import_step(f)
-            assert part.is_valid and len(part.solids())==(2 if name=="Assembly4.step" else 1),name
-            if name!="Assembly4.step":
-                stl=mesh(EX/(f.stem+".stl"))
-                assert abs(part.volume-stl.volume())<.5,(name,part.volume,stl.volume())
-            print("STEP valid",name,flush=True)
-    print("Verified all CAD exports.",flush=True)
+        b=mesh(OUT/(base+str(w)+".stl"))
+        l=mesh(OUT/(lid+str(w)+".stl"))
+        assert len(b.decompose())==len(l.decompose())==1
+        cap=l.rotate((180,0,0)).translate((0,0,2*p.half_height))
+        assert (b^cap).volume()<.005,(p,w,"assembly")
+        for dx,dy in ((.23,0),(0,.23),(-.23,0),(0,-.23)):
+            assert (b^cap.translate((dx,dy,0))).volume()<.005,(p,w,"lip")
+        for name in p.dice_names:
+            die=mesh(OUT/((("D4_"+slug(p.d4_orientation)) if name=="D4" else name)+".stl"))
+            assert (die^b).volume()+(die^cap).volume()<.005,(p,w,name,(die^b).volume(),(die^cap).volume())
+            for dz in (1,3,6,12):
+                assert (die.translate((0,0,dz))^b).volume()<.005,(name,dz,"insertion")
+        for part,is_lid,oldname in ((b,False,"Base"),(l,True,"Lorean")):
+            old=mesh(ROOT/f"cad/exports/v22/{oldname}{w}.stl")
+            for mt in magnet_tools(p,w,is_lid):
+                bb=mt.bounding_box()
+                lo=np.asarray(tuple(bb.min));hi=np.asarray(tuple(bb.max))
+                zone=m.Manifold.cube(tuple(hi-lo+1.7)).translate(tuple(lo-.85))
+                assert abs((part^zone).volume()-(old^zone).volume())<.02,(p,w,oldname,"magnet safeguard")
+            for z in np.arange(.8,p.half_height-.1,.2):
+                before,after=loops(old,z),loops(part,z)
+                if not is_lid and p.d4_orientation=="flat-base":
+                    before=[g for g in before if g.centroid.x>-60]
+                    after=[g for g in after if g.centroid.x>-60]
+                assert len(before)==len(after),(w,oldname,z,len(before),len(after))
+                for a,c in zip(before,after):
+                    assert a.hausdorff_distance(c)<.025,(w,oldname,z,a.hausdorff_distance(c))
+        filename=f"DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}_10x{w}x2.3mf"
+        with ZipFile(ROOT/"projects"/filename) as z, ZipFile(ROOT/f"projects/Lorean_V23_CAD_10x{w}x2.3mf") as prev:
+            assert z.testzip() is None
+            for key in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):
+                assert z.read(key)==prev.read(key)
+            root=ET.fromstring(z.read("3D/3dmodel.model"))
+            for i,part in enumerate((b,l)):
+                v,s=project_mesh(z,i)
+                assert s.status()==m.Error.NoError
+                assert abs(s.volume()-part.volume())<.15
+                item=root.findall(".//{*}item")[i]
+                tr=np.array([float(a) for a in item.get("transform").split()])
+                placed=v@tr[:9].reshape(3,3)+tr[9:]
+                placed[:,0]-=216*i
+                assert placed[:,:2].min()>0 and placed[:,:2].max()<180
+                assert abs(placed[:,2].min())<1e-5
+            ps=ET.fromstring(z.read("Metadata/custom_gcode_per_layer.xml"))
+            assert np.allclose([float(a.get("top_z")) for a in ps.findall(".//layer")],[15.8,13.0])
+        print(filename,"passed assembly, dice insertion, magnets, pockets and project checks",flush=True)
 
 if __name__=="__main__":
-    compare()
+    parser=argparse.ArgumentParser(description=__doc__)
+    design_arguments(parser)
+    verify(from_arguments(parser.parse_args()))

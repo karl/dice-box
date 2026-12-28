@@ -1,4 +1,4 @@
-"""Continuous, periodic recessed honeycomb on the V23 exterior.
+"""Continuous, periodic recessed honeycomb on the current exterior.
 
 One common (circumferential distance, assembled Z) lattice is mapped over
 the actual ruled octagon sections. The pattern bends continuously at the
@@ -8,7 +8,7 @@ not raised material. It fades at the bed and the mechanically thin seam.
 from math import ceil, floor, sqrt, pi
 from functools import lru_cache
 import numpy as np
-from shapely.geometry import Polygon, box
+from shapely.geometry import Polygon, box, Point
 from build123d import Face, Shell, Solid
 from geometry import wire, solid
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing
@@ -28,6 +28,31 @@ def sections(p,lid):
                      (-a,-b+cy),(-a+cx,-b),(a-cx,-b),(a,-b+cy),(a,0)]))
     return np.array([s[0] for s in specs]),np.array(rings)
 
+def anchored_sections(p,lid):
+    """Keep long central panels at fixed X; absorb distortion near each corner."""
+    zs, raw=sections(p,lid)
+    ax=raw[-1,2,0]-p.texture_corner_cells*p.texture_cell
+    ay=min(raw[:,1,1].min()-.5,max(.5,raw[-1,1,1]-p.texture_cell))
+    rings=[]
+    for r in raw:
+        ring=[]
+        for j,(a,b) in enumerate(zip(r[:-1],r[1:])):
+            ring.append(a)
+            if j in (2,6):
+                xs=(ax,-ax) if j==2 else (-ax,ax)
+                ring.extend([(x,a[1]) for x in xs])
+            elif j in (0,4,8):
+                ys=sorted([y for y in (-ay,ay) if min(a[1],b[1])<y<max(a[1],b[1])],reverse=b[1]<a[1])
+                ring.extend([(a[0],y) for y in ys])
+        ring.append(r[-1])
+        rings.append(ring)
+    return zs,np.asarray(rings)
+
+def surface_metric(p,lid,zs):
+    # Actual developed height over the bevel avoids squashing the upper rows.
+    _,raw=sections(p,lid)
+    return np.r_[0.,np.cumsum(np.hypot(np.diff(zs),np.diff(raw[:,2,1])))]
+
 def inset_ring(r):
     """Inward miter vector per vertex, yielding 1 mm depth on each face."""
     edges=np.diff(r,axis=0)
@@ -38,7 +63,9 @@ def inset_ring(r):
     return np.vstack([v,v[0]])
 
 def surface_mesh(p,lid):
-    zs,rings=sections(p,lid)
+    zs,rings=anchored_sections(p,lid)
+    metric=surface_metric(p,lid,zs)
+    extent=metric[-1]
     lengths=np.linalg.norm(np.diff(rings[-1],axis=0),axis=1)
     us=np.r_[0.,np.cumsum(lengths)]
     perimeter=us[-1]
@@ -50,12 +77,14 @@ def surface_mesh(p,lid):
     uv=np.c_[np.cos(np.arange(6)*pi/3+pi/6),np.sin(np.arange(6)*pi/3+pi/6)]*radius
     # A common Z lattice in assembly coordinates. Lid mirror is applied
     # after mapping, which keeps hexagon vertices aligned across the seam.
-    zmin,zmax=(p.half_height,2*p.half_height) if lid else (0,p.half_height)
+    zmin,zmax=(p.half_height,p.half_height+extent) if lid else (p.half_height-extent,p.half_height)
     local_breaks=sorted(set([*zs,p.texture_bed_fade,p.half_height-p.texture_seam_fade]))
-    breaks=np.array(sorted(2*p.half_height-np.array(local_breaks) if lid else local_breaks))
+    developed=np.interp(local_breaks,zs,metric)
+    breaks=np.array(sorted(p.half_height+extent-developed if lid else p.half_height-extent+developed))
     vertices=[];faces=[];lookup={}; rim={0:set(),1:set()}
     def point(u,z,depth):
-        local=2*p.half_height-z if lid else z
+        distance=p.half_height+extent-z if lid else z-p.half_height+extent
+        local=float(np.interp(distance,metric,zs))
         j=max(0,min(len(zs)-2,np.searchsorted(zs,local,side='right')-1))
         alpha=(local-zs[j])/(zs[j+1]-zs[j])
         ring=(1-alpha)*rings[j]+alpha*rings[j+1]
@@ -136,6 +165,9 @@ def envelope(p,lid):
     """Native planar-faced texture clipping solid for the CAD/STEP model."""
     vertices,faces,pitch=surface_mesh(p,lid)
     print(f'{"Lid" if lid else "Base"} honeycomb: {len(faces)} facets, pitch {pitch:.3f} mm',flush=True)
+    return native_mesh_solid(vertices,faces)
+
+def native_mesh_solid(vertices,faces):
     # Check closed triangle topology before sewing a native B-rep.
     edges=np.sort(np.vstack([faces[:,[0,1]],faces[:,[1,2]],faces[:,[2,0]]]),axis=1)
     assert np.all(np.unique(edges,axis=0,return_counts=True)[1]==2),'texture envelope is not watertight'
@@ -151,5 +183,60 @@ def envelope(p,lid):
     return solid(shape,'texture envelope')
 
 def textured(body,p,lid):
-    if not p.honeycomb:return body
+    if p.outside_pattern=="none":return body
     return solid(body.intersect(envelope(p,lid)),'textured exterior')
+
+
+@lru_cache(maxsize=8)
+def top_cutter_mesh(p):
+    """Continuous recessed hexagons on the print-bed-facing lid roof."""
+    from shapely.geometry.polygon import orient
+    outline=Polygon(sections(p,True)[1][0]).buffer(-p.top_texture_edge_inset,join_style="mitre")
+    seam=sections(p,True)[1][-1]
+    perimeter=np.linalg.norm(np.diff(seam,axis=0),axis=1).sum()
+    pitch=perimeter/round(perimeter/p.texture_cell)
+    radius=pitch/sqrt(3); row=1.5*radius
+    uv=np.c_[np.cos(np.arange(6)*pi/3+pi/6),np.sin(np.arange(6)*pi/3+pi/6)]*radius
+    scale=1-p.texture_width/pitch
+    vertices=[];faces=[];lookup={};rim=set()
+    def add(xyz):
+        key=tuple(np.round(xyz,7))
+        if key not in lookup:
+            lookup[key]=len(vertices);vertices.append(key)
+        return lookup[key]
+    x0,y0,x1,y1=outline.bounds
+    for k in range(floor(y0/row)-2,ceil(y1/row)+3):
+        for c in range(floor(x0/pitch)-2,ceil(x1/pitch)+3):
+            centre=np.array([(c+(k%2)*.5)*pitch,k*row])
+            outer=uv+centre;inner=uv*scale+centre
+            pieces=[(inner,np.zeros(6))]
+            for j in range(6):
+                j1=(j+1)%6
+                pieces.append((np.array([outer[j],outer[j1],inner[j1],inner[j]]),np.array([1,1,0,0])))
+            for coords,depth in pieces:
+                q=Polygon(coords).intersection(outline)
+                if q.is_empty or q.geom_type!="Polygon" or q.area<1e-10:continue
+                coeff=np.linalg.lstsq(np.c_[coords,np.ones(len(coords))],depth,rcond=None)[0]
+                ids=[]
+                for x,y in orient(q,sign=1).exterior.coords[:-1]:
+                    dist=outline.exterior.distance(Point(x,y))
+                    d=np.clip(np.dot([x,y,1],coeff),0,1)
+                    z=-.02+(p.top_texture_depth+.02)*d*min(1,dist/p.top_texture_edge_fade)
+                    i=add((x,y,z))
+                    if dist<1e-6:rim.add(i)
+                    if not ids or ids[-1]!=i:ids.append(i)
+                if len(ids)>2 and ids[0]==ids[-1]:ids.pop()
+                for j in range(1,len(ids)-1):
+                    t=(ids[0],ids[j],ids[j+1])
+                    a,b,c=np.asarray([vertices[i] for i in t])
+                    if np.linalg.norm(np.cross(b-a,c-a))>1e-10:faces.append(t)
+    ids=sorted(rim,key=lambda i:np.arctan2(vertices[i][1],vertices[i][0]))
+    low=[add((*vertices[i][:2],-.15)) for i in ids]
+    center=add((0,0,-.15))
+    for i in range(len(ids)):
+        j=(i+1)%len(ids)
+        faces.extend([(low[i],low[j],ids[j]),(low[i],ids[j],ids[i]),(center,low[j],low[i])])
+    return np.asarray(vertices),np.asarray(faces)
+
+def textured_top(body,p):
+    return solid(body.cut(native_mesh_solid(*top_cutter_mesh(p))),"hexagon roof") if p.top=="hexagons" else body
