@@ -31,13 +31,24 @@ def scene(part, width=4, p=None, with_dice=False):
 
     if part in ("base", "open", "closed", "fit", "d4-fit"):
         dice, tools = make_seats(p)
+    if part in ("base", "lid", "open", "closed") and (p.outside_pattern=="hexagons" or p.top=="hexagons"):
+        from tempfile import TemporaryDirectory
+        from build123d import import_stl
+        from build import mesh_pair,save
+        with TemporaryDirectory() as d:
+            b,l=mesh_pair(p,width)
+            file_b,file_l=Path(d)/"base.stl",Path(d)/"lid.stl"
+            save(b,file_b);save(l,file_l)
+            base_ref,lid_ref=import_stl(file_b),import_stl(file_l)
+    else:
+        base_ref=lid_ref=None
     if part in ("base", "open", "closed"):
-        add(make_base(p, tools, width), "Base", teal)
+        add(base_ref if base_ref is not None else make_base(p,tools,width), "Base", teal)
         if with_dice:
             for die, name in zip(dice, p.dice_names):
                 add(die, name, purple)
     if part in ("lid", "open", "closed"):
-        lid = make_lid(p, width)
+        lid = lid_ref if lid_ref is not None else make_lid(p, width)
         if part == "open":
             lid = Pos(0, p.width + 12, 0) * lid
         elif part == "closed":

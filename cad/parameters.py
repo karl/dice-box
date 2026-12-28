@@ -13,7 +13,10 @@ class Dimensions:
     texture_cell: float = 5.5  # nominal across flats, fitted to whole circumference
     texture_width: float = 1.1
     texture_depth: float = 0.45
-    texture_seam_fade: float = 0.9
+    seam_gap: float = 0.18  # vertical fit clearance, hidden in the V-groove
+    seam_band_remove: float = 1.20
+    seam_band_add: float = 0.95
+    seam_extension: float = 1.20
     texture_bed_fade: float = 0.7
     texture_corner_cells: float = 1.8
     top_texture_depth: float = 0.45
@@ -96,7 +99,7 @@ class Dimensions:
         return self.die_top-self.fit_target_height
 
 
-REVISION = 24
+REVISION = 25
 
 def design_arguments(parser):
     default = Dimensions()

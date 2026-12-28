@@ -2,6 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile
 from dataclasses import replace
+from functools import lru_cache
 import argparse
 import xml.etree.ElementTree as ET
 import manifold3d as m
@@ -11,6 +12,8 @@ from shapely.geometry import Polygon
 from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug
 from build import OUT, ROOT, names, load
 from model import magnet_tools
+from texture import sections, surface_mesh, top_cutter_mesh, PHASE
+from math import sqrt
 
 def mesh(path):
     t=trimesh.load_mesh(path)
@@ -28,8 +31,47 @@ def loops(s,z):
     def area(q):return .5*float(np.sum(q[:,0]*np.roll(q[:,1],-1)-q[:,1]*np.roll(q[:,0],-1)))
     return sorted([Polygon(q) for q in s.slice(z).to_polygons() if area(q)<0],key=lambda g:(round(g.centroid.x,3),round(g.centroid.y,3)))
 
+@lru_cache(maxsize=1)
+def verify_roof_alignment(p):
+    """Check both central long-edge groove profiles, before the shell boolean.
+
+    Sample the side envelope's bed edge and the top cutter at the same roof
+    edge. Compare the phase (rather than equal depth: the roof fade changes
+    groove depth). The chamfer/short-end transitions are intentionally excluded.
+    """
+    from scipy.signal import correlate, correlation_lags
+    v, _, pitch = surface_mesh(p, True)
+    vt, ft = top_cutter_mesh(p)
+    cutter = trimesh.Trimesh(vt, ft, process=False)
+    edge = sections(p, True)[1][0,:,1].max()
+    x = np.linspace(-50, 50, 5001)
+    for sign in (-1, 1):
+        side = v[(abs(v[:,2]) < 1e-7) &
+                 (abs(sign*v[:,1]-edge) < .7) & (abs(v[:,0]) < 65)]
+        side = side[side[:,0].argsort()]
+        side_profile = np.interp(x, side[:,0], edge-sign*side[:,1])
+        seg = trimesh.intersections.mesh_plane(cutter, [0,1,0], [0,sign*edge,0])
+        pts = seg.reshape(-1,3)
+        pts = pts[(pts[:,2] > -.03) & (abs(pts[:,0]) < 65)]
+        pts = np.unique(np.round(pts,7), axis=0)
+        pts = pts[pts[:,0].argsort()]
+        roof_profile = np.interp(x, pts[:,0], pts[:,2])
+        def normalized(a): return (a-a.mean())/a.std()
+        corr = correlate(normalized(side_profile), normalized(roof_profile),
+                         mode="full")/len(x)
+        mm = correlation_lags(len(x),len(x))*(x[1]-x[0])
+        # Allow only a neighbouring groove, never a full cell displacement.
+        nearby = abs(mm)<pitch/2
+        best = np.argmax(corr[nearby])
+        shift = mm[nearby][best]
+        assert corr[nearby][best] > .90 and abs(shift) <= .25, (
+            sign, "roof/side groove alignment", shift, corr[nearby][best])
+        print(f"Roof edge {sign:+d}: groove profile shift {shift:+.2f} mm",flush=True)
+
 def verify(p=Dimensions()):
     base,lid=names(p)
+    if p.outside_pattern=="hexagons" and p.top=="hexagons":
+        verify_roof_alignment(replace(p,d4_orientation="point-down"))
     for w in (3,4):
         b=mesh(OUT/(base+str(w)+".stl"))
         l=mesh(OUT/(lid+str(w)+".stl"))
@@ -38,6 +80,24 @@ def verify(p=Dimensions()):
         assert (b^cap).volume()<.005,(p,w,"assembly")
         for dx,dy in ((.23,0),(0,.23),(-.23,0),(0,-.23)):
             assert (b^cap.translate((dx,dy,0))).volume()<.005,(p,w,"lip")
+        if p.outside_pattern=="hexagons":
+            ring=sections(p,False)[1][-1]
+            perimeter=np.linalg.norm(np.diff(ring,axis=0),axis=1).sum()
+            pitch=perimeter/round(perimeter/p.texture_cell)
+            for sign in (-1,1):
+                # +Y is continuous; -Y contains the thumb opening.
+                xs=(-60,-40,-20,0,20,40,60) if sign==1 else (-60,-40,40,60)
+                for x in xs:
+                    u=perimeter/4-x if sign==1 else 3*perimeter/4+x
+                    phase=(u/pitch-PHASE)%1
+                    target=p.half_height+pitch/(4*sqrt(3))*(1-4*min(phase,1-phase))
+                    zone=m.Manifold.cube((.005,.005,2*p.seam_extension)).translate(
+                        (x-.0025,sign*(p.width/2-.5)-.0025,p.half_height-p.seam_extension))
+                    bz=(b^zone).bounding_box()[-1];lz=(cap^zone).bounding_box()[2]
+                    assert abs((bz+lz)/2-target)<.02,(p,w,sign,x,"seam tracks groove")
+                    assert abs(lz-bz-p.seam_gap)<.02,(p,w,sign,x,"seam gap")
+        for lift in (.2,.5,1,2,4,8):
+            assert (b^cap.translate((0,0,lift))).volume()<.005,(p,w,"lift",lift)
         for name in p.dice_names:
             die=mesh(OUT/((("D4_"+slug(p.d4_orientation)) if name=="D4" else name)+".stl"))
             assert (die^b).volume()+(die^cap).volume()<.005,(p,w,name,(die^b).volume(),(die^cap).volume())
@@ -50,7 +110,7 @@ def verify(p=Dimensions()):
                 lo=np.asarray(tuple(bb.min));hi=np.asarray(tuple(bb.max))
                 zone=m.Manifold.cube(tuple(hi-lo+1.7)).translate(tuple(lo-.85))
                 assert abs((part^zone).volume()-(old^zone).volume())<.02,(p,w,oldname,"magnet safeguard")
-            for z in np.arange(.8,p.half_height-.1,.2):
+            for z in np.arange(.8,p.half_height-(p.seam_extension+.1 if p.outside_pattern=="hexagons" else .1),.2):
                 before,after=loops(old,z),loops(part,z)
                 if not is_lid and p.d4_orientation=="flat-base":
                     before=[g for g in before if g.centroid.x>-60]

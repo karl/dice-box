@@ -3,17 +3,15 @@
 One common (circumferential distance, assembled Z) lattice is mapped over
 the actual ruled octagon sections. The pattern bends continuously at the
 eight panel boundaries and across both halves; the groove is a 1.1 mm V,
-not raised material. It fades at the bed and the mechanically thin seam.
+not raised material. The joint follows the groove between rows.
 """
 from math import ceil, floor, sqrt, pi
 from functools import lru_cache
 import numpy as np
 from shapely.geometry import Polygon, box, Point
-from build123d import Face, Shell, Solid
-from geometry import wire, solid
-from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing
-from OCP.TopoDS import TopoDS
-from OCP.TopAbs import TopAbs_SHELL
+
+# Small numerical phase offset avoids a periodic mesh degeneracy at the end.
+PHASE = .002
 
 def sections(p,lid):
     x,y=p.length/2,p.width/2
@@ -66,6 +64,9 @@ def surface_mesh(p,lid):
     zs,rings=anchored_sections(p,lid)
     metric=surface_metric(p,lid,zs)
     extent=metric[-1]
+    zs=np.r_[zs,p.half_height+p.seam_extension]
+    rings=np.concatenate((rings,rings[-1:]),axis=0)
+    metric=np.r_[metric,extent+p.seam_extension]
     lengths=np.linalg.norm(np.diff(rings[-1],axis=0),axis=1)
     us=np.r_[0.,np.cumsum(lengths)]
     perimeter=us[-1]
@@ -77,11 +78,12 @@ def surface_mesh(p,lid):
     uv=np.c_[np.cos(np.arange(6)*pi/3+pi/6),np.sin(np.arange(6)*pi/3+pi/6)]*radius
     # A common Z lattice in assembly coordinates. Lid mirror is applied
     # after mapping, which keeps hexagon vertices aligned across the seam.
-    zmin,zmax=(p.half_height,p.half_height+extent) if lid else (p.half_height-extent,p.half_height)
-    local_breaks=sorted(set([*zs,p.texture_bed_fade,p.half_height-p.texture_seam_fade]))
+    zmin,zmax=(p.half_height-p.seam_extension,p.half_height+extent) if lid else (p.half_height-extent,p.half_height+p.seam_extension)
+    origin=p.half_height-row/2
+    local_breaks=sorted(set([*zs,p.texture_bed_fade]))
     developed=np.interp(local_breaks,zs,metric)
     breaks=np.array(sorted(p.half_height+extent-developed if lid else p.half_height-extent+developed))
-    vertices=[];faces=[];lookup={}; rim={0:set(),1:set()}
+    vertices=[];faces=[];lookup={}; rim={0:{},1:{}}
     def point(u,z,depth):
         distance=p.half_height+extent-z if lid else z-p.half_height+extent
         local=float(np.interp(distance,metric,zs))
@@ -91,7 +93,7 @@ def surface_mesh(p,lid):
         m=inset_ring(ring)
         i=max(0,min(len(us)-2,np.searchsorted(us,u,side='right')-1))
         t=(u-us[i])/(us[i+1]-us[i])
-        fade=min(1,max(0,local/p.texture_bed_fade),max(0,(p.half_height-local)/p.texture_seam_fade))
+        fade=1 if lid and p.top=="hexagons" else min(1,max(0,local/p.texture_bed_fade))
         # 0.02 outward numerical overlap: full-depth groove is 0.45 mm.
         off=-.02+(p.texture_depth+.02)*max(0,min(1,depth))*fade
         xy=(1-t)*(ring[i]+off*m[i])+t*(ring[i+1]+off*m[i+1])
@@ -108,8 +110,8 @@ def surface_mesh(p,lid):
             i=add_vertex(point(u,z,d))
             if not ids or ids[-1]!=i:ids.append(i)
             local=vertices[i][2]
-            if abs(local)<1e-6:rim[0].add(i)
-            if abs(local-p.half_height)<1e-6:rim[1].add(i)
+            if abs(local)<1e-6:rim[0][i]=min(u,rim[0].get(i,u))
+            if abs(local-p.half_height-p.seam_extension)<1e-6:rim[1][i]=min(u,rim[1].get(i,u))
         if ids[0]==ids[-1]:ids.pop()
         if len(ids)<3:return
         for j in range(1,len(ids)-1):
@@ -119,10 +121,10 @@ def surface_mesh(p,lid):
                 faces.append(tri)
     # Each cell consists of a flat centre and six sloped facets. Clip them
     # at every ruled-panel boundary, including the two depth-fade breakpoints.
-    for k in range(floor((zmin-p.half_height-radius)/row)-1,ceil((zmax-p.half_height+radius)/row)+2):
-        zc=p.half_height+k*row
+    for k in range(floor((zmin-origin-radius)/row)-1,ceil((zmax-origin+radius)/row)+2):
+        zc=origin+k*row
         for col in range(-1,round(perimeter/pitch)+2):
-            uc=(col+(k%2)*.5+.37)*pitch
+            uc=(col+(k%2)*.5+PHASE)*pitch
             outer=uv+[uc,zc];inner=uv*inner_scale+[uc,zc]
             if outer[:,0].max()<-1e-8 or outer[:,0].min()>perimeter+1e-8:continue
             if outer[:,1].max()<zmin or outer[:,1].min()>zmax:continue
@@ -146,52 +148,34 @@ def surface_mesh(p,lid):
     # Cap with little outward extensions, so the bed, seam, and hidden
     # alignment lip fall strictly inside the envelope (never get cut).
     for end in (0,1):
-        ids=sorted(rim[end],key=lambda j:np.arctan2(vertices[j][1],vertices[j][0]))
-        z=-.05 if end==0 else p.mouth_z+.15
+        ids=sorted(rim[end],key=rim[end].get,reverse=lid)
+        z=-.05 if end==0 else p.half_height+p.seam_extension+.15
         new=[add_vertex((*vertices[i][:2],z)) for i in ids]
-        center=add_vertex((0,0,z))
+        from shapely import constrained_delaunay_triangles
+        from shapely.geometry.polygon import orient
+        poly=Polygon([vertices[i][:2] for i in new])
+        assert poly.is_valid, "invalid rim"
+        tris=constrained_delaunay_triangles(poly)
         for i in range(len(ids)):
             j=(i+1)%len(ids)
             # Side face winding is CCW in assembled UV; mirroring both Y
             # and Z preserves outward winding. Both ring lists are CCW.
             if end==0:
-                faces.extend([(new[i],new[j],ids[j]),(new[i],ids[j],ids[i]),(center,new[j],new[i])])
+                faces.extend([(new[i],new[j],ids[j]),(new[i],ids[j],ids[i])])
             else:
-                faces.extend([(ids[i],ids[j],new[j]),(ids[i],new[j],new[i]),(center,new[i],new[j])])
+                faces.extend([(ids[i],ids[j],new[j]),(ids[i],new[j],new[i])])
+        for tri in tris.geoms:
+            coords=orient(tri,sign=1 if end else -1).exterior.coords[:-1]
+            faces.append(tuple(add_vertex((x,y,z)) for x,y in coords))
     return np.asarray(vertices),np.asarray(faces),pitch
-
-@lru_cache(maxsize=8)
-def envelope(p,lid):
-    """Native planar-faced texture clipping solid for the CAD/STEP model."""
-    vertices,faces,pitch=surface_mesh(p,lid)
-    print(f'{"Lid" if lid else "Base"} honeycomb: {len(faces)} facets, pitch {pitch:.3f} mm',flush=True)
-    return native_mesh_solid(vertices,faces)
-
-def native_mesh_solid(vertices,faces):
-    # Check closed triangle topology before sewing a native B-rep.
-    edges=np.sort(np.vstack([faces[:,[0,1]],faces[:,[1,2]],faces[:,[2,0]]]),axis=1)
-    assert np.all(np.unique(edges,axis=0,return_counts=True)[1]==2),'texture envelope is not watertight'
-    sew=BRepBuilderAPI_Sewing(1e-6)
-    for t in faces:
-        sew.Add(Face(wire(vertices[t])).wrapped)
-    sew.Perform()
-    sewn=sew.SewedShape()
-    if sewn.ShapeType()!=TopAbs_SHELL:
-        raise ValueError('Envelope sewing failed')
-    shape=Solid(Shell(TopoDS.Shell_s(sewn))).fix()
-    if shape.volume<0:shape.wrapped.Reverse()
-    return solid(shape,'texture envelope')
-
-def textured(body,p,lid):
-    if p.outside_pattern=="none":return body
-    return solid(body.intersect(envelope(p,lid)),'textured exterior')
-
 
 @lru_cache(maxsize=8)
 def top_cutter_mesh(p):
     """Continuous recessed hexagons on the print-bed-facing lid roof."""
     from shapely.geometry.polygon import orient
-    outline=Polygon(sections(p,True)[1][0]).buffer(-p.top_texture_edge_inset,join_style="mitre")
+    roof=Polygon(sections(p,True)[1][0])
+    aligned=p.outside_pattern=="hexagons"
+    outline=roof.buffer(.7 if aligned else -p.top_texture_edge_inset,join_style="mitre")
     seam=sections(p,True)[1][-1]
     perimeter=np.linalg.norm(np.diff(seam,axis=0),axis=1).sum()
     pitch=perimeter/round(perimeter/p.texture_cell)
@@ -205,31 +189,55 @@ def top_cutter_mesh(p):
             lookup[key]=len(vertices);vertices.append(key)
         return lookup[key]
     x0,y0,x1,y1=outline.bounds
-    for k in range(floor(y0/row)-2,ceil(y1/row)+3):
+    if aligned:
+        edge=roof.bounds[-1]
+        extent=surface_metric(p,True,sections(p,True)[0])[-1]
+        t0=extent+row/2
+        mid=round((t0+edge)/row)
+        virtual_edge=mid*row-t0
+        knee=edge-pitch
+        # Keep the middle rows undistorted; compress only the two edge bands.
+        stretch=(edge-knee)/(virtual_edge-knee)
+        def forward(y):
+            return np.sign(y)*(min(abs(y),knee)+max(0,abs(y)-knee)*stretch)
+        def inverse(y):
+            return np.sign(y)*(min(abs(y),knee)+max(0,abs(y)-knee)/stretch)
+        ymin,ymax=inverse(y0),inverse(y1)
+        cuts=(-1e4,-knee,knee,1e4)
+    else:
+        mid=0
+        forward=inverse=lambda y:y
+        ymin,ymax=y0,y1
+        cuts=(-1e4,1e4)
+    for k in range(floor(ymin/row)-2,ceil(ymax/row)+3):
         for c in range(floor(x0/pitch)-2,ceil(x1/pitch)+3):
-            centre=np.array([(c+(k%2)*.5)*pitch,k*row])
+            centre=np.array([(c+((k+mid)%2)*.5)*pitch,k*row])
             outer=uv+centre;inner=uv*scale+centre
             pieces=[(inner,np.zeros(6))]
             for j in range(6):
                 j1=(j+1)%6
                 pieces.append((np.array([outer[j],outer[j1],inner[j1],inner[j]]),np.array([1,1,0,0])))
             for coords,depth in pieces:
-                q=Polygon(coords).intersection(outline)
-                if q.is_empty or q.geom_type!="Polygon" or q.area<1e-10:continue
                 coeff=np.linalg.lstsq(np.c_[coords,np.ones(len(coords))],depth,rcond=None)[0]
-                ids=[]
-                for x,y in orient(q,sign=1).exterior.coords[:-1]:
-                    dist=outline.exterior.distance(Point(x,y))
-                    d=np.clip(np.dot([x,y,1],coeff),0,1)
-                    z=-.02+(p.top_texture_depth+.02)*d*min(1,dist/p.top_texture_edge_fade)
-                    i=add((x,y,z))
-                    if dist<1e-6:rim.add(i)
-                    if not ids or ids[-1]!=i:ids.append(i)
-                if len(ids)>2 and ids[0]==ids[-1]:ids.pop()
-                for j in range(1,len(ids)-1):
-                    t=(ids[0],ids[j],ids[j+1])
-                    a,b,c=np.asarray([vertices[i] for i in t])
-                    if np.linalg.norm(np.cross(b-a,c-a))>1e-10:faces.append(t)
+                for lo,hi in zip(cuts[:-1],cuts[1:]):
+                    tile=Polygon(coords).intersection(box(-1e4,lo,1e4,hi))
+                    if tile.is_empty or tile.geom_type!="Polygon" or tile.area<1e-10:continue
+                    tile=Polygon([(x,forward(y)) for x,y in tile.exterior.coords])
+                    q=tile.intersection(outline)
+                    if q.is_empty or q.geom_type!="Polygon" or q.area<1e-10:continue
+                    ids=[]
+                    for x,y in orient(q,sign=1).exterior.coords[:-1]:
+                        dist=outline.exterior.distance(Point(x,y))
+                        d=np.clip(np.dot([x,inverse(y),1],coeff),0,1)
+                        z=-.02+(p.top_texture_depth+.02)*d*min(1,dist/p.top_texture_edge_fade)
+                        i=add((x,y,z))
+                        if dist<1e-6:rim.add(i)
+                        if not ids or ids[-1]!=i:ids.append(i)
+                    if len(ids)>2 and ids[0]==ids[-1]:ids.pop()
+                    for j in range(1,len(ids)-1):
+                        t=(ids[0],ids[j],ids[j+1])
+                        a,b,c=np.asarray([vertices[i] for i in t])
+                        if np.linalg.norm(np.cross(b-a,c-a))>1e-10:faces.append(t)
     ids=sorted(rim,key=lambda i:np.arctan2(vertices[i][1],vertices[i][0]))
     low=[add((*vertices[i][:2],-.15)) for i in ids]
     center=add((0,0,-.15))
@@ -237,6 +245,3 @@ def top_cutter_mesh(p):
         j=(i+1)%len(ids)
         faces.extend([(low[i],low[j],ids[j]),(low[i],ids[j],ids[i]),(center,low[j],low[i])])
     return np.asarray(vertices),np.asarray(faces)
-
-def textured_top(body,p):
-    return solid(body.cut(native_mesh_solid(*top_cutter_mesh(p))),"hexagon roof") if p.top=="hexagons" else body

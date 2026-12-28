@@ -55,8 +55,7 @@ def make_base(p,tools,width):
     body=body.cut(thumb_grip(p,-1),
                   box(p.grip_break_width,6,p.half_height,p.mouth_z+.1,0,-p.width/2+1.466))
     body=solid(body.cut(*tools,*magnet_tools(p,width,False)),"base")
-    from texture import textured
-    return textured(body,p,False)
+    return body
 
 def engraving_tools(p):
     from artwork import art
@@ -88,8 +87,7 @@ def make_lid(p,width,art_tools=None):
     body=solid(body.cut(thumb_grip(p,1),*magnet_tools(p,width,True)),"plain lid")
     if p.top=="lorean":
         body=solid(body.cut(*(art_tools if art_tools is not None else engraving_tools(p))),"engraved lid")
-    from texture import textured, textured_top
-    return textured_top(textured(body,p,True),p)
+    return body
 
 def fit_mask(p, t, blank, z):
     """Exact existing tapered footprint for one seat, before adding bridges."""

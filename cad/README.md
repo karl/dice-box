@@ -1,6 +1,6 @@
 # Current parametric dice box
 
-The current model (V24) has exactly three design choices, defined at the
+The current model (V25) has exactly three design choices, defined at the
 top of `parameters.py`. The dimensions and pocket adjustments are shared.
 
 | Option | Values | Default |
@@ -25,17 +25,25 @@ python cad/build.py --d4 flat-base --outside hexagons --top hexagons
 python cad/build.py --d4 point-down --outside none --top none
 ```
 
-Build writes STL parts in `cad/exports/v24/` and two 3MF projects in
+Build writes STL parts in `cad/exports/v25/` and two 3MF projects in
 `projects/`, with unique filenames for the chosen options. The mechanical
 solids are generated using build123d; for fast print exports the faceted
 recessed texture is applied to the tessellated solids using manifold3d.
-The native B-rep functions remain available for CAD editing and preview.
-No previous version geometry is required by the build script. All smooth
-variants were regenerated from current source, including the native Lorean
-engraving. The initial eight textured projects were built using matching V22
-smooth mechanical meshes where geometry was unchanged. All 12 design
-combinations are now prebuilt for both magnet widths (24 projects). No new
-full-box STEP archive is provided; the D4 fit test includes native STEP.
+Mechanical geometry is created as native build123d solids. Both the print
+exports and textured preview use the same manifold3d mesh pipeline, including
+the new exterior seam and top groove phase. The V25 release reused the
+unchanged, verified smooth mechanical meshes from V24; current source
+can regenerate them without loading old geometry. All 12 configurations
+have 3MFs for both magnet widths. The D4 fit test continues to include native
+STEP. No new full-box STEP archive is provided.
+
+For hexagon sides, a zigzag seam transfers a narrow outer strip between the
+base and lid. Its 0.18 mm fit clearance is hidden within the grooves; the
+internal lip, scoop, and magnets are untouched. Both halves use the same
+perimeter lattice with the seam midway between rows. When top and sides
+are both hexagonal, the long top edges share the same phase; only outer
+top rows are compressed to make both edges match. Short ends and bevelled
+corners contain the unavoidable transition distortion.
 
 ## Fit test
 
@@ -64,8 +72,9 @@ python cad/preview.py --part lid --outside none --top none --watch
 ```
 
 All three design options work in the viewer. Use the smooth options when
-editing the mechanical dimensions for faster refreshes; native texture
-booleans can take several minutes. Viewing options such as part, dice and
+editing mechanical dimensions for faster refreshes. Textured previews use
+the same triangulated geometry as print exports; native mechanical solids
+remain editable through the model functions. Viewing options such as part, dice and
 watch do not change the exported design.
 
 ## Checks and previews
@@ -74,12 +83,13 @@ watch do not change the exported design.
 python cad/verify.py
 python cad/verify.py --d4 flat-base --top hexagons
 python cad/verify_matrix.py  # all 24 prebuilt projects
-blender -b --python cad/render_v24.py
-blender -b --python cad/render_v24_smooth.py
+blender -b --python cad/render_v25.py
 ```
 
-The verifier compares protected regions to archived V22 and print settings
-to V23. These are digital tests, not a physical print or sliced-toolpath
+The verifier compares protected internal regions to archived V22 and print settings
+to V23, including actual assembled clearance and vertical removal. It also
+checks the groove-following seam on both long sides and the top/side groove
+phase on both long roof edges (0.25 mm maximum measured shift). These are digital tests, not a physical print or sliced-toolpath
 test. Inspect the 0.2 mm layers in Bambu Studio, especially magnet pauses
 at 15.8 mm (base) and 13.0 mm (lid).
 

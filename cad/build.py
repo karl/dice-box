@@ -62,20 +62,27 @@ def smooth_base(p,w):
 def smooth_lid(p,w):
     return native(make_lid(p,w))
 
+def mesh_pair(p,width):
+    """Current assembled geometry in print orientations, including the shaped join."""
+    from seam import pair
+    bp=replace(p,outside_pattern="none",top="none")
+    lp=replace(p,outside_pattern="none",top="lorean" if p.top=="lorean" else "none",d4_orientation="point-down")
+    tp=replace(p,d4_orientation="point-down")
+    b=smooth_base(bp,width); l=smooth_lid(lp,width)
+    if p.outside_pattern=="hexagons":
+        b,l=pair(p,b,l)
+        b=b^side(replace(tp,top="none"),False)
+        l=l^side(replace(tp,top="hexagons" if p.top=="hexagons" else "none"),True)
+    if p.top=="hexagons":
+        l=l-manifold(*top_cutter_mesh(tp))
+    return b,l
+
 def build(p=Dimensions(),output=OUT):
     output=Path(output)
     base_name,lid_name=names(p)
     bp=replace(p,outside_pattern="none",top="none")
-    lp=replace(p,outside_pattern="none",top="lorean" if p.top=="lorean" else "none",d4_orientation="point-down")
-    texture_p=replace(p,d4_orientation="point-down",top="none")
     for w in (3,4):
-        b=smooth_base(bp,w)
-        l=smooth_lid(lp,w)
-        if p.outside_pattern=="hexagons":
-            b=b^side(texture_p,False)
-            l=l^side(texture_p,True)
-        if p.top=="hexagons":
-            l=l-manifold(*top_cutter_mesh(texture_p))
+        b,l=mesh_pair(p,w)
         save(b,output/(base_name+str(w)+".stl"))
         save(l,output/(lid_name+str(w)+".stl"))
     for d,name in zip(seats(bp)[0],p.dice_names):

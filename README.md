@@ -1,5 +1,57 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V25 — continuous honeycomb and hidden zigzag seam
+
+![Continuous honeycomb](renders/V25-Continuous.jpg)
+
+[Close-up of the join](renders/V25-Seam-detail.jpg) · [Partially open](renders/V25-Seam-open.jpg) · [Two-tone view](renders/V25-Two-tone.jpg)
+
+The side honeycomb follows a common lattice with the top honeycomb when both
+are selected. Both long top edges use matching lattice phase (the sampled groove
+profiles differ by about 0.20 mm, less than one 0.4 mm nozzle width), and the
+central top rows retain regular spacing; the small corrective compression is confined to
+the outer edge rows. Short-end and chamfer transitions remain distorted
+because a flat hexagonal lattice cannot wrap all the edges of this shape
+without adjustment. The original plain/Lorean top choices remain available.
+
+For hexagon sides, the external join traces the border between two hexagon
+rows instead of crossing their faces. It has approximately 1.58 mm total
+peak-to-trough height and 0.18 mm vertical clearance hidden in the V-groove.
+A narrow outer band transfers between lid and base, with clearance behind the
+teeth. The original concealed alignment lip, thumb opening, enclosure
+dimensions, dice seats and magnet pockets are unchanged. Smooth sides retain
+the original flat seam. All three design options remain independent.
+
+All 24 3MFs passed digital checks for assembled clearance, lateral offsets of
+0.23 mm, vertical lifting, dice insertion, magnet safeguards, and unchanged
+0.2 mm printer settings and pause heights (15.8 mm base / 13.0 mm lid).
+The seam is also checked on both long sides, and top/side groove phase on
+both top edges. Physical layer paths, seam quality and fit are not yet verified; inspect
+the narrow teeth and the first layer of the honeycomb roof in Bambu Studio.
+
+### V25 ready-to-slice print projects
+
+| D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- | --- |
+| Point down | Smooth | Blank | [3 mm](projects/DiceBox_V25_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_PointDown_None_None_10x4x2.3mf) |
+| Point down | Smooth | Hexagons | [3 mm](projects/DiceBox_V25_PointDown_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_PointDown_None_Hexagons_10x4x2.3mf) |
+| Point down | Smooth | Lorean | [3 mm](projects/DiceBox_V25_PointDown_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_PointDown_None_Lorean_10x4x2.3mf) |
+| Point down | Hexagons | Blank | [3 mm](projects/DiceBox_V25_PointDown_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_PointDown_Hexagons_None_10x4x2.3mf) |
+| Point down | Hexagons | Hexagons | [3 mm](projects/DiceBox_V25_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| Point down | Hexagons | Lorean | [3 mm](projects/DiceBox_V25_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_PointDown_Hexagons_Lorean_10x4x2.3mf) |
+| Flat base | Smooth | Blank | [3 mm](projects/DiceBox_V25_FlatBase_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_FlatBase_None_None_10x4x2.3mf) |
+| Flat base | Smooth | Hexagons | [3 mm](projects/DiceBox_V25_FlatBase_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_FlatBase_None_Hexagons_10x4x2.3mf) |
+| Flat base | Smooth | Lorean | [3 mm](projects/DiceBox_V25_FlatBase_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_FlatBase_None_Lorean_10x4x2.3mf) |
+| Flat base | Hexagons | Blank | [3 mm](projects/DiceBox_V25_FlatBase_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_FlatBase_Hexagons_None_10x4x2.3mf) |
+| Flat base | Hexagons | Hexagons | [3 mm](projects/DiceBox_V25_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Flat base | Hexagons | Lorean | [3 mm](projects/DiceBox_V25_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V25_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
+
+
+[Standalone D4 flat-base fit test](projects/DiceBox_V25_FlatBase_D4Only.3mf) — geometrically unchanged from V24. [STL](cad/exports/v25/fit-separate/D4_FlatBase.stl) · [STEP](cad/exports/v25/fit-separate/V25_FlatBase_D4Only_STEP.zip).
+
+[CAD instructions](cad/README.md). The V24 and earlier revisions below are retained for comparison.
+
+
 ## V24 — uniform hexagons and selectable design
 
 ![Lorean lid](renders/V24-Lorean.jpg)
