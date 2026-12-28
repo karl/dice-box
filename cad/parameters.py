@@ -183,7 +183,7 @@ class CornerRefine(NarrowBevelStudy):
         return self.long_pitch if self.lock_long_pitch else super().roof_pitch
 
 @dataclass(frozen=True)
-class Dimensions(CornerRefine):
+class V32Dimensions(CornerRefine):
     """V32 production default: the approved V31 tapered fine honeycomb."""
     long_columns: int = 44
     end_columns: int = 8
@@ -192,6 +192,20 @@ class Dimensions(CornerRefine):
     texture_width: float = .8
     roof_corner: float = .946
     lock_long_pitch: bool = True
+
+
+@dataclass(frozen=True)
+class Dimensions(V32Dimensions):
+    """V33: raise the D4 and D20 seating planes 1 mm after physical fit feedback."""
+    d4_flat_drop: float = -1.0
+    seat_drops: tuple[float,...] = (.9,0.,0.,-.5,-.5,0.,-.9)
+
+    @property
+    def measured_seat_raise(self):
+        # Physical dice sat ~1 mm lower than intended in the V32 seats.
+        # Keep their calibrated XY profiles; this is used only to model
+        # the observed top-height offset in lid-clearance verification.
+        return (1.,0.,0.,0.,0.,0.,1.)
 
 
 def outer_profile_specs(p,lid):
@@ -221,7 +235,7 @@ def outer_profile_specs(p,lid):
     return specs
 
 
-REVISION = 32
+REVISION = 33
 
 def design_arguments(parser):
     default = Dimensions()

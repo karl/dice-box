@@ -116,7 +116,7 @@ def package(output=OUT,holders=None,destination=None,p=Dimensions()):
     d.text((24,24),f"Lorean {version} - separate fit holders",fill=(35,40,43))
     d.text((24,575),f"D4: {d4_detail}",fill=(35,40,43))
     if len(holders)>1:
-        d.text((24,600),"D6 / D8 / D10 / D12 / D20",fill=(35,40,43))
+        d.text((24,600)," / ".join(h.key for h in holders[1:]),fill=(35,40,43))
     for name,sz in [("thumbnail_3mf",(180,240)),("thumbnail_middle",(510,680)),("thumbnail_small",(141,188))]:
         data[f"Auxiliaries/.thumbnails/{name}.png"]=common.png(im.resize(sz))
     with ZipFile(destination,"w",ZIP_DEFLATED,compresslevel=6) as z:

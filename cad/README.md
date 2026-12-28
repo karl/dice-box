@@ -1,6 +1,6 @@
 # Current parametric dice box
 
-The current model (V32, approved V31 tapered profile) has exactly three design choices, defined at the
+The current model (V33, approved V31 tapered profile plus raised D4/D20 seats) has exactly three design choices, defined at the
 top of `parameters.py`. The dimensions and pocket adjustments are shared.
 
 | Option | Values | Default |
@@ -12,6 +12,53 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
 
+## V33 physical seat-height feedback
+
+The current `Dimensions` extends `V32Dimensions`, overriding only the
+D4 flat-base drop and the D4/D20 signed seat drops by −1 mm. The point-down
+D4 and level control share the height change; all previous profiles remain
+available. The inclined D4 contact plane is translated vertically, not
+flattened or rescaled. Exact +1 mm translation and unchanged XY and other
+dice are unit tested.
+
+```sh
+python cad/build_v33.py
+python cad/verify_matrix.py
+python cad/verify_v33_feedback.py
+python cad/d4_fit_revision.py
+python -m unittest discover -s cad -p 'test_*.py'
+```
+
+The faster V33 build reconstructs all bases from the native CAD and copies
+the unchanged V32 lid meshes; `build_matrix.py` remains a complete CAD rebuild.
+All 24 print projects have unchanged magnet profiles and pause heights.
+The current die-fit script also emits the two-holder D4/D20 3MF and STEP
+archive. The top-height feedback is deliberately separated from nominal
+pocket-sizing geometry: V33 digitally checks full nominal solids against
+base and insertion clearance, and conservative 1 mm top-truncated envelopes
+against the lid based on the measured low seating. The uncorrected nominal
+flat D4 and D20 intersect the lid; only real-dice measurements/printing can
+confirm headroom.
+
+## Optional V33 centred grip and fantasy font study
+
+```sh
+python cad/grip_engraving.py --text Karl
+python cad/grip_engraving.py --all-font-previews
+blender -b -t 6 -P cad/render_grip_engraving.py
+python cad/grip_font_comparison.py
+```
+
+The default optional engraving is centred at the middle of the recessed
+flat face, not optically shifted as it was in V32. Each typeface is normalized
+to a maximum 9.4 mm height and 38 mm width. The four optional fantasy
+fonts are included in `cad/fonts` with their original OFL licenses;
+`--font Almendra|Uncial|Medieval|Pirata` generates both printable projects
+for the selected typeface. `--preview-only` generates cropped actual-model
+preview meshes instead. Alternative font outlines use a slight stroke
+expansion, with full backing checks and the same depth and fit tests.
+The V32 centred-grip predecessor is preserved in its versioned files.
+
 ## Optional V32 split-grip engraving study
 
 After generating the default V32 meshes, install the optional lettering
@@ -22,7 +69,7 @@ python cad/grip_engraving.py --text Karl
 blender -b -t 6 -P cad/render_grip_engraving.py
 ```
 
-The generator uses DejaVu Serif Bold (included with Matplotlib), makes a
+The historical V32 generator used DejaVu Serif Bold (included with Matplotlib), made a
 single filled text outline in the X/Z plane, scales it to at most 38 × 9.4 mm,
 then cuts the closed assembly from the recessed front face to a depth of
 0.4 mm. It rotates the lid back to print orientation and writes both magnet

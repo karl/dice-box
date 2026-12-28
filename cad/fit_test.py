@@ -24,7 +24,7 @@ class Holder:
     die: object
 
 
-def make_holders(p, dice=None, tools=None, only_d4=False):
+def make_holders(p, dice=None, tools=None, only_d4=False, selected=None):
     if dice is None or tools is None:
         dice, tools = make_seats(p)
     d4_name=("D4 - sloped flat face" if p.d4_flat_tilt else "D4 - level flat face") if p.d4_orientation=="flat-base" else "D4 - point down"
@@ -33,6 +33,7 @@ def make_holders(p, dice=None, tools=None, only_d4=False):
            (5,"D12","D12"),(6,"D20","D20")]
     out=[]
     for i,key,name in specs[:1] if only_d4 else specs:
+        if selected is not None and i not in selected:continue
         z=p.fit_floor
         blank=box(60,60,z,p.mouth_z,p.dice_centres[i])
         mask,_=fit_mask(p,tools[i],blank,z)
@@ -67,11 +68,11 @@ def layout(holders,gap=7):
     return out
 
 
-def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None,only_d4=False):
+def export_holders(p=Dimensions(),output=OUT,dice=None,tools=None,only_d4=False,selected=None,suffix=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    holders=make_holders(p,dice,tools,only_d4)
+    holders=make_holders(p,dice,tools,only_d4,selected)
     with TemporaryDirectory() as tmp:
-        with ZipFile(output/(f"V{REVISION}_{slug(p.d4_orientation)}_{'D4Only' if only_d4 else 'Fit'}_STEP.zip"),"w",ZIP_DEFLATED,compresslevel=6) as z:
+        with ZipFile(output/(f"V{REVISION}_{slug(p.d4_orientation)}_{suffix or ('D4Only' if only_d4 else 'Fit')}_STEP.zip"),"w",ZIP_DEFLATED,compresslevel=6) as z:
             for h in holders:
                 path=output/(h.key+".stl")
                 assert export_stl(h.shape,path,tolerance=.005,angular_tolerance=.1)

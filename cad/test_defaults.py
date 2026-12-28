@@ -4,14 +4,14 @@ import unittest
 from dataclasses import replace, asdict
 import numpy as np
 
-from parameters import Dimensions, REVISION, design_arguments, from_arguments, outer_profile_specs
+from parameters import Dimensions, V32Dimensions, REVISION, design_arguments, from_arguments, outer_profile_specs
 from texture import sections, lattice_pitch
 from dice import make_dice
 
 class DefaultDesignTest(unittest.TestCase):
     def test_default_and_cli(self):
         p=Dimensions()
-        self.assertEqual(REVISION,32)
+        self.assertEqual(REVISION,33)
         self.assertTrue(p.d4_flat_tilt)
         self.assertAlmostEqual(p.d4_flat_clearance,.65)
         self.assertEqual((p.d4_orientation,p.outside_pattern,p.top),
@@ -33,7 +33,8 @@ class DefaultDesignTest(unittest.TestCase):
     def test_approved_tapered_profile_exact(self):
         from corner_refine import STUDIES
         p=Dimensions()
-        self.assertEqual(asdict(p),asdict(STUDIES["TaperedFine"]))
+        self.assertEqual(asdict(V32Dimensions()),asdict(STUDIES["TaperedFine"]))
+        self.assertEqual(asdict(replace(p,d4_flat_drop=0.,seat_drops=V32Dimensions().seat_drops)),asdict(V32Dimensions()))
         for lid in (False,True):
             specs=outer_profile_specs(p,lid)
             for _,_,_,cx,cy in specs[1:] if lid else specs:
@@ -53,6 +54,13 @@ class DefaultDesignTest(unittest.TestCase):
             d4=make_dice(replace(p,d4_orientation=orientation,d4_flat_tilt=False))[0]
             self.assertEqual(np.count_nonzero(np.isclose(d4[:,2],d4[:,2].min())),count)
 
+    def test_feedback_raises_only_two_dice(self):
+        for d4 in ("flat-base","point-down"):
+            old=make_dice(V32Dimensions(d4_orientation=d4))
+            new=make_dice(Dimensions(d4_orientation=d4))
+            for i,(a,b) in enumerate(zip(old,new)):
+                np.testing.assert_allclose(b-a,np.broadcast_to([0.,0.,1. if i in (0,6) else 0.],a.shape),atol=1e-7)
+
     def test_default_D4_has_vertical_D6_face(self):
         from scipy.spatial import ConvexHull
         p=Dimensions()
@@ -62,7 +70,7 @@ class DefaultDesignTest(unittest.TestCase):
         floor=hull.equations[np.argmin(hull.equations[:,2]),:3]
         np.testing.assert_allclose(face,[1,0,0],atol=1e-7)
         self.assertAlmostEqual(np.degrees(np.arccos(-floor[2])),19.471,places=3)
-        self.assertAlmostEqual(d4[:,2].max(),p.die_top)
+        self.assertAlmostEqual(d4[:,2].max(),p.die_top+1.)
         self.assertGreater(d6[:,0].min()-d4[:,0].max(),3.49)
 
 if __name__=="__main__":

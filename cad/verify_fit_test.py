@@ -10,8 +10,8 @@ from fit_test import ROOT, OUT, make_holders, layout
 from fit_package import TEMPLATE
 from verify import mesh
 
-def verify(p,only_d4=False,output=OUT,destination=None):
-    holders=make_holders(p,only_d4=only_d4)
+def verify(p,only_d4=False,output=OUT,destination=None,selected=None):
+    holders=make_holders(p,only_d4=only_d4,selected=selected)
     path=destination or ROOT/f"projects/DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{'D4Only' if only_d4 else 'Fit'}.3mf"
     with ZipFile(path) as z, ZipFile(TEMPLATE) as template:
         assert z.testzip() is None
@@ -33,8 +33,10 @@ def verify(p,only_d4=False,output=OUT,destination=None):
             placed=part.translate(tr[-3:])
             bb=placed.bounding_box()
             assert bb[0]>0 and bb[1]>0 and bb[3]<180 and bb[4]<180 and abs(bb[2])<1e-5
-            if only_d4 and p.d4_orientation=="flat-base":
-                assert abs(h.die.bounding_box().max.Z-22)<1e-5
+            if h.key=="D4_FlatBase":
+                assert abs(h.die.bounding_box().max.Z-(p.fit_target_height-p.d4_flat_drop))<1e-5
+            if h.key=="D20":
+                assert abs(h.die.bounding_box().max.Z-(p.fit_target_height-p.effective_seat_drops[6]))<1e-5
             print(h.key,"watertight, on plate, calibrated seat verified",flush=True)
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

@@ -107,16 +107,30 @@ def is_d4_pocket(poly):
     return -82.5 < poly.centroid.x < -60.4
 
 @lru_cache(maxsize=8)
-def d4_tool_mesh(p):
+def seat_tool_mesh(p,index=0):
     bp=replace(p,outside_pattern="none",top="none")
-    return native(seats(bp)[1][0])
+    return native(seats(bp)[1][index])
+
+def is_d20_pocket(poly):
+    return 52.5 < poly.centroid.x < 80.0
+
+def verify_seat_slice(p,part,z,index,predicate):
+    expected=[Polygon(q) for q in seat_tool_mesh(p,index).slice(z).to_polygons()]
+    actual=[q for q in loops(part,z) if predicate(q)]
+    assert len(actual)==len(expected),(z,p.dice_names[index],"pocket count",len(actual),len(expected))
+    for a,c in zip(actual,expected):
+        assert a.hausdorff_distance(c)<.025,(z,p.dice_names[index],"pocket shape",a.hausdorff_distance(c))
 
 def verify_d4_slice(p,part,z):
-    expected=[Polygon(q) for q in d4_tool_mesh(p).slice(z).to_polygons()]
-    actual=[q for q in loops(part,z) if is_d4_pocket(q)]
-    assert len(actual)==len(expected),(z,"D4 pocket count",len(actual),len(expected))
-    for a,c in zip(actual,expected):
-        assert a.hausdorff_distance(c)<.025,(z,"D4 pocket shape",a.hausdorff_distance(c))
+    verify_seat_slice(p,part,z,0,is_d4_pocket)
+
+def feedback_envelope(die,raise_mm):
+    """A top-truncated conservative clearance envelope, based on observed
+    low seating height, not an invented change to the pocket-sizing die."""
+    if not raise_mm:return die
+    x0,y0,z0,x1,y1,z1=die.bounding_box()
+    clip=m.Manifold.cube((x1-x0+2,y1-y0+2,z1-z0+1-raise_mm)).translate((x0-1,y0-1,z0-1))
+    return die^clip
 
 def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
     mesh_dir=Path(mesh_dir)
@@ -157,9 +171,14 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
             verify_corner_seam(p,b,cap)
         for lift in (.2,.5,1,2,4,8):
             assert (b^cap.translate((0,0,lift))).volume()<.005,(p,w,"lift",lift)
-        for name in p.dice_names:
+        for i,name in enumerate(p.dice_names):
             die=mesh(mesh_dir/((("D4_"+slug(p.d4_orientation)) if name=="D4" else name)+".stl"))
-            assert (die^b).volume()+(die^cap).volume()<.005,(p,w,name,(die^b).volume(),(die^cap).volume())
+            assert (die^b).volume()<.005,(p,w,name,"seat collision",(die^b).volume())
+            feedback=getattr(p,"measured_seat_raise",(0.,)*7)[i]
+            envelope=feedback_envelope(die,feedback)
+            assert (envelope^cap).volume()<.005,(p,w,name,"feedback-based lid clearance",(envelope^cap).volume())
+            if feedback and (die^cap).volume()>.005:
+                print(f"{name}: uncorrected nominal-height die intersects lid; observed-height envelope clears (physical confirmation required)",flush=True)
             for dz in (1,3,6,12):
                 assert (die.translate((0,0,dz))^b).volume()<.005,(name,dz,"insertion")
         for part,is_lid,oldname in ((b,False,"Base"),(l,True,"Lorean")):
@@ -173,10 +192,14 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
             reference=mesh(ROOT/f"cad/exports/v25/Base_FlatBase_None{w}.stl") if not is_lid and p.d4_orientation=="flat-base" else old
             for z in np.arange(.8,p.half_height-(p.seam_extension+.1 if p.outside_pattern=="hexagons" else .1),.2):
                 before,after=loops(reference,z),loops(part,z)
-                if not is_lid and revised_d4(p):
+                if not is_lid and (revised_d4(p) or getattr(p,"measured_seat_raise",(0.,)*7)[0]):
                     verify_d4_slice(p,part,z)
                     before=[q for q in before if not is_d4_pocket(q)]
                     after=[q for q in after if not is_d4_pocket(q)]
+                if not is_lid and getattr(p,"measured_seat_raise",(0.,)*7)[6]:
+                    verify_seat_slice(p,part,z,6,is_d20_pocket)
+                    before=[q for q in before if not is_d20_pocket(q)]
+                    after=[q for q in after if not is_d20_pocket(q)]
                 assert len(before)==len(after),(w,oldname,z,len(before),len(after))
                 for a,c in zip(before,after):
                     assert a.hausdorff_distance(c)<.025,(w,oldname,z,a.hausdorff_distance(c))

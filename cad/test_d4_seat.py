@@ -35,7 +35,7 @@ class D4SeatTest(unittest.TestCase):
         self.assertAlmostEqual(volume(d[0].intersect(t[0])),d[0].volume,places=4)
         self.assertLess(volume(t[0].intersect(t[1])),1e-6)
         self.assertGreater(t[1].bounding_box().min.X-t[0].bounding_box().max.X,.69)
-        self.assertAlmostEqual(d[0].bounding_box().max.Z,p.die_top)
+        self.assertAlmostEqual(d[0].bounding_box().max.Z,p.die_top+1.)
     def test_other_dice_unchanged(self):
         p=Dimensions()
         old=replace(p,d4_flat_tilt=False,d4_flat_clearance=.4)

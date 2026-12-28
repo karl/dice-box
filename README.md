@@ -1,9 +1,107 @@
 # Dice box for the Bambu Lab A1 mini
 
-## V32 — approved tapered exterior (current default)
+## V33 — D4 and D20 raised, centred grip font study (current default)
+
+Physical fit feedback: the D4 and D20 both sit approximately 1 mm too low
+in V32. V33 raises each seating plane by exactly 1.0 mm, retaining the
+sloped D4 orientation, horizontal clearances, D20 half-turn and all other
+dice seats. The point-down D4 alternative and level-flat D4 control are
+raised by the same amount. The 180 × 33 × 29.6 mm shell, V32 tapered
+hexagonal profile, all lid meshes, magnet pockets and pauses are unchanged.
+
+The nominal CAD die shapes were used unchanged to generate the raised
+pockets. The nominal flat-face D4 top is now 0.4 mm above the lid plane,
+and the nominal D20 0.3 mm above it; these are model-vs-physical height
+differences implied by the fit feedback, not verified clearances. Digital
+checking uses the reported approximately 1 mm lower physical height as
+an explicitly labelled clearance envelope for these two dice only; insertion
+checks still use the full nominal solids. Check the actual seated dice
+with the following small test before printing the full box.
+
+### Quick raised-seat fit test
+
+[**D4 and D20 only — V33 test (.3mf)**](projects/DiceBox_V33_FlatBase_D4_D20_Fit.3mf) ·
+[STLs and STEP](cad/exports/v33/fit-raised-pair/)
+
+Print on one plate without magnets or pauses, seat both real dice, and measure
+from the flat table to the top of each. Aim for about 22 mm (the V32 fit-test
+reference; 22.6 mm is the lid-plane equivalent). Do not force the lid closed
+if a die is too high. The six-holder and individual D4 tests are also updated:
+
+| Test | Bambu Studio project |
+| --- | --- |
+| Sloped flat-face D4 | [3MF](projects/DiceBox_V33_FlatBase_D4Only.3mf) |
+| Level flat-face D4 (control) | [3MF](projects/DiceBox_V33_LevelBase_D4Only.3mf) |
+| Point-down D4 | [3MF](projects/DiceBox_V33_PointDown_D4Only.3mf) |
+| Six separate holders | [3MF](projects/DiceBox_V33_FlatBase_Fit.3mf) |
+
+### Centred split-name engraving and fantasy fonts
+
+The optional "Karl" grip lettering is centred vertically on the 14.8 mm
+seam. The 9.4 mm overall letter height leaves equal 1.153 mm gaps between
+the tallest letter bounds and the upper/lower boundaries of the flat grip
+face (8.947 and 20.653 mm). As with any font, smaller lowercase letters
+have more space above them; individual ascender heights can vary naturally.
+All variants use the same 0.4 mm engraving depth and retain at least 1 mm
+backing behind the strokes.
+
+[**Compare five typefaces at the same scale**](renders/V33-GripFontComparison.jpg)
+
+| Typeface | Character | Actual CAD preview |
+| --- | --- | --- |
+| DejaVu Serif Bold | Original, now centred | [Serif](renders/V33-GripSerif.jpg) |
+| Almendra Bold Italic | Medieval calligraphic / fantasy script | [Almendra](renders/V33-GripAlmendra.jpg) |
+| Uncial Antiqua | Celtic / manuscript | [Uncial](renders/V33-GripUncial.jpg) |
+| MedievalSharp | Angular medieval handwriting | [Medieval](renders/V33-GripMedieval.jpg) |
+| Pirata One | Gothic blackletter | [Pirata](renders/V33-GripPirata.jpg) |
+
+The four alternate fonts are freely licensed OFL fonts from
+[Google Fonts](https://github.com/google/fonts/tree/main/ofl); the exact
+unmodified TTFs and license files are in [cad/fonts](cad/fonts/). The
+CAD outlines have very small positive offsets for alternative fonts
+(0.08–0.12 mm) to improve the legibility of fine engraved strokes.
+The original Serif remains the printable optional personalised version
+pending a font choice; the four alternatives are geometry-checked previews.
+
+[Centred Karl with 3 mm magnets](projects/DiceBox_V33_GripKarl_10x3x2.3mf) ·
+[Centred Karl with 4 mm magnets](projects/DiceBox_V33_GripKarl_10x4x2.3mf) ·
+[Whole box](renders/V33-GripKarl-Overview.jpg) ·
+[Opened grip](renders/V33-GripKarl-Open.jpg)
+
+### Current print projects
+
+The ordinary non-engraved grip, sloped D4 and all-hexagonal shell remain
+the default. Both magnet hardware presets and the three design choices
+are retained.
+
+| D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- | --- |
+| **Sloped flat face** | **Hexagons** | **Hexagons** | [3 mm](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Sloped flat face | Hexagons | Lorean | [3 mm](projects/DiceBox_V33_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
+| Sloped flat face | Hexagons | Blank | [3 mm](projects/DiceBox_V33_FlatBase_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_Hexagons_None_10x4x2.3mf) |
+| Sloped flat face | Smooth | Hexagons | [3 mm](projects/DiceBox_V33_FlatBase_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_None_Hexagons_10x4x2.3mf) |
+| Sloped flat face | Smooth | Lorean | [3 mm](projects/DiceBox_V33_FlatBase_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_None_Lorean_10x4x2.3mf) |
+| Sloped flat face | Smooth | Blank | [3 mm](projects/DiceBox_V33_FlatBase_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_None_None_10x4x2.3mf) |
+| Point down | Hexagons | Hexagons | [3 mm](projects/DiceBox_V33_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| Point down | Hexagons | Lorean | [3 mm](projects/DiceBox_V33_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_PointDown_Hexagons_Lorean_10x4x2.3mf) |
+| Point down | Hexagons | Blank | [3 mm](projects/DiceBox_V33_PointDown_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_PointDown_Hexagons_None_10x4x2.3mf) |
+| Point down | Smooth | Hexagons | [3 mm](projects/DiceBox_V33_PointDown_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_PointDown_None_Hexagons_10x4x2.3mf) |
+| Point down | Smooth | Lorean | [3 mm](projects/DiceBox_V33_PointDown_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_PointDown_None_Lorean_10x4x2.3mf) |
+| Point down | Smooth | Blank | [3 mm](projects/DiceBox_V33_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_PointDown_None_None_10x4x2.3mf) |
+
+The [V32 magnet fit tests](#quick-magnet-fit-and-holding-force-test) are
+still applicable; the enclosure and magnet geometry did not change.
+All 24 V33 box configurations, the five die-fit projects and both centred
+Serif grip projects have passed digital geometry and packaging checks.
+Physical fit, actual clearance and engraving legibility remain to be tested.
+
+[Current STL and fit STEP exports](cad/exports/v33/) ·
+[CAD build instructions](cad/README.md).
+
+## V32 — approved tapered exterior (archived)
 
 V32 promotes the approved V31 TaperedFine prototype to the production
-CAD generator, preview and print matrix. The default is the **sloped
+CAD generator, preview and print matrix. Its default is the **sloped
 flat-face D4, hexagonal walls and a regular hexagonal lid**. The default
 base and lid STL files for both magnet sizes are byte-for-byte identical
 to the approved V31 tapered prototype. All other interior dimensions,
