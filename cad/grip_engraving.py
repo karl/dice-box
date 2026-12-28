@@ -15,8 +15,8 @@ import numpy as np
 from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextPath
 
-from parameters import Dimensions, REVISION, DEFAULT_GRIP_FONT
-from build import ROOT, OUT, load, save
+from parameters import Dimensions, REVISION, DEFAULT_GRIP_FONT, dimensions_for_hex_size, hex_size_suffix
+from build import ROOT, OUT, load, save, names
 
 sys.path.insert(0,str(ROOT))
 import packagev16 as common
@@ -67,11 +67,12 @@ def lettering(text,font=DEFAULT_GRIP_FONT):
     return section,bounds
 
 
-def engrave(text,w,font=DEFAULT_GRIP_FONT):
+def engrave(text,w,font=DEFAULT_GRIP_FONT,p=P):
     section,bounds=lettering(text,font)
     cutter=section.extrude(2).rotate((90,0,0)).translate((0,FACE_Y+DEPTH,0))
-    b=load(OUT/f"Base_FlatBase_Hexagons{w}.stl")
-    l=load(OUT/f"Lid_Hexagons_Hexagons{w}.stl")
+    bn,ln=names(p)
+    b=load(OUT/f"{bn}{w}.stl")
+    l=load(OUT/f"{ln}{w}.stl")
     old=(b,l.rotate((180,0,0)).translate((0,0,2*P.half_height)))
     result=[]
     coverage=[]
@@ -102,16 +103,16 @@ def engrave(text,w,font=DEFAULT_GRIP_FONT):
     return b,cap.translate((0,0,-2*P.half_height)).rotate((180,0,0))
 
 
-def generate(text,font=DEFAULT_GRIP_FONT,preview_only=False):
+def generate(text,font=DEFAULT_GRIP_FONT,preview_only=False,p=P):
     if not text.strip() or len(text)>30:
         raise ValueError("Use a nonempty name of at most 30 characters")
     key=re.sub(r"[^a-zA-Z0-9]+","",text)
     if not key:
         raise ValueError("Name must include a letter or number for the file name")
-    suffix="" if font=="Serif" else font
+    suffix=("" if font=="Serif" else font)+hex_size_suffix(p)
     folder=OUT/"grip-study"/(key+suffix)
     if preview_only:
-        b,l=engrave(text,4,font)
+        b,l=engrave(text,4,font,p)
         # Keep the real geometry around the entire thumb grip, but trim the
         # long box ends; full print projects are generated on font selection.
         cut=mf.Manifold.cube((68,35,30)).translate((-34,-17.5,0))
@@ -123,7 +124,7 @@ def generate(text,font=DEFAULT_GRIP_FONT,preview_only=False):
     pause=tuple(round(z+.2,1) for z in ends)
     common.base_design,common.design="Base","Lid"
     for w in (3,4):
-        b,l=engrave(text,w,font)
+        b,l=engrave(text,w,font,p)
         for name,mesh in (("Base",b),("Lid",l)):
             path=folder/f"{name}{w}.stl"
             save(mesh,path)
@@ -133,7 +134,7 @@ def generate(text,font=DEFAULT_GRIP_FONT,preview_only=False):
         common.create(filename,[w,w],mesh_dir=folder,cavity_bounds=cavity,
                       pause_heights=pause,cad_version=f"V{REVISION} split grip engraving: {text} ({font})")
         # Full-case pause and slicer settings must be identical to V32.
-        with ZipFile(ROOT/"projects"/filename) as z, ZipFile(ROOT/"projects"/f"DiceBox_V{REVISION}_FlatBase_Hexagons_Hexagons_10x{w}x2.3mf") as ref:
+        with ZipFile(ROOT/"projects"/filename) as z, ZipFile(ROOT/"projects"/f"DiceBox_V{REVISION}_FlatBase_Hexagons_Hexagons{hex_size_suffix(p)}_10x{w}x2.3mf") as ref:
             for name in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):
                 assert z.read(name)==ref.read(name)
         print(f"{filename}: exact V32 magnet settings and pauses preserved")
@@ -143,11 +144,13 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text",default="Karl")
     parser.add_argument("--font",choices=tuple(FONTS),default=DEFAULT_GRIP_FONT)
+    parser.add_argument("--hex-size",choices=("standard","large"),default="standard")
     parser.add_argument("--preview-only",action="store_true")
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument("--all-font-previews",action="store_true")
     modes.add_argument("--all-fonts",action="store_true",help="build print projects for all five fonts")
     args=parser.parse_args()
+    p=dimensions_for_hex_size(args.hex_size)
     if args.all_fonts or args.all_font_previews:
-        for font in FONTS:generate(args.text,font,preview_only=args.all_font_previews or args.preview_only)
-    else:generate(args.text,args.font,args.preview_only)
+        for font in FONTS:generate(args.text,font,preview_only=args.all_font_previews or args.preview_only,p=p)
+    else:generate(args.text,args.font,args.preview_only,p)

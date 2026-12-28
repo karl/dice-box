@@ -28,7 +28,7 @@ class DefaultDesignTest(unittest.TestCase):
                          ("point-down","none","hexagons"))
         self.assertEqual(alt.corner,p.corner)
         self.assertEqual({action.dest for action in parser._actions},
-                         {"help","d4","outside","top"})
+                         {"help","d4","outside","top","hex_size"})
 
     def test_approved_tapered_profile_exact(self):
         from corner_refine import STUDIES

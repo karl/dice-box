@@ -2,7 +2,7 @@
 import os
 import sys
 from pathlib import Path
-from parameters import Dimensions, REVISION, slug
+from parameters import Dimensions, REVISION, slug, hex_size_suffix
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 
@@ -20,7 +20,7 @@ def package(p=Dimensions(),mesh_dir=None):
     try:
         common.base_design,common.design=names(p)
         for w in (3,4):
-            filename=f"DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}_10x{w}x2.3mf"
+            filename=f"DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}{hex_size_suffix(p)}_10x{w}x2.3mf"
             common.create(filename,[w,w],mesh_dir=mesh_dir,cavity_bounds=bounds,pause_heights=pauses,cad_version=f"V{REVISION} {p.d4_orientation} / {p.outside_pattern} / {p.top}")
     finally:
         common.base_design,common.design=old_base,old_lid

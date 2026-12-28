@@ -1,21 +1,23 @@
-"""Verify the ten full V33 Karl grip projects against their source meshes."""
+"""Verify full V33 Karl grip projects against their source meshes."""
+import argparse
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 import numpy as np
 from grip_engraving import FONTS, P, engrave
+from parameters import dimensions_for_hex_size, hex_size_suffix
 from build import ROOT, OUT, load
 from verify import project_mesh
 import packagev16 as common
 
-def verify():
+def verify(p=P,fonts=tuple(FONTS)):
     common.base_design,common.design="Base","Lid"
-    for font in FONTS:
-        key="Karl"+("" if font=="Serif" else font)
+    for font in fonts:
+        key="Karl"+("" if font=="Serif" else font)+hex_size_suffix(p)
         folder=OUT/"grip-study"/key
         for w in (3,4):
-            expected=engrave("Karl",w,font)
+            expected=engrave("Karl",w,font,p)
             filename=f"DiceBox_V33_Grip{key}_10x{w}x2.3mf"
-            template=ROOT/"projects"/f"DiceBox_V33_FlatBase_Hexagons_Hexagons_10x{w}x2.3mf"
+            template=ROOT/"projects"/f"DiceBox_V33_FlatBase_Hexagons_Hexagons{hex_size_suffix(p)}_10x{w}x2.3mf"
             with ZipFile(ROOT/"projects"/filename) as z, ZipFile(template) as ref:
                 assert z.testzip() is None
                 for k in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):
@@ -38,6 +40,11 @@ def verify():
                     assert placed[:,:2].min()>0 and placed[:,:2].max()<180
                     assert abs(placed[:,2].min())<1e-5
             print(filename,"geometry, archive, plate, original magnet pause checks passed",flush=True)
-    print("All ten full grip projects verified.",flush=True)
+    print(f"All {2*len(fonts)} selected full grip projects verified.",flush=True)
 
-if __name__=="__main__":verify()
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hex-size",choices=("standard","large"),default="standard")
+    parser.add_argument("--font",choices=tuple(FONTS),default=None)
+    args=parser.parse_args()
+    verify(dimensions_for_hex_size(args.hex_size),(args.font,) if args.font else tuple(FONTS))

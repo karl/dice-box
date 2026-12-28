@@ -208,6 +208,31 @@ class Dimensions(V32Dimensions):
         return (1.,0.,0.,0.,0.,0.,1.)
 
 
+@dataclass(frozen=True)
+class LargeHexDimensions(Dimensions):
+    """Optional ~1.5x honeycomb; same box and calibrated interior.
+
+    Even counts retain phase on all four roof edges. Six end columns
+    are slightly narrower than the thirty long-face columns to fit the
+    fixed 33 mm width without an undersized or visibly warped corner.
+    The roof diagonal bevel is retuned to the same developed-height
+    criterion as the approved tapered fine design.
+    """
+    long_columns: int = 30
+    end_columns: int = 6
+    texture_cell: float = 6.
+    texture_width: float = 1.2
+    roof_corner: float = .47085332011143954
+
+
+def hex_size_suffix(p):
+    return "_LargeHex" if isinstance(p, LargeHexDimensions) else ""
+
+
+def dimensions_for_hex_size(size="standard", **kwargs):
+    return {"standard": Dimensions, "large": LargeHexDimensions}[size](**kwargs)
+
+
 def outer_profile_specs(p,lid):
     """Shared shell/texture section dimensions: z, X/Y inset, X/Y chamfer.
 
@@ -244,9 +269,10 @@ def design_arguments(parser):
     parser.add_argument("--d4", choices=["point-down", "flat-base"], default=default.d4_orientation)
     parser.add_argument("--outside", choices=["none", "hexagons"], default=default.outside_pattern)
     parser.add_argument("--top", choices=["none", "hexagons", "lorean"], default=default.top)
+    parser.add_argument("--hex-size", choices=["standard", "large"], default="standard")
 
 def from_arguments(args):
-    return Dimensions(d4_orientation=args.d4, outside_pattern=args.outside, top=args.top)
+    return dimensions_for_hex_size(args.hex_size, d4_orientation=args.d4, outside_pattern=args.outside, top=args.top)
 
 def slug(value):
     return "".join(part.capitalize() for part in value.split("-"))

@@ -1,6 +1,6 @@
 # Current parametric dice box
 
-The current model (V33, approved V31 tapered profile plus raised D4/D20 seats) has exactly three design choices, defined at the
+The current model (V33, approved V31 tapered profile plus raised D4/D20 seats) has four design choices, defined at the
 top of `parameters.py`. The dimensions and pocket adjustments are shared.
 
 | Option | Values | Default |
@@ -8,9 +8,41 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 | D4 orientation | `point-down`, `flat-base` (sloped flat face) | `flat-base` |
 | Outside pattern | `none`, `hexagons` | `hexagons` |
 | Top | `none`, `hexagons`, `lorean` | `hexagons` |
+| Hexagon size | `standard` (4 mm), `large` (6 mm) | `standard` |
 
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
+
+## V33 large-cell option
+
+`LargeHexDimensions` extends the current V33 configuration (no new
+mechanical revision). It uses 30 long and six end columns instead of
+44 and eight, a 1.2 mm groove instead of 0.8 mm, and a tapered 0.47085 mm
+roof diagonal corner. The 1.75 mm vertical edge bevel and internal geometry
+are retained. The even column counts preserve the four-fold phase and
+corner centring; nominal scale is 1.5×, actual long-side / roof pitch scale
+44/30 and end pitch scale 8/6. Files have a `_LargeHex` suffix, so previously
+generated standard-size files are not replaced.
+
+```sh
+python cad/build.py --hex-size large
+python cad/verify.py --hex-size large
+python cad/grip_engraving.py --hex-size large    # default MedievalSharp
+python cad/verify_grip_fonts.py --hex-size large --font Medieval
+# To generate every personalised font at the larger size:
+python cad/grip_engraving.py --hex-size large --all-fonts
+python cad/verify_grip_fonts.py --hex-size large
+# Matched-scale CAD previews:
+blender -b -t 6 -P cad/render_large_hex.py
+python cad/large_hex_comparison.py
+```
+
+The four ready-to-print LargeHex projects use the sloped flat-base D4,
+hexagons on the lid and walls, and either the default Karl engraving or
+no engraving. The general build/verify CLI also accepts the other existing
+D4, outside-pattern and top choices with the larger size. This variant's
+four projects were checked using both magnet presets; actual print
+definition and dice headroom remain to be checked on hardware.
 
 ## V33 physical seat-height feedback
 

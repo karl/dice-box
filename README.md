@@ -18,6 +18,47 @@ an explicitly labelled clearance envelope for these two dice only; insertion
 checks still use the full nominal solids. Check the actual seated dice
 with the following small test before printing the full box.
 
+### Optional larger hexagons — nominal 6 mm (1.5×)
+
+Following physical print feedback, the original nominal 4 mm pattern is still
+the default, with a new **LargeHex** option for the lid and walls. Both use
+the same 180 × 33 × 29.6 mm case, 1.75 mm vertical edge bevel, 0.45 mm groove
+depth, raised D4/D20 seats, sloped D4, grip and magnet cavities. The groove
+width grows from 0.8 to 1.2 mm for better definition. The exterior seam still
+follows the cells, and the roof diagonal bevel is retuned from 0.946 to
+0.471 mm to preserve the tapered developed height.
+
+| Pattern | Standard | Large |
+| --- | ---: | ---: |
+| Nominal cell across flats | 4 mm | 6 mm |
+| Long side / roof pitch | 4.068 mm (44 columns) | 5.966 mm (30 columns) |
+| End wall pitch | 3.997 mm (8 columns) | 5.329 mm (6 columns) |
+| Groove width | 0.8 mm | 1.2 mm |
+
+The integer column counts preserve centring on all four vertical bevels and
+phase on all four lid folds. The long sides and roof are about 1.47× larger;
+the end-wall horizontal pitch is 1.33× rather than exactly 1.5× to avoid
+breaking the corner alignment. Some local corner distortion remains.
+
+[**Same-scale comparison**](renders/V33-HexSizeComparison.jpg) ·
+[Large box overview](renders/V33-LargeHex-Overview.jpg) ·
+[Large corner detail](renders/V33-LargeHex-Corner.jpg) ·
+[Standard corner detail](renders/V33-StandardHex-Corner.jpg)
+
+| Large-cell version | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
+| --- | --- | --- |
+| **Karl — MedievalSharp (default font)** | [3MF](projects/DiceBox_V33_GripKarlMedieval_LargeHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_LargeHex_10x4x2.3mf) |
+| Unengraved | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_LargeHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_LargeHex_10x4x2.3mf) |
+
+Both hardware sizes passed digital fit, magnet, pocket, seam and plate
+checks; the groove alignment discrepancy at the four roof folds was at
+most 0.055 mm. The personalised files passed the 1 mm engraving-backing
+and project checks. Both magnet pauses remain at 15.8 / 13.0 mm. These are
+digital checks, not physical print results; the V33 real-dice headroom
+qualification above still applies. Other font/pattern combinations can be
+generated with `--hex-size large` (see [CAD instructions](cad/README.md)).
+All five existing standard-size font variants remain available.
+
 ### Quick raised-seat fit test
 
 [**D4 and D20 only — V33 test (.3mf)**](projects/DiceBox_V33_FlatBase_D4_D20_Fit.3mf) ·
@@ -77,7 +118,8 @@ seat geometry and shell have not changed.
 
 For an unengraved grip, the sloped D4 and all-hexagonal shell are the
 standard geometry defaults. Both magnet hardware presets and the three
-mechanical design choices are retained.
+original mechanical design choices are retained, plus the optional larger
+hexagon size above.
 
 | D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
 | --- | --- | --- | --- | --- |

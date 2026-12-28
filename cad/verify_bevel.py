@@ -13,7 +13,11 @@ def verify_layout(p):
     offset=abs((phase(p)%0.5)*p.virtual_pitch)
     assert offset<.02
     print("Corner centring:",corners,"phase offset",offset,"mm",flush=True)
-    assert abs(p.long_pitch/p.end_pitch-1)<.03
+    from parameters import LargeHexDimensions
+    # Large cells require six end columns rather than five to keep the
+    # four-edge roof phase. End-face compression is independent of the
+    # regular planar roof and long-wall scale.
+    assert abs(p.long_pitch/p.end_pitch-1)<(.13 if isinstance(p,LargeHexDimensions) else .03)
     if p.study_style=="framed":return
     v,_,_=surface_mesh(p,True)
     vt,ft=top_cutter_mesh(p)

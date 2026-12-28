@@ -9,7 +9,7 @@ import manifold3d as m
 import numpy as np
 import trimesh
 from shapely.geometry import Polygon
-from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug
+from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug, hex_size_suffix
 from build import OUT, ROOT, names, load, seats, native
 from model import magnet_tools
 from texture import sections, surface_mesh, top_cutter_mesh, lattice_pitch, phase
@@ -203,7 +203,7 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
                 assert len(before)==len(after),(w,oldname,z,len(before),len(after))
                 for a,c in zip(before,after):
                     assert a.hausdorff_distance(c)<.025,(w,oldname,z,a.hausdorff_distance(c))
-        filename=f"{project_prefix}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}_10x{w}x2.3mf"
+        filename=f"{project_prefix}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}{hex_size_suffix(p)}_10x{w}x2.3mf"
         with ZipFile(ROOT/"projects"/filename) as z, ZipFile(ROOT/f"projects/Lorean_V23_CAD_10x{w}x2.3mf") as prev:
             assert z.testzip() is None
             for key in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):

@@ -8,7 +8,7 @@ import numpy as np
 import trimesh
 import manifold3d as mf
 from build123d import export_stl
-from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug
+from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug, hex_size_suffix
 from model import make_base, make_lid, engraving_tools
 from dice import make_seats
 from texture import surface_mesh, top_cutter_mesh
@@ -42,8 +42,8 @@ def save(m,path):
     print(path.name,round(m.volume(),2),"mm³",flush=True)
 
 def names(p):
-    return ("Base_"+slug(p.d4_orientation)+"_"+slug(p.outside_pattern),
-            "Lid_"+slug(p.top)+"_"+slug(p.outside_pattern))
+    return ("Base_"+slug(p.d4_orientation)+"_"+slug(p.outside_pattern)+hex_size_suffix(p),
+            "Lid_"+slug(p.top)+"_"+slug(p.outside_pattern)+hex_size_suffix(p))
 
 @lru_cache(maxsize=8)
 def seats(p):
