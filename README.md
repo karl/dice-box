@@ -8,6 +8,8 @@
 
 [Side detail](renders/V24-Side-detail.jpg) · [Flat-base D4 seated](renders/V24-Flat-base.jpg)
 
+[Completely smooth](renders/V24-Smooth.jpg) · [Smooth sides, hexagon top](renders/V24-Smooth-Hexagons.jpg) · [Smooth sides, Lorean top](renders/V24-Smooth-Lorean.jpg) · [Hexagon sides, blank top](renders/V24-Hexagon-Sides.jpg)
+
 Keep the 180 × 33 × 29.6 mm enclosure, calibrated dice positions, centred
 seam, original scoop and embedded magnet pockets. The long-side honeycomb
 now uses fixed anchors, with deformation confined to corner transitions
@@ -21,19 +23,28 @@ Both magnet widths have identical layer-pause positions to V23.
 
 ### Ready-to-slice print projects
 
-| D4 | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
-| --- | --- | --- | --- |
-| Point down | Lorean | [3 mm](projects/DiceBox_V24_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_Hexagons_Lorean_10x4x2.3mf) |
-| Point down | Hexagons | [3 mm](projects/DiceBox_V24_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
-| Flat base | Lorean | [3 mm](projects/DiceBox_V24_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
-| Flat base | Hexagons | [3 mm](projects/DiceBox_V24_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- | --- |
+| Point down | Smooth | Blank | [3 mm](projects/DiceBox_V24_PointDown_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_None_None_10x4x2.3mf) |
+| Point down | Smooth | Hexagons | [3 mm](projects/DiceBox_V24_PointDown_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_None_Hexagons_10x4x2.3mf) |
+| Point down | Smooth | Lorean | [3 mm](projects/DiceBox_V24_PointDown_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_None_Lorean_10x4x2.3mf) |
+| Point down | Hexagons | Blank | [3 mm](projects/DiceBox_V24_PointDown_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_Hexagons_None_10x4x2.3mf) |
+| Point down | Hexagons | Hexagons | [3 mm](projects/DiceBox_V24_PointDown_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_Hexagons_Hexagons_10x4x2.3mf) |
+| Point down | Hexagons | Lorean | [3 mm](projects/DiceBox_V24_PointDown_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_PointDown_Hexagons_Lorean_10x4x2.3mf) |
+| Flat base | Smooth | Blank | [3 mm](projects/DiceBox_V24_FlatBase_None_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_None_None_10x4x2.3mf) |
+| Flat base | Smooth | Hexagons | [3 mm](projects/DiceBox_V24_FlatBase_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_None_Hexagons_10x4x2.3mf) |
+| Flat base | Smooth | Lorean | [3 mm](projects/DiceBox_V24_FlatBase_None_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_None_Lorean_10x4x2.3mf) |
+| Flat base | Hexagons | Blank | [3 mm](projects/DiceBox_V24_FlatBase_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_Hexagons_None_10x4x2.3mf) |
+| Flat base | Hexagons | Hexagons | [3 mm](projects/DiceBox_V24_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Flat base | Hexagons | Lorean | [3 mm](projects/DiceBox_V24_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V24_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
 
 
 - [D4 flat-base standalone test](projects/DiceBox_V24_FlatBase_D4Only.3mf)
 - [D4 test STL](cad/exports/v24/fit-separate/D4_FlatBase.stl)
 - [D4 test STEP](cad/exports/v24/fit-separate/V24_FlatBase_D4Only_STEP.zip)
 
-All eight textured projects passed mesh, assembled clearance, dice insertion,
+All 24 projects (12 design combinations, each with two magnet presets)
+passed mesh, assembled clearance, dice insertion,
 magnet-pocket and print-project checks. The flat-base D4 fixture also passed
 digital geometry and plate checks. Projects are unsliced and not physically
 tested. Check the top pattern's first layers and pause markers in Bambu Studio.

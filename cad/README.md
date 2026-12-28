@@ -30,11 +30,12 @@ Build writes STL parts in `cad/exports/v24/` and two 3MF projects in
 solids are generated using build123d; for fast print exports the faceted
 recessed texture is applied to the tessellated solids using manifold3d.
 The native B-rep functions remain available for CAD editing and preview.
-No previous version geometry is required by the build script. The default
-and Lorean mechanical STL meshes used in the checked-in release were reused
-from the unchanged V22 solids, while the flat-base D4 and the new texture
-were generated from the current source. No new full-box STEP archive is
-provided; the D4 fit test includes native STEP.
+No previous version geometry is required by the build script. All smooth
+variants were regenerated from current source, including the native Lorean
+engraving. The initial eight textured projects were built using matching V22
+smooth mechanical meshes where geometry was unchanged. All 12 design
+combinations are now prebuilt for both magnet widths (24 projects). No new
+full-box STEP archive is provided; the D4 fit test includes native STEP.
 
 ## Fit test
 
@@ -72,7 +73,9 @@ watch do not change the exported design.
 ```sh
 python cad/verify.py
 python cad/verify.py --d4 flat-base --top hexagons
+python cad/verify_matrix.py  # all 24 prebuilt projects
 blender -b --python cad/render_v24.py
+blender -b --python cad/render_v24_smooth.py
 ```
 
 The verifier compares protected regions to archived V22 and print settings
