@@ -1,6 +1,6 @@
 # Dice box for the Bambu Lab A1 mini
 
-## V33 — D4 and D20 raised, centred grip font study (current default)
+## V33 — raised D4/D20 seats and selected angular fantasy grip (current default)
 
 Physical fit feedback: the D4 and D20 both sit approximately 1 mm too low
 in V32. V33 raises each seating plane by exactly 1.0 mm, retaining the
@@ -47,32 +47,37 @@ backing behind the strokes.
 
 [**Compare five typefaces at the same scale**](renders/V33-GripFontComparison.jpg)
 
-| Typeface | Character | Actual CAD preview |
-| --- | --- | --- |
-| DejaVu Serif Bold | Original, now centred | [Serif](renders/V33-GripSerif.jpg) |
-| Almendra Bold Italic | Medieval calligraphic / fantasy script | [Almendra](renders/V33-GripAlmendra.jpg) |
-| Uncial Antiqua | Celtic / manuscript | [Uncial](renders/V33-GripUncial.jpg) |
-| MedievalSharp | Angular medieval handwriting | [Medieval](renders/V33-GripMedieval.jpg) |
-| Pirata One | Gothic blackletter | [Pirata](renders/V33-GripPirata.jpg) |
+**MedievalSharp (angular fantasy) is the default font for personalised
+grip engraving.** All five styles are available as actual full-box print
+projects for both magnet sizes. All retain the same raised seats, tapered
+hexagonal shell, sloped D4, centred letter height and magnet pauses.
 
-The four alternate fonts are freely licensed OFL fonts from
+[Default MedievalSharp full-box preview](renders/V33-GripKarlMedieval-Overview.jpg) ·
+[Opened grip](renders/V33-GripKarlMedieval-Open.jpg) ·
+[Compare all five styles](renders/V33-GripFontComparison.jpg)
+
+| Typeface | Preview | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| --- | --- | --- | --- |
+| **MedievalSharp (default)** | [Angular fantasy](renders/V33-GripMedieval.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_10x4x2.3mf) |
+| DejaVu Serif Bold | [Original serif](renders/V33-GripSerif.jpg) | [3MF](projects/DiceBox_V33_GripKarl_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarl_10x4x2.3mf) |
+| Almendra Bold Italic | [Medieval calligraphy](renders/V33-GripAlmendra.jpg) | [3MF](projects/DiceBox_V33_GripKarlAlmendra_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlAlmendra_10x4x2.3mf) |
+| Uncial Antiqua | [Celtic manuscript](renders/V33-GripUncial.jpg) | [3MF](projects/DiceBox_V33_GripKarlUncial_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlUncial_10x4x2.3mf) |
+| Pirata One | [Gothic blackletter](renders/V33-GripPirata.jpg) | [3MF](projects/DiceBox_V33_GripKarlPirata_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlPirata_10x4x2.3mf) |
+
+The four fantasy fonts are freely licensed OFL fonts from
 [Google Fonts](https://github.com/google/fonts/tree/main/ofl); the exact
-unmodified TTFs and license files are in [cad/fonts](cad/fonts/). The
-CAD outlines have very small positive offsets for alternative fonts
-(0.08–0.12 mm) to improve the legibility of fine engraved strokes.
-The original Serif remains the printable optional personalised version
-pending a font choice; the four alternatives are geometry-checked previews.
-
-[Centred Karl with 3 mm magnets](projects/DiceBox_V33_GripKarl_10x3x2.3mf) ·
-[Centred Karl with 4 mm magnets](projects/DiceBox_V33_GripKarl_10x4x2.3mf) ·
-[Whole box](renders/V33-GripKarl-Overview.jpg) ·
-[Opened grip](renders/V33-GripKarl-Open.jpg)
+unmodified TTFs and license files are in [cad/fonts](cad/fonts/). The CAD
+outlines have small positive offsets for the fantasy fonts (0.08–0.12 mm)
+to improve fine engraved strokes. The preferred personalised box is now
+the MedievalSharp project; unengraved standard design options remain
+available below. No new mechanical revision is needed because the V33
+seat geometry and shell have not changed.
 
 ### Current print projects
 
-The ordinary non-engraved grip, sloped D4 and all-hexagonal shell remain
-the default. Both magnet hardware presets and the three design choices
-are retained.
+For an unengraved grip, the sloped D4 and all-hexagonal shell are the
+standard geometry defaults. Both magnet hardware presets and the three
+mechanical design choices are retained.
 
 | D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
 | --- | --- | --- | --- | --- |
@@ -91,8 +96,8 @@ are retained.
 
 The [V32 magnet fit tests](#quick-magnet-fit-and-holding-force-test) are
 still applicable; the enclosure and magnet geometry did not change.
-All 24 V33 box configurations, the five die-fit projects and both centred
-Serif grip projects have passed digital geometry and packaging checks.
+All 24 V33 box configurations, the five die-fit projects and all ten
+centred personalised grip projects have passed digital geometry and packaging checks.
 Physical fit, actual clearance and engraving legibility remain to be tested.
 
 [Current STL and fit STEP exports](cad/exports/v33/) ·

@@ -40,10 +40,12 @@ against the lid based on the measured low seating. The uncorrected nominal
 flat D4 and D20 intersect the lid; only real-dice measurements/printing can
 confirm headroom.
 
-## Optional V33 centred grip and fantasy font study
+## V33 centred grip — MedievalSharp default and all five options
 
 ```sh
-python cad/grip_engraving.py --text Karl
+python cad/grip_engraving.py --text Karl  # MedievalSharp default
+python cad/grip_engraving.py --all-fonts   # full projects, both magnet widths
+python cad/verify_grip_fonts.py
 python cad/grip_engraving.py --all-font-previews
 blender -b -t 6 -P cad/render_grip_engraving.py
 python cad/grip_font_comparison.py
@@ -51,13 +53,18 @@ python cad/grip_font_comparison.py
 
 The default optional engraving is centred at the middle of the recessed
 flat face, not optically shifted as it was in V32. Each typeface is normalized
-to a maximum 9.4 mm height and 38 mm width. The four optional fantasy
-fonts are included in `cad/fonts` with their original OFL licenses;
-`--font Almendra|Uncial|Medieval|Pirata` generates both printable projects
-for the selected typeface. `--preview-only` generates cropped actual-model
+to a maximum 9.4 mm height and 38 mm width. The four fantasy fonts are included in `cad/fonts` with their original OFL
+licenses. The default is `Medieval` (MedievalSharp), set by
+`DEFAULT_GRIP_FONT` in `parameters.py`. `--font Serif|Almendra|Uncial|Medieval|Pirata`
+generates both printable projects for the selected typeface. All five styles
+are available as full print projects. The unlettered mechanical CAD options
+remain independent of the optional engraver. `--preview-only` generates cropped actual-model
 preview meshes instead. Alternative font outlines use a slight stroke
 expansion, with full backing checks and the same depth and fit tests.
-The V32 centred-grip predecessor is preserved in its versioned files.
+The V32 centred-grip predecessor and the V33 Serif projects are preserved
+in their original files. The render script defaults to the chosen font for
+full-box views; use `GRIP_FONT=Serif` or another font option to select a
+different full box, and `GRIP_OVERVIEW_ONLY=1` to omit the comparison renders.
 
 ## Optional V32 split-grip engraving study
 

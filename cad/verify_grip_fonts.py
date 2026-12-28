@@ -1,0 +1,43 @@
+"""Verify the ten full V33 Karl grip projects against their source meshes."""
+from zipfile import ZipFile
+import xml.etree.ElementTree as ET
+import numpy as np
+from grip_engraving import FONTS, P, engrave
+from build import ROOT, OUT, load
+from verify import project_mesh
+import packagev16 as common
+
+def verify():
+    common.base_design,common.design="Base","Lid"
+    for font in FONTS:
+        key="Karl"+("" if font=="Serif" else font)
+        folder=OUT/"grip-study"/key
+        for w in (3,4):
+            expected=engrave("Karl",w,font)
+            filename=f"DiceBox_V33_Grip{key}_10x{w}x2.3mf"
+            template=ROOT/"projects"/f"DiceBox_V33_FlatBase_Hexagons_Hexagons_10x{w}x2.3mf"
+            with ZipFile(ROOT/"projects"/filename) as z, ZipFile(template) as ref:
+                assert z.testzip() is None
+                for k in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):
+                    assert z.read(k)==ref.read(k)
+                root=ET.fromstring(z.read("3D/3dmodel.model"))
+                items=root.findall(".//{*}build/{*}item")
+                assert len(items)==2
+                for i,name in enumerate(("Base","Lid")):
+                    stl=load(folder/f"{name}{w}.stl")
+                    assert stl.status().name=="NoError" and len(stl.decompose())==1
+                    a,b=expected[i],stl
+                    assert (a-b).volume()+(b-a).volume()<.005
+                    v,part=project_mesh(z,i)
+                    ev,ef,half=common.geom_for(name,w,False,mesh_dir=folder)
+                    assert np.allclose(v,ev,atol=1e-6)
+                    assert abs(part.volume()-stl.volume())<.01
+                    tr=np.array([float(x) for x in items[i].get("transform").split()])
+                    placed=v@tr[:9].reshape(3,3)+tr[9:]
+                    placed[:,0]-=216*i
+                    assert placed[:,:2].min()>0 and placed[:,:2].max()<180
+                    assert abs(placed[:,2].min())<1e-5
+            print(filename,"geometry, archive, plate, original magnet pause checks passed",flush=True)
+    print("All ten full grip projects verified.",flush=True)
+
+if __name__=="__main__":verify()

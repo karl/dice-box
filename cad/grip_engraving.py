@@ -15,7 +15,7 @@ import numpy as np
 from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextPath
 
-from parameters import Dimensions, REVISION
+from parameters import Dimensions, REVISION, DEFAULT_GRIP_FONT
 from build import ROOT, OUT, load, save
 
 sys.path.insert(0,str(ROOT))
@@ -40,7 +40,7 @@ FONTS={
 }
 
 
-def lettering(text,font="Serif"):
+def lettering(text,font=DEFAULT_GRIP_FONT):
     filepath,embolden=FONTS[font]
     prop=FontProperties(fname=str(FONT_DIR/filepath)) if filepath else FontProperties(family="DejaVu Serif",weight="bold")
     rings=[np.asarray(q[:-1]) for q in TextPath((0,0),text,size=10,prop=prop).to_polygons() if len(q)>3]
@@ -67,7 +67,7 @@ def lettering(text,font="Serif"):
     return section,bounds
 
 
-def engrave(text,w,font="Serif"):
+def engrave(text,w,font=DEFAULT_GRIP_FONT):
     section,bounds=lettering(text,font)
     cutter=section.extrude(2).rotate((90,0,0)).translate((0,FACE_Y+DEPTH,0))
     b=load(OUT/f"Base_FlatBase_Hexagons{w}.stl")
@@ -102,7 +102,7 @@ def engrave(text,w,font="Serif"):
     return b,cap.translate((0,0,-2*P.half_height)).rotate((180,0,0))
 
 
-def generate(text,font="Serif",preview_only=False):
+def generate(text,font=DEFAULT_GRIP_FONT,preview_only=False):
     if not text.strip() or len(text)>30:
         raise ValueError("Use a nonempty name of at most 30 characters")
     key=re.sub(r"[^a-zA-Z0-9]+","",text)
@@ -142,10 +142,12 @@ def generate(text,font="Serif",preview_only=False):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text",default="Karl")
-    parser.add_argument("--font",choices=tuple(FONTS),default="Serif")
+    parser.add_argument("--font",choices=tuple(FONTS),default=DEFAULT_GRIP_FONT)
     parser.add_argument("--preview-only",action="store_true")
-    parser.add_argument("--all-font-previews",action="store_true")
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument("--all-font-previews",action="store_true")
+    modes.add_argument("--all-fonts",action="store_true",help="build print projects for all five fonts")
     args=parser.parse_args()
-    if args.all_font_previews:
-        for font in FONTS:generate(args.text,font,preview_only=True)
+    if args.all_fonts or args.all_font_previews:
+        for font in FONTS:generate(args.text,font,preview_only=args.all_font_previews or args.preview_only)
     else:generate(args.text,args.font,args.preview_only)

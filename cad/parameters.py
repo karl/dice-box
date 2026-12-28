@@ -236,6 +236,8 @@ def outer_profile_specs(p,lid):
 
 
 REVISION = 33
+# Default font when optional personalised grip lettering is requested.
+DEFAULT_GRIP_FONT = "Medieval"
 
 def design_arguments(parser):
     default = Dimensions()
