@@ -1,6 +1,6 @@
 # Current parametric dice box
 
-The current model (V33, approved V31 tapered profile plus raised D4/D20 seats) has four design choices, defined at the
+The current model (V33, approved tapered profile plus raised D4/D20 seats, default RegularHex larger cells) has four design choices, defined at the
 top of `parameters.py`. The dimensions and pocket adjustments are shared.
 
 | Option | Values | Default |
@@ -8,12 +8,12 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 | D4 orientation | `point-down`, `flat-base` (sloped flat face) | `flat-base` |
 | Outside pattern | `none`, `hexagons` | `hexagons` |
 | Top | `none`, `hexagons`, `lorean` | `hexagons` |
-| Hexagon size | `standard` (4 mm), `large` (6 mm), `regular` (5.4 mm refined) | `standard` |
+| Hexagon size | `standard` (4 mm), `large` (6 mm), `regular` (5.4 mm refined) | `regular` |
 
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
 
-## V33 refined larger honeycomb (RegularHex)
+## V33 refined larger honeycomb (RegularHex, default)
 
 `RegularHexDimensions` keeps the 1.2 mm groove and six end columns but
 changes the long wall to 33 columns. The 5.423 mm pitch is about one
@@ -29,18 +29,29 @@ stretch). Some horizontal compression and corner miter distortion are
 still inherent in the varying circumference on the bevel.
 
 ```sh
-python cad/build.py --hex-size regular
-python cad/verify.py --hex-size regular
-python cad/grip_engraving.py --hex-size regular
-python cad/verify_grip_fonts.py --hex-size regular --font Medieval
+python cad/build.py                   # RegularHex by default
+python cad/verify.py                  # check the two default plain-grip projects
+python cad/grip_engraving.py           # RegularHex + MedievalSharp
+python cad/verify_grip_fonts.py        # check the two default personalised projects
 blender -b -t 6 -P cad/render_regular_hex.py
 python cad/regular_hex_comparison.py
 ```
 
+`DEFAULT_HEX_SIZE = "regular"` selects `RegularHexDimensions` for
+explicit `Dimensions()` calls, default CLI builds/previews and packaging.
 The suffix `_RegularHex` preserves all previous projects. As before,
 `--all-fonts` can generate the other font styles; the tested ready-to-print
 variants are the standard sloped flat-base D4 hex/hex box, plain or
-MedievalSharp engraving for both magnet widths.
+MedievalSharp engraving for both magnet widths. The other original
+combinations remain available in the standard-size matrix.
+
+```sh
+python cad/build_matrix.py                   # generate full RegularHex matrix
+python cad/verify_matrix.py                  # verify generated RegularHex matrix
+python cad/verify_matrix.py --hex-size standard  # verify historical prebuilt matrix
+python cad/grip_engraving.py --all-fonts      # generate all five default-size fonts
+python cad/verify_grip_fonts.py --all-fonts  # verify those generated projects
+```
 
 ## V33 large-cell option
 
@@ -60,7 +71,7 @@ python cad/grip_engraving.py --hex-size large    # default MedievalSharp
 python cad/verify_grip_fonts.py --hex-size large --font Medieval
 # To generate every personalised font at the larger size:
 python cad/grip_engraving.py --hex-size large --all-fonts
-python cad/verify_grip_fonts.py --hex-size large
+python cad/verify_grip_fonts.py --hex-size large --all-fonts
 # Matched-scale CAD previews:
 blender -b -t 6 -P cad/render_large_hex.py
 python cad/large_hex_comparison.py
@@ -75,7 +86,7 @@ definition and dice headroom remain to be checked on hardware.
 
 ## V33 physical seat-height feedback
 
-The current `Dimensions` extends `V32Dimensions`, overriding only the
+The original `StandardHexDimensions` extends `V32Dimensions`, overriding only the
 D4 flat-base drop and the D4/D20 signed seat drops by −1 mm. The point-down
 D4 and level control share the height change; all previous profiles remain
 available. The inclined D4 contact plane is translated vertically, not
@@ -84,14 +95,16 @@ dice are unit tested.
 
 ```sh
 python cad/build_v33.py
-python cad/verify_matrix.py
+python cad/verify_matrix.py --hex-size standard
 python cad/verify_v33_feedback.py
 python cad/d4_fit_revision.py
 python -m unittest discover -s cad -p 'test_*.py'
 ```
 
-The faster V33 build reconstructs all bases from the native CAD and copies
-the unchanged V32 lid meshes; `build_matrix.py` remains a complete CAD rebuild.
+The archived faster V33 build reconstructs all original 4 mm bases from
+the native CAD and copies the unchanged V32 lid meshes;
+`build_matrix.py --hex-size standard` remains a complete CAD rebuild of
+that historical matrix.
 All 24 print projects have unchanged magnet profiles and pause heights.
 The current die-fit script also emits the two-holder D4/D20 3MF and STEP
 archive. The top-height feedback is deliberately separated from nominal
@@ -106,7 +119,7 @@ confirm headroom.
 ```sh
 python cad/grip_engraving.py --text Karl  # MedievalSharp default
 python cad/grip_engraving.py --all-fonts   # full projects, both magnet widths
-python cad/verify_grip_fonts.py
+python cad/verify_grip_fonts.py --all-fonts
 python cad/grip_engraving.py --all-font-previews
 blender -b -t 6 -P cad/render_grip_engraving.py
 python cad/grip_font_comparison.py
@@ -117,8 +130,9 @@ flat face, not optically shifted as it was in V32. Each typeface is normalized
 to a maximum 9.4 mm height and 38 mm width. The four fantasy fonts are included in `cad/fonts` with their original OFL
 licenses. The default is `Medieval` (MedievalSharp), set by
 `DEFAULT_GRIP_FONT` in `parameters.py`. `--font Serif|Almendra|Uncial|Medieval|Pirata`
-generates both printable projects for the selected typeface. All five styles
-are available as full print projects. The unlettered mechanical CAD options
+generates both printable projects for the selected typeface at the
+default RegularHex size. All five styles have prebuilt standard-size
+projects; use `--all-fonts` to generate the other RegularHex fonts. The unlettered mechanical CAD options
 remain independent of the optional engraver. `--preview-only` generates cropped actual-model
 preview meshes instead. Alternative font outlines use a slight stroke
 expansion, with full backing checks and the same depth and fit tests.
@@ -126,6 +140,9 @@ The V32 centred-grip predecessor and the V33 Serif projects are preserved
 in their original files. The render script defaults to the chosen font for
 full-box views; use `GRIP_FONT=Serif` or another font option to select a
 different full box, and `GRIP_OVERVIEW_ONLY=1` to omit the comparison renders.
+For the older standard-size font renders, use `GRIP_HEX_SIZE=standard`
+with both the render and comparison scripts. The default render suffix is
+`_RegularHex`, so the old previews are not overwritten.
 
 ## Optional V32 split-grip engraving study
 
@@ -287,7 +304,7 @@ python -m pip install -r cad/requirements.txt
 python cad/build.py
 python cad/build.py --top lorean
 python cad/build.py --d4 point-down --outside none --top none
-python cad/build_matrix.py  # rebuild all 24 full-case projects
+python cad/build_matrix.py  # rebuild all 24 full-case projects for the default size
 ```
 
 Build writes STL parts in `cad/exports/v32/` and two 3MF projects in
@@ -354,7 +371,7 @@ watch do not change the exported design.
 ```sh
 python cad/verify.py
 python cad/verify.py --d4 flat-base --top hexagons
-python cad/verify_matrix.py  # all 24 prebuilt projects
+python cad/verify_matrix.py --hex-size standard  # all 24 historical prebuilt projects
 python -m unittest discover -s cad -p "test_*.py"
 blender -b --python cad/render_v32.py
 ```
@@ -399,3 +416,4 @@ verification. The default generator now builds V32; the study keeps its V25 name
 uses the archived V25 reference meshes. All eight
 comparison projects and all 24 original V25 projects passed digital checks;
 physical and slicer testing remain open.
+

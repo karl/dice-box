@@ -3,7 +3,7 @@ import argparse
 import unittest
 from dataclasses import asdict
 from math import sqrt
-from parameters import Dimensions, LargeHexDimensions, RegularHexDimensions, design_arguments, from_arguments, hex_size_suffix
+from parameters import Dimensions, StandardHexDimensions, LargeHexDimensions, RegularHexDimensions, design_arguments, from_arguments, hex_size_suffix
 from build import names
 from texture import anchored_sections, phase, sections, surface_metric
 from bevel_layout import seam_stations, corner_indices
@@ -13,9 +13,9 @@ class LargeHexTest(unittest.TestCase):
     def test_size_option_preserves_default_and_mechanics(self):
         parser=argparse.ArgumentParser()
         design_arguments(parser)
-        standard=from_arguments(parser.parse_args([]))
+        standard=from_arguments(parser.parse_args(["--hex-size","standard"]))
         large=from_arguments(parser.parse_args(["--hex-size","large"]))
-        self.assertEqual(standard,Dimensions())
+        self.assertEqual(standard,StandardHexDimensions())
         self.assertIsInstance(large,LargeHexDimensions)
         self.assertEqual(hex_size_suffix(standard),"")
         self.assertEqual(hex_size_suffix(large),"_LargeHex")
@@ -44,11 +44,13 @@ class RegularHexTest(unittest.TestCase):
         design_arguments(parser)
         p=from_arguments(parser.parse_args(["--hex-size","regular"]))
         self.assertEqual(p,RegularHexDimensions())
+        self.assertEqual(from_arguments(parser.parse_args([])),p)
+        self.assertEqual(Dimensions(),p)
         self.assertEqual(from_arguments(parser.parse_args(["--hex-size","large"])),LargeHexDimensions())
         self.assertEqual(hex_size_suffix(p),"_RegularHex")
         a,b=asdict(LargeHexDimensions()),asdict(p)
         self.assertEqual({k for k in a if a[k]!=b[k]},{"long_columns","texture_cell","roof_corner"})
-        self.assertGreater(p.roof_pitch/Dimensions().roof_pitch,1.3)
+        self.assertGreater(p.roof_pitch/StandardHexDimensions().roof_pitch,1.3)
         self.assertLess(abs(p.long_pitch/p.end_pitch-1),.02)
 
     def test_four_corner_phase_and_taper(self):
@@ -76,3 +78,4 @@ class RegularHexTest(unittest.TestCase):
                 self.assertAlmostEqual(np.diff(m)[-1],z[-1]-z[-2])
 
 if __name__=="__main__":unittest.main()
+

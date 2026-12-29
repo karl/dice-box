@@ -15,8 +15,13 @@ def verify():
         assert delta.volume()>1.
         assert (delta-mask).volume()<.01
         print(name,"changed inside pocket zones only",round(delta.volume(),3),"mm³")
-    for p in OUT.glob("Lid_*.stl"):
-        assert p.read_bytes()==(old/p.name).read_bytes()
-    print("All lid meshes byte-identical.")
+    # This is an archived check of the original standard-size V33 revision.
+    # Larger-pattern lids were developed later and intentionally differ.
+    lids=list(old.glob("Lid_*.stl"))
+    assert lids
+    for p in lids:
+        assert p.read_bytes()==(OUT/p.name).read_bytes()
+    print("All original standard-size lid meshes byte-identical.")
 
 if __name__=="__main__":verify()
+

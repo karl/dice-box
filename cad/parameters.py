@@ -195,7 +195,7 @@ class V32Dimensions(CornerRefine):
 
 
 @dataclass(frozen=True)
-class Dimensions(V32Dimensions):
+class StandardHexDimensions(V32Dimensions):
     """V33: raise the D4 and D20 seating planes 1 mm after physical fit feedback."""
     d4_flat_drop: float = -1.0
     seat_drops: tuple[float,...] = (.9,0.,0.,-.5,-.5,0.,-.9)
@@ -209,7 +209,7 @@ class Dimensions(V32Dimensions):
 
 
 @dataclass(frozen=True)
-class LargeHexDimensions(Dimensions):
+class LargeHexDimensions(StandardHexDimensions):
     """Optional ~1.5x honeycomb; same box and calibrated interior.
 
     Even counts retain phase on all four roof edges. Six end columns
@@ -243,8 +243,20 @@ def hex_size_suffix(p):
     return "_LargeHex" if isinstance(p, LargeHexDimensions) else ""
 
 
-def dimensions_for_hex_size(size="standard", **kwargs):
-    return {"standard": Dimensions, "large": LargeHexDimensions, "regular": RegularHexDimensions}[size](**kwargs)
+# One shared default for every current CAD/CLI entry point. Historical
+# profiles keep their names, dimensions, and output suffixes.
+DEFAULT_HEX_SIZE = "regular"
+HEX_SIZE_DIMENSIONS = {
+    "standard": StandardHexDimensions,
+    "large": LargeHexDimensions,
+    "regular": RegularHexDimensions,
+}
+HEX_SIZE_CHOICES = tuple(HEX_SIZE_DIMENSIONS)
+Dimensions = HEX_SIZE_DIMENSIONS[DEFAULT_HEX_SIZE]
+
+
+def dimensions_for_hex_size(size=DEFAULT_HEX_SIZE, **kwargs):
+    return HEX_SIZE_DIMENSIONS[size](**kwargs)
 
 
 def outer_profile_specs(p,lid):
@@ -283,10 +295,11 @@ def design_arguments(parser):
     parser.add_argument("--d4", choices=["point-down", "flat-base"], default=default.d4_orientation)
     parser.add_argument("--outside", choices=["none", "hexagons"], default=default.outside_pattern)
     parser.add_argument("--top", choices=["none", "hexagons", "lorean"], default=default.top)
-    parser.add_argument("--hex-size", choices=["standard", "large", "regular"], default="standard")
+    parser.add_argument("--hex-size", choices=HEX_SIZE_CHOICES, default=DEFAULT_HEX_SIZE)
 
 def from_arguments(args):
     return dimensions_for_hex_size(args.hex_size, d4_orientation=args.d4, outside_pattern=args.outside, top=args.top)
 
 def slug(value):
     return "".join(part.capitalize() for part in value.split("-"))
+

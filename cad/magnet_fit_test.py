@@ -1,4 +1,4 @@
-"""Small V32 magnet fit/hold tests, extracted from the real mating geometry.
+"""Historical small magnet fit/hold tests, extracted from the standard-size mating geometry.
 
 Each hardware preset has one base and one lid corner on the same plate.
 Trim only below the pockets and outside a window surrounding one magnet;
@@ -16,7 +16,7 @@ import trimesh
 from PIL import Image, ImageDraw
 
 from build import ROOT, OUT, load, save, manifold
-from parameters import Dimensions, REVISION
+from parameters import StandardHexDimensions as Dimensions, REVISION
 
 sys.path.insert(0,str(ROOT))
 import packagev16 as common
@@ -206,3 +206,4 @@ def main():
 
 if __name__=="__main__":
     main()
+

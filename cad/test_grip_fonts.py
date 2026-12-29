@@ -13,6 +13,15 @@ class GripFontTest(unittest.TestCase):
         self.assertAlmostEqual(lettering("Karl")[0].area(),lettering("Karl","Medieval")[0].area(),places=6)
         self.assertEqual(lettering("Karl")[1],lettering("Karl","Medieval")[1])
 
+    def test_default_geometry_for_personalisation(self):
+        from inspect import signature
+        from parameters import Dimensions, RegularHexDimensions
+        from grip_engraving import generate, engrave
+        self.assertEqual(P,RegularHexDimensions())
+        self.assertEqual(P,Dimensions())
+        for fn in (generate,engrave):
+            self.assertEqual(signature(fn).parameters["p"].default,P)
+
     def test_equal_margins(self):
         for font in FONTS:
             section,(x0,z0,x1,z1)=lettering("Karl",font)
@@ -21,3 +30,4 @@ class GripFontTest(unittest.TestCase):
             self.assertAlmostEqual(x0,-x1,places=6)
             self.assertGreater(section.area(),50.)
 if __name__=="__main__":unittest.main()
+

@@ -1,14 +1,15 @@
 """Regenerate all 24 current full-case 3MFs and their shared STL meshes."""
 from dataclasses import replace
 from itertools import product
-from parameters import Dimensions, slug
+from parameters import DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, dimensions_for_hex_size, slug
+import argparse
 from build import OUT, names, mesh_pair, save, native, seats
 from package import package
 
-def build_all():
+def build_all(hex_size=DEFAULT_HEX_SIZE):
     # The D4 changes only the base; the top design changes only the lid.
     # Reuse components generated during this invocation, never stale files.
-    defaults=Dimensions()
+    defaults=dimensions_for_hex_size(hex_size)
     generated=set()
     for d4,outside,top in product(
             (defaults.d4_orientation,*[x for x in ("flat-base","point-down") if x!=defaults.d4_orientation]),
@@ -29,7 +30,10 @@ def build_all():
                 save(native(die),path)
                 generated.add(path)
         package(p,OUT)
-    print("Built all 24 current projects.",flush=True)
+    print(f"Built all 24 {hex_size} projects.",flush=True)
 
 if __name__=="__main__":
-    build_all()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hex-size",choices=HEX_SIZE_CHOICES,default=DEFAULT_HEX_SIZE)
+    build_all(parser.parse_args().hex_size)
+

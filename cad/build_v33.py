@@ -1,4 +1,4 @@
-"""Build V33 using raised D4/D20 seats and the byte-identical V32 lids.
+"""Reproduce the original standard-size V33 matrix using byte-identical V32 lids.
 
 The tapered exterior, magnet hardware, lid artwork and all other settings
 are unchanged. Use build_matrix.py for a complete from-CAD rebuild instead.
@@ -6,7 +6,7 @@ are unchanged. Use build_matrix.py for a complete from-CAD rebuild instead.
 from dataclasses import replace
 from itertools import product
 from shutil import copyfile
-from parameters import Dimensions, slug
+from parameters import StandardHexDimensions as Dimensions, slug
 from build import OUT, ROOT, mesh_pair, save, native, seats, names
 from package import package
 
@@ -33,3 +33,4 @@ def build():
         package(Dimensions(d4_orientation=d4,outside_pattern=outside,top=top),OUT)
     print("All 24 V33 projects built.",flush=True)
 if __name__=="__main__":build()
+

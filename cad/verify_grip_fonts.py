@@ -4,12 +4,12 @@ from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 import numpy as np
 from grip_engraving import FONTS, P, engrave
-from parameters import dimensions_for_hex_size, hex_size_suffix
+from parameters import DEFAULT_GRIP_FONT, DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, dimensions_for_hex_size, hex_size_suffix
 from build import ROOT, OUT, load
 from verify import project_mesh
 import packagev16 as common
 
-def verify(p=P,fonts=tuple(FONTS)):
+def verify(p=P,fonts=(DEFAULT_GRIP_FONT,)):
     common.base_design,common.design="Base","Lid"
     for font in fonts:
         key="Karl"+("" if font=="Serif" else font)+hex_size_suffix(p)
@@ -53,7 +53,10 @@ def verify(p=P,fonts=tuple(FONTS)):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--hex-size",choices=("standard","large","regular"),default="standard")
-    parser.add_argument("--font",choices=tuple(FONTS),default=None)
+    parser.add_argument("--hex-size",choices=HEX_SIZE_CHOICES,default=DEFAULT_HEX_SIZE)
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument("--font",choices=tuple(FONTS),default=DEFAULT_GRIP_FONT)
+    modes.add_argument("--all-fonts",action="store_true",help="verify all five previously generated fonts")
     args=parser.parse_args()
-    verify(dimensions_for_hex_size(args.hex_size),(args.font,) if args.font else tuple(FONTS))
+    verify(dimensions_for_hex_size(args.hex_size),tuple(FONTS) if args.all_fonts else (args.font,))
+

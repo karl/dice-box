@@ -1,9 +1,13 @@
-"""Verify every current design combination, using both magnet hardware presets."""
+"""Verify all 24 generated projects for a chosen hexagon size."""
+import argparse
 from itertools import product
-from parameters import Dimensions
+from parameters import DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, dimensions_for_hex_size
 from verify import verify
 
 if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hex-size",choices=HEX_SIZE_CHOICES,default=DEFAULT_HEX_SIZE)
+    args=parser.parse_args()
     for d4,outside,top in product(("flat-base","point-down"),("hexagons","none"),("lorean","hexagons","none")):
-        verify(Dimensions(d4_orientation=d4,outside_pattern=outside,top=top))
-    print("All 24 print projects passed digital checks.",flush=True)
+        verify(dimensions_for_hex_size(args.hex_size,d4_orientation=d4,outside_pattern=outside,top=top))
+    print(f"All 24 {args.hex_size} print projects passed digital checks.",flush=True)

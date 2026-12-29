@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace, asdict
 import numpy as np
 
-from parameters import Dimensions, V32Dimensions, REVISION, design_arguments, from_arguments, outer_profile_specs
+from parameters import Dimensions, StandardHexDimensions, RegularHexDimensions, V32Dimensions, REVISION, DEFAULT_HEX_SIZE, design_arguments, from_arguments, outer_profile_specs, dimensions_for_hex_size, hex_size_suffix
 from texture import sections, lattice_pitch
 from dice import make_dice
 
@@ -12,6 +12,10 @@ class DefaultDesignTest(unittest.TestCase):
     def test_default_and_cli(self):
         p=Dimensions()
         self.assertEqual(REVISION,33)
+        self.assertEqual(DEFAULT_HEX_SIZE,"regular")
+        self.assertEqual(p,RegularHexDimensions())
+        self.assertEqual(dimensions_for_hex_size(),p)
+        self.assertEqual(hex_size_suffix(p),"_RegularHex")
         self.assertTrue(p.d4_flat_tilt)
         self.assertAlmostEqual(p.d4_flat_clearance,.65)
         self.assertEqual((p.d4_orientation,p.outside_pattern,p.top),
@@ -27,12 +31,25 @@ class DefaultDesignTest(unittest.TestCase):
         self.assertEqual((alt.d4_orientation,alt.outside_pattern,alt.top),
                          ("point-down","none","hexagons"))
         self.assertEqual(alt.corner,p.corner)
+        self.assertIsInstance(alt,RegularHexDimensions)
+        self.assertEqual(from_arguments(parser.parse_args(["--hex-size","standard"])),StandardHexDimensions())
         self.assertEqual({action.dest for action in parser._actions},
                          {"help","d4","outside","top","hex_size"})
 
+    def test_default_build_and_package_entry_points(self):
+        from inspect import signature
+        from build import build, names
+        from package import package
+        from verify import verify
+        p=Dimensions()
+        self.assertEqual(names(p),("Base_FlatBase_Hexagons_RegularHex","Lid_Hexagons_Hexagons_RegularHex"))
+        for fn in (build,package,verify):
+            self.assertEqual(signature(fn).parameters["p"].default,p)
+        self.assertEqual(names(StandardHexDimensions()),("Base_FlatBase_Hexagons","Lid_Hexagons_Hexagons"))
+
     def test_approved_tapered_profile_exact(self):
         from corner_refine import STUDIES
-        p=Dimensions()
+        p=StandardHexDimensions()
         self.assertEqual(asdict(V32Dimensions()),asdict(STUDIES["TaperedFine"]))
         self.assertEqual(asdict(replace(p,d4_flat_drop=0.,seat_drops=V32Dimensions().seat_drops)),asdict(V32Dimensions()))
         for lid in (False,True):
@@ -75,3 +92,4 @@ class DefaultDesignTest(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+

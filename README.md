@@ -1,13 +1,37 @@
 # Dice box for the Bambu Lab A1 mini
 
-## V33 — raised D4/D20 seats and selected angular fantasy grip (current default)
+## V33 — RegularHex larger hexagons (current default)
+
+**Current default:** refined 5.4 mm RegularHex pattern on the walls and
+lid, sloped flat-base D4, raised D4/D20 seats, and MedievalSharp when
+personalised grip lettering is requested. No new geometry revision was
+needed: the already checked RegularHex meshes and 3MFs are now selected
+by default.
+
+[Current default overview](renders/V33-RegularHex-Overview.jpg) ·
+[Side/end comparison](renders/V33-RegularHex-Comparison.jpg)
+
+| Default print | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
+| --- | --- | --- |
+| **Karl — angular fantasy** | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x4x2.3mf) |
+| Plain grip | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x4x2.3mf) |
+
+A no-argument CAD build or preview selects RegularHex. Use
+`--hex-size standard` for the original 4 mm cells or `--hex-size large`
+for the 6 mm cells; all three sizes remain available. All five grip
+typefaces remain selectable; the table above contains the prebuilt
+RegularHex MedievalSharp and plain-grip projects. Other font/size
+combinations can be generated using the [CAD instructions](cad/README.md).
+
+### V33 physical seat-height feedback
 
 Physical fit feedback: the D4 and D20 both sit approximately 1 mm too low
 in V32. V33 raises each seating plane by exactly 1.0 mm, retaining the
 sloped D4 orientation, horizontal clearances, D20 half-turn and all other
 dice seats. The point-down D4 alternative and level-flat D4 control are
-raised by the same amount. The 180 × 33 × 29.6 mm shell, V32 tapered
-hexagonal profile, all lid meshes, magnet pockets and pauses are unchanged.
+raised by the same amount. The original standard-size V33 revision kept the 180 × 33 × 29.6 mm shell,
+V32 tapered profile, lid meshes, magnet pockets and pauses unchanged. The
+later RegularHex exterior refinement retains the internal datums.
 
 The nominal CAD die shapes were used unchanged to generate the raised
 pockets. The nominal flat-face D4 top is now 0.4 mm above the lid plane,
@@ -18,7 +42,7 @@ an explicitly labelled clearance envelope for these two dice only; insertion
 checks still use the full nominal solids. Check the actual seated dice
 with the following small test before printing the full box.
 
-### Refined larger hexagons — regular-height option (recommended)
+### Refined larger hexagons — regular-height default
 
 The 6 mm LargeHex option fitted the outside height into a whole number of
 rows, stretching the top/bottom rows on the walls. **RegularHex** uses a
@@ -55,8 +79,8 @@ roof diagonal is retuned to 0.606 mm.
 | **Karl — MedievalSharp** | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x4x2.3mf) |
 | Unengraved | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x4x2.3mf) |
 
-The earlier 6 mm and 4 mm options are preserved. Select the refined
-pattern with `--hex-size regular`. Digital checks verify the four corner
+The earlier 6 mm and 4 mm options are preserved. The refined pattern is
+selected by default, or explicitly with `--hex-size regular`. Digital checks verify the four corner
 centres, the roof edge groove alignment (maximum 0.090 mm at the corner
 transition), continuous contoured seam, pockets, engraving and 3MF
 placement/pause schedule. The actual print and real-dice headroom are
@@ -64,8 +88,9 @@ still to be tested.
 
 ### Optional larger hexagons — nominal 6 mm (1.5×)
 
-Following physical print feedback, the original nominal 4 mm pattern is still
-the default, with a new **LargeHex** option for the lid and walls. Both use
+Following physical print feedback, a nominal 6 mm **LargeHex** option
+was added alongside the original 4 mm pattern. Both are retained;
+RegularHex is now preferred. Both earlier options use
 the same 180 × 33 × 29.6 mm case, 1.75 mm vertical edge bevel, 0.45 mm groove
 depth, raised D4/D20 seats, sloped D4, grip and magnet cavities. The groove
 width grows from 0.8 to 1.2 mm for better definition. The exterior seam still
@@ -133,15 +158,16 @@ backing behind the strokes.
 [**Compare five typefaces at the same scale**](renders/V33-GripFontComparison.jpg)
 
 **MedievalSharp (angular fantasy) is the default font for personalised
-grip engraving.** All five styles are available as actual full-box print
-projects for both magnet sizes. All retain the same raised seats, tapered
+grip engraving.** All five styles are available as full-box print projects
+for both magnet sizes with the original standard-size pattern. All five
+can be generated with any hexagon size, including the new default. All retain the same raised seats, tapered
 hexagonal shell, sloped D4, centred letter height and magnet pauses.
 
-[Default MedievalSharp full-box preview](renders/V33-GripKarlMedieval-Overview.jpg) ·
-[Opened grip](renders/V33-GripKarlMedieval-Open.jpg) ·
+[Default RegularHex MedievalSharp preview](renders/V33-RegularHex-Overview.jpg) ·
+[Opened grip (standard-size pattern)](renders/V33-GripKarlMedieval-Open.jpg) ·
 [Compare all five styles](renders/V33-GripFontComparison.jpg)
 
-| Typeface | Preview | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
+| Typeface | Standard-size preview | 10 × 3 × 2 mm (standard) | 10 × 4 × 2 mm (standard) |
 | --- | --- | --- | --- |
 | **MedievalSharp (default)** | [Angular fantasy](renders/V33-GripMedieval.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_10x4x2.3mf) |
 | DejaVu Serif Bold | [Original serif](renders/V33-GripSerif.jpg) | [3MF](projects/DiceBox_V33_GripKarl_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarl_10x4x2.3mf) |
@@ -158,16 +184,16 @@ the MedievalSharp project; unengraved standard design options remain
 available below. No new mechanical revision is needed because the V33
 seat geometry and shell have not changed.
 
-### Current print projects
+### Original standard-size print matrix (retained)
 
-For an unengraved grip, the sloped D4 and all-hexagonal shell are the
-standard geometry defaults. Both magnet hardware presets and the three
-original mechanical design choices are retained, plus the optional larger
-hexagon size above.
+The complete original 4 mm print matrix is below. The new default
+RegularHex sloped-D4 hex/hex projects are linked at the top. Use
+`python cad/build_matrix.py` to generate the additional combinations
+at the refined size, or add `--hex-size standard` for this archive.
 
 | D4 | Outside | Top | 10 × 3 × 2 mm | 10 × 4 × 2 mm |
 | --- | --- | --- | --- | --- |
-| **Sloped flat face** | **Hexagons** | **Hexagons** | [3 mm](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
+| Sloped flat face | Hexagons | Hexagons | [3 mm](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_10x4x2.3mf) |
 | Sloped flat face | Hexagons | Lorean | [3 mm](projects/DiceBox_V33_FlatBase_Hexagons_Lorean_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_Hexagons_Lorean_10x4x2.3mf) |
 | Sloped flat face | Hexagons | Blank | [3 mm](projects/DiceBox_V33_FlatBase_Hexagons_None_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_Hexagons_None_10x4x2.3mf) |
 | Sloped flat face | Smooth | Hexagons | [3 mm](projects/DiceBox_V33_FlatBase_None_Hexagons_10x3x2.3mf) | [4 mm](projects/DiceBox_V33_FlatBase_None_Hexagons_10x4x2.3mf) |
@@ -182,8 +208,9 @@ hexagon size above.
 
 The [V32 magnet fit tests](#quick-magnet-fit-and-holding-force-test) are
 still applicable; the enclosure and magnet geometry did not change.
-All 24 V33 box configurations, the five die-fit projects and all ten
-centred personalised grip projects have passed digital geometry and packaging checks.
+All 24 original standard-size V33 box configurations, the five die-fit
+projects, all ten original centred personalised grip projects and the
+four default RegularHex projects have passed digital geometry and packaging checks.
 Physical fit, actual clearance and engraving legibility remain to be tested.
 
 [Current STL and fit STEP exports](cad/exports/v33/) ·
@@ -1256,5 +1283,6 @@ The V2 STLs in v2/ use 3 or 4 to indicate magnet width in millimetres. The earli
 ## Credits
 
 Based on [Cool D&D Dice-Set Container (Beginner Friendly)](https://makerworld.com/en/models/980387) by Nollva, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original A1 mini profile by Little Printy. Upstream designs [434601](https://www.printables.com/model/434601) and [428297](https://www.printables.com/model/428297). Polyhedral dice icons by Lonnie Tapscott via The Noun Project, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes include enclosed magnet pockets, placement and pause metadata, test pieces, the lip and scoop.
+
 
 

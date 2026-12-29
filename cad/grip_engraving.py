@@ -15,7 +15,7 @@ import numpy as np
 from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextPath
 
-from parameters import Dimensions, REVISION, DEFAULT_GRIP_FONT, dimensions_for_hex_size, hex_size_suffix
+from parameters import Dimensions, REVISION, DEFAULT_GRIP_FONT, DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, dimensions_for_hex_size, hex_size_suffix
 from build import ROOT, OUT, load, save, names
 
 sys.path.insert(0,str(ROOT))
@@ -144,7 +144,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text",default="Karl")
     parser.add_argument("--font",choices=tuple(FONTS),default=DEFAULT_GRIP_FONT)
-    parser.add_argument("--hex-size",choices=("standard","large","regular"),default="standard")
+    parser.add_argument("--hex-size",choices=HEX_SIZE_CHOICES,default=DEFAULT_HEX_SIZE)
     parser.add_argument("--preview-only",action="store_true")
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument("--all-font-previews",action="store_true")
@@ -154,3 +154,4 @@ if __name__=="__main__":
     if args.all_fonts or args.all_font_previews:
         for font in FONTS:generate(args.text,font,preview_only=args.all_font_previews or args.preview_only,p=p)
     else:generate(args.text,args.font,args.preview_only,p)
+
