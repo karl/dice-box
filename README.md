@@ -1,5 +1,29 @@
 # Dice box for the Bambu Lab A1 mini
 
+## V33 unwarped tile options and configurable grip
+
+The five alternative patterns now follow the actual unfolded long-wall / upper-bevel / roof / opposite-long-wall distance without stretching. The lid stays regular at the short ends; the side wrap remains continuous. All approved interior motifs, named die labels, grip shoulders, bed bevel and magnet layout are retained. RegularHex remains the default; the SlowStart projects below are unchanged.
+
+[Corrected bevel and pattern previews](renders/V33-Unwarped-Bevel-Details.jpg) · [Full design notes and build instructions](TILE-OPTIONS.md)
+
+| Pattern | Karl, 10×4×2 | Plain, 10×4×2 | Karl, 10×3×2 | Plain, 10×3×2 |
+| --- | --- | --- | --- | --- |
+| Triangles | [3MF](projects/V33-Unwarped-Triangles-Karl-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Triangles-Plain-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Triangles-Karl-10x3x2.3mf) | [3MF](projects/V33-Unwarped-Triangles-Plain-10x3x2.3mf) |
+| Rhombi | [3MF](projects/V33-Unwarped-Rhombi-Karl-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Rhombi-Plain-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Rhombi-Karl-10x3x2.3mf) | [3MF](projects/V33-Unwarped-Rhombi-Plain-10x3x2.3mf) |
+| OctagonDiamond | [3MF](projects/V33-Unwarped-OctagonDiamond-Karl-10x4x2.3mf) | [3MF](projects/V33-Unwarped-OctagonDiamond-Plain-10x4x2.3mf) | [3MF](projects/V33-Unwarped-OctagonDiamond-Karl-10x3x2.3mf) | [3MF](projects/V33-Unwarped-OctagonDiamond-Plain-10x3x2.3mf) |
+| Masonry | [3MF](projects/V33-Unwarped-Masonry-Karl-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Masonry-Plain-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Masonry-Karl-10x3x2.3mf) | [3MF](projects/V33-Unwarped-Masonry-Plain-10x3x2.3mf) |
+| Herringbone | [3MF](projects/V33-Unwarped-Herringbone-Karl-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Herringbone-Plain-10x4x2.3mf) | [3MF](projects/V33-Unwarped-Herringbone-Karl-10x3x2.3mf) | [3MF](projects/V33-Unwarped-Herringbone-Plain-10x3x2.3mf) |
+
+Select the pattern and name independently (with 4 mm wide magnets by default):
+
+```sh
+python cad/build_tile_options.py --pattern herringbone --text "Example Name" --magnet-width 4
+python cad/build_tile_options.py --pattern regular-hex --text "Karl"
+python cad/build_tile_options.py --pattern rhombi --text ""
+```
+
+Choices: `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, or `all`. The grip defaults to Karl, accepts `--name` as an alias of `--text`, and uses an empty string for a blank grip. Custom text fits proportionally within 38 × 9.4 mm, engraved 0.4 mm deep across the seam. Personalisation reuses verified plain mesh pairs; existing pattern and magnet features are not rebuilt. Custom projects get unique filenames. Long names may require checking the 0.4 mm nozzle layer preview. The corrected alternatives have passed digital mesh, cavity, plate and pause checks; they have not been physically print tested.
+
 ## V33 SlowStart print projects
 
 [Closed box preview](renders/V33-EdgeRefinement-After-Closed.jpg)

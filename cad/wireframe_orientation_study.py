@@ -8,6 +8,7 @@ import json
 import math
 import numpy as np
 from scipy.spatial import ConvexHull
+from scipy.spatial.transform import Rotation, Slerp
 from scipy.optimize import linprog
 from wireframe_geometry import canonical_vertices, project_edges
 
@@ -35,13 +36,27 @@ LABELS=(
     ("Tilted","Edge-on","Face-on"),
 )
 RECOMMENDED="BBCBBAB"
+SELECTED="ACMAACA"
+D8_BLEND=.65
+
+def blended_d8():
+    """Shortest view interpolation, considering octahedral symmetry."""
+    a,b=Rotation.from_euler("xyz",OPTIONS[2][:2],degrees=True)
+    equiv=b*Rotation.create_group("O")
+    closest=equiv[(a.inv()*equiv).magnitude().argmin()]
+    return tuple(Slerp([0,1],Rotation.concatenate([a,closest]))(D8_BLEND).as_euler("xyz",degrees=True))
+
+def selection_angles(selection):
+    selection=validate_selection(selection)
+    return tuple(blended_d8() if c=="M" else OPTIONS[i][ALPHABET.index(c)]
+                 for i,c in enumerate(selection))
 STROKE=.9
 DEPTH=.4
 
 def validate_selection(s):
     s=s.upper()
-    if len(s)!=7 or any(c not in ALPHABET for c in s):
-        raise ValueError("Choose seven letters A/B/C in D4, D6, D8, D10, D100, D12, D20 order.")
+    if len(s)!=7 or any(c not in ALPHABET and not (i==2 and c=="M") for i,c in enumerate(s)):
+        raise ValueError("Choose seven letters A/B/C in D4, D6, D8, D10, D100, D12, D20 order (M is D8 blend only).")
     return s
 
 def projected(i,j):
@@ -60,11 +75,11 @@ def combined_wireframe(selection):
     """Return actual CAD engraving geometry, with the V33 cleanup and stroke."""
     from dice_motif_study import place, clean, true_projection, STROKE
     from interior_patterns import stroke
-    selection=validate_selection(selection)
-    return place([clean(stroke(true_projection(v,OPTIONS[i][ALPHABET.index(c)],
+    angles=selection_angles(selection)
+    return place([clean(stroke(true_projection(v,a,
                                                 13.4 if i==0 else 16.6,17.1)[1],STROKE),
                         min_hole=.50)
-                  for i,(v,c) in enumerate(zip(canonical_vertices(),selection))])
+                  for i,(v,a) in enumerate(zip(canonical_vertices(),angles))])
 
 def svg_path(segments):
     def fmt(x):

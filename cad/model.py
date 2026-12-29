@@ -1,9 +1,6 @@
 """Parametric V16-style case; build123d/OpenCascade solids, no STL inputs."""
 import numpy as np
 from build123d import Pos, Rot, Face, Solid
-from shapely.geometry import MultiPoint, Polygon
-from shapely.geometry.polygon import orient
-from shapely import affinity
 from geometry import box, wire, loft, polyhedron, solid, volume
 from parameters import Dimensions, outer_profile_specs
 from dice import make_seats
@@ -32,7 +29,7 @@ def thumb_grip(p,sign):
     # Original V5/V16 shallow trapezoidal grip, with a 45 degree lower ramp.
     for z,yy,ww in [(p.grip_start,y,w-4.522),
                      (p.grip_ramp_end,y-p.grip_depth,w-5.477),
-                     (p.half_height,y-p.grip_depth,w-1.910),
+                     (p.half_height,y-p.grip_depth,w-p.grip_side_run),
                      (p.half_height,y,w)]:
         points.extend((sx*ww,sign*dy,z) for sx in (-1,1) for dy in (yy,y+4))
     return polyhedron(points)
@@ -57,6 +54,9 @@ def make_base(p,tools,width):
     return body
 
 def engraving_tools(p):
+    from shapely.geometry import Polygon
+    from shapely.geometry.polygon import orient
+    from shapely import affinity
     from artwork import art
     cuts=affinity.scale(art,p.engraving_scale,-p.engraving_scale,origin=(0,0)).simplify(.025)
     tools=[]
@@ -89,6 +89,7 @@ def make_lid(p,width,art_tools=None):
     return body
 
 def fit_mask(p, t, blank, z):
+    from shapely.geometry import MultiPoint
     """Exact existing tapered footprint for one seat, before adding bridges."""
     c=solid(t.intersect(blank),"clipped pocket")
     points=np.array([tuple(v)[:2] for v in c.vertices()])
@@ -115,5 +116,6 @@ def check_pair(p,base,lid,dice):
     for dx,dy in ((.23,0),(0,.23)):
         assert volume(base.intersect(Pos(dx,dy,0)*cap))<1e-4,"lip clearance"
     return cap
+
 
 

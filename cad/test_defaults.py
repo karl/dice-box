@@ -42,7 +42,7 @@ class DefaultDesignTest(unittest.TestCase):
         from package import package
         from verify import verify
         p=Dimensions()
-        self.assertEqual(names(p),("Base_FlatBase_Hexagons_RegularHex","Lid_Hexagons_Hexagons_RegularHex_DiceWireframeRefined"))
+        self.assertEqual(names(p),("Base_FlatBase_Hexagons_RegularHex","Lid_Hexagons_Hexagons_RegularHex_DiceWireframeNamesBelow"))
         for fn in (build,package,verify):
             self.assertEqual(signature(fn).parameters["p"].default,p)
         self.assertEqual(names(StandardHexDimensions()),("Base_FlatBase_Hexagons","Lid_Hexagons_Hexagons"))

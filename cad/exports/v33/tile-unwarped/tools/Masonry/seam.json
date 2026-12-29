@@ -1,0 +1,12 @@
+{
+  "pattern": "D",
+  "isotropic_scale_mm_per_unit": 1.0660885167464116,
+  "horizontal_scale": 1.0660885167464116,
+  "vertical_scale": 1.0660885167464116,
+  "roof_scale": 1.0660885167464116,
+  "long_fold_depth_error_mm": 1.513719705137362e-14,
+  "unfolded_long_span_mm": 92.4143272184483,
+  "short_end_transition_mm": 0.6434671708797579,
+  "seam_min": 14.8,
+  "seam_max": 14.8
+}

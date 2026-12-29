@@ -21,6 +21,7 @@ from interior_patterns import P, SAFE, line, stroke, label_paths
 
 KEYS=("DiceHeritage","DiceWireframe","DiceFaceNumbers","DiceCarved","DiceHexSeals")
 REFINED_KEY="DiceWireframeRefined"
+SELECTED_KEY="DiceWireframeSelected"
 FOLDER=OUT/"dice-motif-study"
 LABELS=("4","6","8","10","00","12","20")
 STROKE=.9
@@ -204,6 +205,19 @@ def hex_seals():
 DESIGNS=dict(zip(KEYS,(heritage,wireframe,face_numbers,carved,hex_seals)))
 DESIGNS[REFINED_KEY]=refined_wireframe
 
+def selected_wireframe():
+    from wireframe_orientation_study import combined_wireframe, SELECTED
+    return combined_wireframe(SELECTED)
+
+DESIGNS[SELECTED_KEY]=selected_wireframe
+
+def named_wireframe(key):
+    from named_wireframe_study import cad_shape
+    return cad_shape(key)
+
+for _key in ("DiceWireframeNamesBelow","DiceWireframeNamesInset","DiceWireframeNamesSide"):
+    DESIGNS[_key]=(lambda key=_key: named_wireframe(key))
+
 @contextmanager
 def study():
     """Reuse the checked original lid workflow without changing its defaults."""
@@ -215,7 +229,7 @@ def study():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pattern",choices=(*KEYS,REFINED_KEY))
+    parser.add_argument("--pattern",choices=(*KEYS,REFINED_KEY,SELECTED_KEY))
     parser.add_argument("--verify-only",action="store_true")
     args=parser.parse_args()
     with study():

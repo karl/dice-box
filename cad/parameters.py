@@ -7,9 +7,13 @@ from dataclasses import dataclass
 from math import sqrt, hypot
 
 # Historical style keys remain stable for reproducing their files.
-DEFAULT_LID_INTERIOR = "wireframe"
+DEFAULT_LID_INTERIOR = "wireframe-names-below"
 LID_INTERIOR_KEYS = {
-    "none": "", "wireframe": "DiceWireframeRefined",
+    "none": "", "wireframe": "DiceWireframeSelected",
+    "wireframe-refined": "DiceWireframeRefined",
+    "wireframe-names-below": "DiceWireframeNamesBelow",
+    "wireframe-names-inset": "DiceWireframeNamesInset",
+    "wireframe-names-side": "DiceWireframeNamesSide",
     "wireframe-original": "DiceWireframe", "heritage": "DiceHeritage",
     "face-numbers": "DiceFaceNumbers", "carved": "DiceCarved",
     "hex-seals": "DiceHexSeals", "dice-motifs": "DiceMotifs",
@@ -101,6 +105,11 @@ class LegacyDimensions:
                                (self.top, ("none", "hexagons", "lorean"))):
             if value not in choices:
                 raise ValueError(f"{value!r} must be one of {choices}")
+
+    @property
+    def grip_side_run(self):
+        """Horizontal run of the grip side bevel at the mating seam."""
+        return 1.910
 
     @property
     def effective_seat_drops(self):
@@ -317,7 +326,7 @@ def design_arguments(parser):
     parser.add_argument("--top", choices=["none", "hexagons", "lorean"], default=default.top)
     parser.add_argument("--hex-size", choices=HEX_SIZE_CHOICES, default=DEFAULT_HEX_SIZE)
     parser.add_argument("--lid-interior", choices=LID_INTERIOR_KEYS, default=None,
-                        help="interior pattern; RegularHex defaults to refined wireframe, historical sizes to none")
+                        help="interior pattern; RegularHex defaults to wireframe names below (A), historical sizes to none")
 
 def from_arguments(args):
     kw={} if args.lid_interior is None else {"lid_interior":args.lid_interior}
