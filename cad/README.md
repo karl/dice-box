@@ -81,6 +81,36 @@ the dice cavity clearance. Physical print quality is not yet verified.
 Outputs: `cad/exports/v33/interior-study/<Pattern>/Lid{3,4}.stl`,
 matching `projects/DiceBox_V33_GripKarlMedieval_RegularHex_<Pattern>_10x*x2.3mf`.
 
+## Optional V33 base interior study
+
+Three separately generated base patterns use the previously verified
+Karl / MedievalSharp RegularHex base and lid meshes for both magnet
+sizes. They do not change the default geometry or exterior options.
+
+```sh
+python cad/base_patterns.py
+python cad/base_patterns.py --verify-only
+python cad/base_patterns.py --pattern BaseCeltic
+blender -b -t 8 -P cad/render_base_patterns.py
+python cad/base_pattern_comparison.py
+python -m unittest discover -s cad -p 'test_*.py'
+```
+
+The safe planar mask is generated from the actual base mesh at its
+16 mm upper surface, with a 0.8 mm pocket margin and the intersection
+of protected lower slices back to 14.2 mm. Its rectangular envelope
+stays 1 mm inside the long dimension and 0.7 mm inside the narrow
+dimension of the lid's central free cavity. It excludes the mating
+perimeter, grip lip, and the entire magnet-cover end zones. The
+engraving floor is 15.6 mm, leaving at least 1.4 mm backing throughout
+the selected regions. Geometry verification confirms unchanged end
+regions, subtractive-only volume, assembled and lifted clearance,
+manifold meshes, plate placement, identical lid and print settings,
+and identical magnet pause data. Both magnet widths use the same XY
+design. Outputs are `cad/exports/v33/base-interior-study/<Pattern>/Base{3,4}.stl`,
+with corresponding `projects/DiceBox_V33_GripKarlMedieval_RegularHex_<Pattern>_10x*x2.3mf`.
+No physical print result is claimed.
+
 ## V33 large-cell option
 
 `LargeHexDimensions` extends the current V33 configuration (no new

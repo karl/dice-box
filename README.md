@@ -49,6 +49,38 @@ still need a 0.4 mm nozzle test. Preview the toolpaths in Bambu Studio.
 Magnet insertion pause markers are unchanged (base 15.8 mm, lid 13.0 mm).
 If the current base already fits, print only plate 2 for a new lid.
 
+### Optional base interior engraving prototypes
+
+Three new studies engrave the flat lands surrounding the seven dice pockets
+on the V33 RegularHex base. They pair with the existing unpatterned
+interior lid; any V33 RegularHex lid pattern can be printed separately
+with the same magnet size. The plain interior base remains the default.
+
+[Compare all three actual CAD renders](renders/V33-BaseInteriorComparison.jpg)
+
+| Base interior treatment | Preview | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
+| --- | --- | --- | --- |
+| Contours offset from the actual pocket outlines | [Render](renders/V33-Interior-BaseTopography.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_BaseTopography_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_BaseTopography_10x4x2.3mf) |
+| Compact over/under Celtic braids on the spacious lands | [Render](renders/V33-Interior-BaseCeltic.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_BaseCeltic_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_BaseCeltic_10x4x2.3mf) |
+| Twelve original arcane sigils | [Render](renders/V33-Interior-BaseRunes.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_BaseRunes_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_BaseRunes_10x4x2.3mf) |
+
+All cuts are 0.4 mm deep with nominal 0.85 mm stroke widths. The tool
+paths are derived from the intersection of the safe regions for both
+magnet sizes, at least 0.8 mm from the open dice pockets and with at
+least 1.4 mm of solid backing beneath the engraving. The end keepout
+preserves the full four magnet cavities AND their 0.4 mm plastic covers.
+No geometry is removed from the alignment lip or the external shell,
+and the dice seating surfaces are unchanged. The engraving lies inside
+the lid's free cavity, not on its contact surfaces. Topographic contour
+spacing is 1.8 mm. Short knotwork sections and spaced runes fit the wider
+lands rather than spanning narrow dividers.
+
+All six two-plate projects retain the original A1 mini profile and
+magnet insertion pauses (base 15.8 mm, lid 13.0 mm).
+If the current lid already fits, print only plate 1. Physical appearance
+and slicer treatment of the fine detail are not yet print-tested;
+inspect the sliced preview before printing.
+
 ### V33 physical seat-height feedback
 
 Physical fit feedback: the D4 and D20 both sit approximately 1 mm too low
