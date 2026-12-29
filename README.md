@@ -49,6 +49,49 @@ still need a 0.4 mm nozzle test. Preview the toolpaths in Bambu Studio.
 Magnet insertion pause markers are unchanged (base 15.8 mm, lid 13.0 mm).
 If the current base already fits, print only plate 2 for a new lid.
 
+### Five additional dice-motif lid designs (plain base)
+
+The base is left blank for now. Five new optional lid-only designs sit on
+the V33 RegularHex default personalised case, with each icon centred over
+the corresponding die. The previous labelled dice motifs, Celtic and
+topographic lid studies remain available. No interior lid design is
+yet selected as the default.
+
+[**Compare the five new dice-motif CAD renders**](renders/V33-DiceMotifComparison.jpg) · [High-contrast engraving plan](renders/V33-DiceMotifPlan.jpg)
+
+| Lid interior treatment | Preview | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
+| --- | --- | --- | --- |
+| A — Heritage: original numbered, faceted illustrations | [Render](renders/V33-Interior-DiceHeritage.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHeritage_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHeritage_10x4x2.3mf) |
+| B — Large wireframe dice from true polyhedral projections, unlabelled | [Render](renders/V33-Interior-DiceWireframe.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframe_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframe_10x4x2.3mf) |
+| C — Bold face-number emblems (00 for the percentile die) | [Render](renders/V33-Interior-DiceFaceNumbers.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceFaceNumbers_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceFaceNumbers_10x4x2.3mf) |
+| D — Inverse-relief carved facet fields, flush dividing ridges | [Render](renders/V33-Interior-DiceCarved.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceCarved_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceCarved_10x4x2.3mf) |
+| E — Hexagonal seals with smaller dice and numbers | [Render](renders/V33-Interior-DiceHexSeals.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHexSeals_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHexSeals_10x4x2.3mf) |
+
+Heritage is adapted directly from a section through the recessed inner
+lid of the tracked original [STL](input/Hingeless%20Dice%20Box.stl).
+The seven outlines are individually extracted, uniformly scaled and
+positioned at the current pocket centres; small facet strokes are
+thickened and tiny residual features simplified. It deliberately retains
+the two '10' illustrations from the original for the D10 and percentile
+positions. **Attribution:** polyhedral dice icons by Lonnie Tapscott,
+The Noun Project, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/);
+source model [Cool D&D Dice-Set Container (Beginner Friendly)](https://makerworld.com/en/models/980387)
+by Nollva, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The adapted icon outlines are shared under their corresponding licence;
+the original attribution is also retained in Credits below.
+
+All variants use 0.4 mm-deep recesses; the newly drawn line styles use
+nominal 0.8–1.0 mm strokes. The inverse-relief design instead removes
+broad facet fields while leaving nominal 1.05 mm flush ridges. The
+heritage artwork has a varying line weight; its numbers and small
+details may be more challenging at 0.4 mm nozzle size. No material
+projects into the dice cavity, and at least 1.9 mm of roof backing
+remains beneath the cuts. All 10 projects retain the original base
+mesh, shell, grip, exterior pattern and magnet pauses (15.8/13.0 mm).
+Print only plate 2 to reuse an existing base of the same magnet size.
+These are unsliced, digitally verified prototypes, not physically
+print-tested.
+
 ### Optional base interior engraving prototypes
 
 Three new studies engrave the flat lands surrounding the seven dice pockets

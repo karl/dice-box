@@ -81,6 +81,36 @@ the dice cavity clearance. Physical print quality is not yet verified.
 Outputs: `cad/exports/v33/interior-study/<Pattern>/Lid{3,4}.stl`,
 matching `projects/DiceBox_V33_GripKarlMedieval_RegularHex_<Pattern>_10x*x2.3mf`.
 
+## Five additional V33 dice-motif lid styles
+
+The independent study reuses the checked interior-lid engraving and
+3MF packaging pipeline. The original blank base/lid pair and all
+previous options remain untouched. Source for the Heritage style is the
+tracked original Hingeless Dice Box STL, including the attributed
+Lonnie Tapscott / Noun Project dice icons, CC BY 3.0; the original box
+is attributed to Nollva, CC BY 4.0 (see root README Credits). The
+inherited artwork is sliced at Z=3.8 mm in the original lid, signed
+nested outlines are preserved, and the selected icons are individually
+rescaled, thickened and repositioned. Other styles are new parametric
+geometry.
+
+```sh
+python cad/dice_motif_study.py
+python cad/dice_motif_study.py --verify-only
+python cad/dice_motif_study.py --pattern DiceHeritage
+blender -b -t 8 -P cad/render_dice_motif_study.py
+python cad/dice_motif_comparison.py
+python cad/dice_motif_diagram.py
+python -m unittest discover -s cad -p 'test_*.py'
+```
+
+The output directory is `cad/exports/v33/dice-motif-study/<Pattern>/Lid{3,4}.stl`
+with matching projects
+`projects/DiceBox_V33_GripKarlMedieval_RegularHex_<Pattern>_10x*x2.3mf`.
+The same subtractive, solid-backing, manifold, collision, plate and
+pause checks as the initial lid-interior study apply. No new default or
+base texture is selected.
+
 ## Optional V33 base interior study
 
 Three separately generated base patterns use the previously verified
