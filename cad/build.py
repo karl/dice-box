@@ -8,7 +8,7 @@ import numpy as np
 import trimesh
 import manifold3d as mf
 from build123d import export_stl
-from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug, hex_size_suffix
+from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug, hex_size_suffix, lid_interior_suffix
 from model import make_base, make_lid, engraving_tools
 from dice import make_seats
 from texture import surface_mesh, top_cutter_mesh
@@ -43,7 +43,7 @@ def save(m,path):
 
 def names(p):
     return ("Base_"+slug(p.d4_orientation)+"_"+slug(p.outside_pattern)+hex_size_suffix(p),
-            "Lid_"+slug(p.top)+"_"+slug(p.outside_pattern)+hex_size_suffix(p))
+            "Lid_"+slug(p.top)+"_"+slug(p.outside_pattern)+hex_size_suffix(p)+lid_interior_suffix(p))
 
 @lru_cache(maxsize=8)
 def seats(p):
@@ -65,9 +65,9 @@ def smooth_lid(p,w):
 def mesh_pair(p,width):
     """Current assembled geometry in print orientations, including the shaped join."""
     from seam import pair
-    bp=replace(p,outside_pattern="none",top="none")
-    lp=replace(p,outside_pattern="none",top="lorean" if p.top=="lorean" else "none",d4_orientation="point-down")
-    tp=replace(p,d4_orientation="point-down")
+    bp=replace(p,outside_pattern="none",top="none",lid_interior="none")
+    lp=replace(p,outside_pattern="none",top="lorean" if p.top=="lorean" else "none",d4_orientation="point-down",lid_interior="none")
+    tp=replace(p,d4_orientation="point-down",lid_interior="none")
     b=smooth_base(bp,width); l=smooth_lid(lp,width)
     if p.outside_pattern=="hexagons":
         b,l=pair(p,b,l)
@@ -75,12 +75,15 @@ def mesh_pair(p,width):
         l=l^side(replace(tp,top="hexagons" if p.top=="hexagons" else "none"),True)
     if p.top=="hexagons":
         l=l-manifold(*top_cutter_mesh(tp))
+    if p.lid_interior!="none":
+        from lid_interior import apply
+        l=apply(l,p)
     return b,l
 
 def build(p=Dimensions(),output=OUT):
     output=Path(output)
     base_name,lid_name=names(p)
-    bp=replace(p,outside_pattern="none",top="none")
+    bp=replace(p,outside_pattern="none",top="none",lid_interior="none")
     for w in (3,4):
         b,l=mesh_pair(p,w)
         save(b,output/(base_name+str(w)+".stl"))
@@ -94,3 +97,4 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     design_arguments(parser)
     build(from_arguments(parser.parse_args()))
+

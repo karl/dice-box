@@ -6,8 +6,20 @@ Lid is defined in its print orientation and flips about X when assembled.
 from dataclasses import dataclass
 from math import sqrt, hypot
 
+# Historical style keys remain stable for reproducing their files.
+DEFAULT_LID_INTERIOR = "wireframe"
+LID_INTERIOR_KEYS = {
+    "none": "", "wireframe": "DiceWireframeRefined",
+    "wireframe-original": "DiceWireframe", "heritage": "DiceHeritage",
+    "face-numbers": "DiceFaceNumbers", "carved": "DiceCarved",
+    "hex-seals": "DiceHexSeals", "dice-motifs": "DiceMotifs",
+    "celtic": "CelticKnotwork", "topography": "Topography",
+}
+
+
 @dataclass(frozen=True)
 class LegacyDimensions:
+    lid_interior: str = "none"
     d4_orientation: str = "flat-base"
     outside_pattern: str = "hexagons"
     top: str = "lorean"
@@ -82,6 +94,8 @@ class LegacyDimensions:
     fit_target_height: float = 22.0
 
     def __post_init__(self):
+        if self.lid_interior not in LID_INTERIOR_KEYS:
+            raise ValueError(f"Unknown lid interior: {self.lid_interior}")
         for value, choices in ((self.d4_orientation, ("point-down", "flat-base")),
                                (self.outside_pattern, ("none", "hexagons")),
                                (self.top, ("none", "hexagons", "lorean"))):
@@ -233,9 +247,15 @@ class RegularHexDimensions(LargeHexDimensions):
     wall height almost exactly. The regular roof lattice is phase-shifted
     by half a pitch for the odd long count; all four edges still align.
     """
+    lid_interior: str = DEFAULT_LID_INTERIOR
     long_columns: int = 33
     texture_cell: float = 5.4
     roof_corner: float = 1.75*sqrt(2) - (90-(33/2-.25)*(180-(2-sqrt(2))*1.75)/33)
+
+
+def lid_interior_suffix(p):
+    key=LID_INTERIOR_KEYS[p.lid_interior]
+    return "_"+key if key else ""
 
 
 def hex_size_suffix(p):
@@ -296,9 +316,12 @@ def design_arguments(parser):
     parser.add_argument("--outside", choices=["none", "hexagons"], default=default.outside_pattern)
     parser.add_argument("--top", choices=["none", "hexagons", "lorean"], default=default.top)
     parser.add_argument("--hex-size", choices=HEX_SIZE_CHOICES, default=DEFAULT_HEX_SIZE)
+    parser.add_argument("--lid-interior", choices=LID_INTERIOR_KEYS, default=None,
+                        help="interior pattern; RegularHex defaults to refined wireframe, historical sizes to none")
 
 def from_arguments(args):
-    return dimensions_for_hex_size(args.hex_size, d4_orientation=args.d4, outside_pattern=args.outside, top=args.top)
+    kw={} if args.lid_interior is None else {"lid_interior":args.lid_interior}
+    return dimensions_for_hex_size(args.hex_size, d4_orientation=args.d4, outside_pattern=args.outside, top=args.top, **kw)
 
 def slug(value):
     return "".join(part.capitalize() for part in value.split("-"))

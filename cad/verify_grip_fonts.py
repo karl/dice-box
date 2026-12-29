@@ -4,7 +4,7 @@ from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 import numpy as np
 from grip_engraving import FONTS, P, engrave
-from parameters import DEFAULT_GRIP_FONT, DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, dimensions_for_hex_size, hex_size_suffix
+from parameters import DEFAULT_GRIP_FONT, DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, dimensions_for_hex_size, hex_size_suffix, lid_interior_suffix, LID_INTERIOR_KEYS
 from build import ROOT, OUT, load
 from verify import project_mesh
 import packagev16 as common
@@ -12,12 +12,12 @@ import packagev16 as common
 def verify(p=P,fonts=(DEFAULT_GRIP_FONT,)):
     common.base_design,common.design="Base","Lid"
     for font in fonts:
-        key="Karl"+("" if font=="Serif" else font)+hex_size_suffix(p)
+        key="Karl"+("" if font=="Serif" else font)+hex_size_suffix(p)+lid_interior_suffix(p)
         folder=OUT/"grip-study"/key
         for w in (3,4):
             expected=engrave("Karl",w,font,p)
             filename=f"DiceBox_V33_Grip{key}_10x{w}x2.3mf"
-            template=ROOT/"projects"/f"DiceBox_V33_FlatBase_Hexagons_Hexagons{hex_size_suffix(p)}_10x{w}x2.3mf"
+            template=ROOT/"projects"/f"DiceBox_V33_FlatBase_Hexagons_Hexagons{hex_size_suffix(p)}{lid_interior_suffix(p)}_10x{w}x2.3mf"
             with ZipFile(ROOT/"projects"/filename) as z, ZipFile(template) as ref:
                 assert z.testzip() is None
                 for k in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):
@@ -54,9 +54,10 @@ def verify(p=P,fonts=(DEFAULT_GRIP_FONT,)):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hex-size",choices=HEX_SIZE_CHOICES,default=DEFAULT_HEX_SIZE)
+    parser.add_argument("--lid-interior",choices=LID_INTERIOR_KEYS,default=None)
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument("--font",choices=tuple(FONTS),default=DEFAULT_GRIP_FONT)
     modes.add_argument("--all-fonts",action="store_true",help="verify all five previously generated fonts")
     args=parser.parse_args()
-    verify(dimensions_for_hex_size(args.hex_size),tuple(FONTS) if args.all_fonts else (args.font,))
+    verify(dimensions_for_hex_size(args.hex_size,**({} if args.lid_interior is None else {"lid_interior":args.lid_interior})),tuple(FONTS) if args.all_fonts else (args.font,))
 

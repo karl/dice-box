@@ -31,7 +31,7 @@ def scene(part, width=4, p=None, with_dice=False):
 
     if part in ("base", "open", "closed", "fit", "d4-fit"):
         dice, tools = make_seats(p)
-    if part in ("base", "lid", "open", "closed") and (p.outside_pattern=="hexagons" or p.top=="hexagons"):
+    if part in ("base", "lid", "open", "closed") and (p.outside_pattern=="hexagons" or p.top=="hexagons" or p.lid_interior!="none"):
         from tempfile import TemporaryDirectory
         from build123d import import_stl
         from build import mesh_pair,save
@@ -125,4 +125,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

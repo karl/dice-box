@@ -20,6 +20,7 @@ import interior_patterns as ip
 from interior_patterns import P, SAFE, line, stroke, label_paths
 
 KEYS=("DiceHeritage","DiceWireframe","DiceFaceNumbers","DiceCarved","DiceHexSeals")
+REFINED_KEY="DiceWireframeRefined"
 FOLDER=OUT/"dice-motif-study"
 LABELS=("4","6","8","10","00","12","20")
 STROKE=.9
@@ -115,13 +116,23 @@ def true_projection(vertices,angles,width,height):
 # in the unlabelled wireframe and carved treatments.
 ANGLES=((20,12,192),(25,-29,20),(26,16,15),(18,62,-13),
         (32,69,18),(22,14,8),(21,12,10))
-def projections(width=16.6,height=17.1):
+# A face-on view of one D12 pentagon makes its five neighbours equal.
+# The old projection had a face normal almost perpendicular to the view
+# (dot product .0147), producing the flattened lower facet.
+D12_REFINED_ANGLE=(0.,math.degrees(math.atan(2/(1+math.sqrt(5)))),-18.)
+REFINED_ANGLES=(*ANGLES[:5],D12_REFINED_ANGLE,*ANGLES[6:])
+
+def projections(width=16.6,height=17.1,angles=ANGLES):
     return [true_projection(v,a,13.4 if i==0 else width,height)
-            for i,(v,a) in enumerate(zip(canonical_vertices(),ANGLES))]
+            for i,(v,a) in enumerate(zip(canonical_vertices(),angles))]
 
 def wireframe():
     return place([clean(stroke(paths,STROKE),min_hole=.50)
                   for _,paths in projections()])
+
+def refined_wireframe():
+    return place([clean(stroke(paths,STROKE),min_hole=.50)
+                  for _,paths in projections(angles=REFINED_ANGLES)])
 
 def number_paths(label,height=5.5,max_width=12.0):
     raw=unary_union(label_paths(label))
@@ -191,6 +202,7 @@ def hex_seals():
     return place(items)
 
 DESIGNS=dict(zip(KEYS,(heritage,wireframe,face_numbers,carved,hex_seals)))
+DESIGNS[REFINED_KEY]=refined_wireframe
 
 @contextmanager
 def study():
@@ -203,7 +215,7 @@ def study():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pattern",choices=KEYS)
+    parser.add_argument("--pattern",choices=(*KEYS,REFINED_KEY))
     parser.add_argument("--verify-only",action="store_true")
     args=parser.parse_args()
     with study():

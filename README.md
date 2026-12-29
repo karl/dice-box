@@ -1,34 +1,42 @@
 # Dice box for the Bambu Lab A1 mini
 
-## V33 — RegularHex larger hexagons (current default)
+## V33 — RegularHex larger hexagons and refined wireframe lid (current default)
 
 **Current default:** refined 5.4 mm RegularHex pattern on the walls and
 lid, sloped flat-base D4, raised D4/D20 seats, and MedievalSharp when
-personalised grip lettering is requested. No new geometry revision was
-needed: the already checked RegularHex meshes and 3MFs are now selected
-by default.
+personalised grip lettering is requested. The interior base remains
+flat. Option B (large wireframe dice) is now the default inner lid, with
+a revised D12 projection: one face-on central pentagon surrounded by
+five evenly proportioned facets instead of the previous near-edge-on face.
+The other six motifs, 0.4 mm engraving depth and exterior are unchanged.
 
 [Current default overview](renders/V33-RegularHex-Overview.jpg) ·
-[Side/end comparison](renders/V33-RegularHex-Comparison.jpg)
+[Side/end comparison](renders/V33-RegularHex-Comparison.jpg) ·
+[Revised inner lid](renders/V33-Interior-DiceWireframeRefined.jpg) ·
+[D12 before/after](renders/V33-D12-WireframeComparison.jpg)
 
 | Default print | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
 | --- | --- | --- |
-| **Karl — angular fantasy** | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_10x4x2.3mf) |
-| Plain grip | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x3x2.3mf) | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_10x4x2.3mf) |
+| **Karl — angular fantasy** | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframeRefined_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframeRefined_10x4x2.3mf) |
+| Plain grip | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_DiceWireframeRefined_10x3x2.3mf) | [3MF](projects/DiceBox_V33_FlatBase_Hexagons_Hexagons_RegularHex_DiceWireframeRefined_10x4x2.3mf) |
 
-A no-argument CAD build or preview selects RegularHex. Use
+A no-argument CAD build or preview selects RegularHex and the refined wireframe. Use
 `--hex-size standard` for the original 4 mm cells or `--hex-size large`
 for the 6 mm cells; all three sizes remain available. All five grip
 typefaces remain selectable; the table above contains the prebuilt
 RegularHex MedievalSharp and plain-grip projects. Other font/size
 combinations can be generated using the [CAD instructions](cad/README.md).
+Use `--lid-interior none` for a plain lid, or `--lid-interior wireframe-original`
+for the former option B. The other patterns remain selectable. These new
+3MFs are digitally checked for both magnet sizes, not physically print-tested.
+Print only plate 2 if you already have the matching base.
 
 ### Optional interior engraving prototypes
 
 Three actual recessed CAD designs for the flat inner roof of the default
 V33 RegularHex lid. All retain the same exterior, Karl MedievalSharp
 grip, base, sloped D4 and raised seats, and magnet configuration. The
-unpatterned interior remains the default until a prototype is chosen.
+unpatterned interior remains available as an option.
 
 [Matched-scale CAD comparison](renders/V33-InteriorComparison.jpg)
 
@@ -54,15 +62,15 @@ If the current base already fits, print only plate 2 for a new lid.
 The base is left blank for now. Five new optional lid-only designs sit on
 the V33 RegularHex default personalised case, with each icon centred over
 the corresponding die. The previous labelled dice motifs, Celtic and
-topographic lid studies remain available. No interior lid design is
-yet selected as the default.
+topographic lid studies remain available. B was selected as the default;
+its refined D12 version is linked in the current default table above.
 
 [**Compare the five new dice-motif CAD renders**](renders/V33-DiceMotifComparison.jpg) · [High-contrast engraving plan](renders/V33-DiceMotifPlan.jpg)
 
 | Lid interior treatment | Preview | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
 | --- | --- | --- | --- |
 | A — Heritage: original numbered, faceted illustrations | [Render](renders/V33-Interior-DiceHeritage.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHeritage_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHeritage_10x4x2.3mf) |
-| B — Large wireframe dice from true polyhedral projections, unlabelled | [Render](renders/V33-Interior-DiceWireframe.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframe_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframe_10x4x2.3mf) |
+| B — Original large wireframe dice from true polyhedral projections, unlabelled | [Render](renders/V33-Interior-DiceWireframe.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframe_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceWireframe_10x4x2.3mf) |
 | C — Bold face-number emblems (00 for the percentile die) | [Render](renders/V33-Interior-DiceFaceNumbers.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceFaceNumbers_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceFaceNumbers_10x4x2.3mf) |
 | D — Inverse-relief carved facet fields, flush dividing ridges | [Render](renders/V33-Interior-DiceCarved.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceCarved_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceCarved_10x4x2.3mf) |
 | E — Hexagonal seals with smaller dice and numbers | [Render](renders/V33-Interior-DiceHexSeals.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHexSeals_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceHexSeals_10x4x2.3mf) |

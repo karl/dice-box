@@ -9,7 +9,7 @@ import manifold3d as m
 import numpy as np
 import trimesh
 from shapely.geometry import Polygon
-from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug, hex_size_suffix
+from parameters import Dimensions, REVISION, design_arguments, from_arguments, slug, hex_size_suffix, lid_interior_suffix
 from build import OUT, ROOT, names, load, seats, native
 from model import magnet_tools
 from texture import sections, surface_mesh, top_cutter_mesh, lattice_pitch, phase
@@ -181,7 +181,9 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
                 print(f"{name}: uncorrected nominal-height die intersects lid; observed-height envelope clears (physical confirmation required)",flush=True)
             for dz in (1,3,6,12):
                 assert (die.translate((0,0,dz))^b).volume()<.005,(name,dz,"insertion")
-        for part,is_lid,oldname in ((b,False,"Base"),(l,True,"Lorean")):
+        from lid_interior import restored_blank
+        reference_lid=restored_blank(l,p) if p.lid_interior!="none" else l
+        for part,is_lid,oldname in ((b,False,"Base"),(reference_lid,True,"Lorean")):
             old=mesh(ROOT/f"cad/exports/v22/{oldname}{w}.stl")
             for mt in magnet_tools(p,w,is_lid):
                 bb=mt.bounding_box()
@@ -203,7 +205,7 @@ def verify(p=Dimensions(), mesh_dir=OUT, project_prefix=None):
                 assert len(before)==len(after),(w,oldname,z,len(before),len(after))
                 for a,c in zip(before,after):
                     assert a.hausdorff_distance(c)<.025,(w,oldname,z,a.hausdorff_distance(c))
-        filename=f"{project_prefix}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}{hex_size_suffix(p)}_10x{w}x2.3mf"
+        filename=f"{project_prefix}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}{hex_size_suffix(p)}{lid_interior_suffix(p)}_10x{w}x2.3mf"
         with ZipFile(ROOT/"projects"/filename) as z, ZipFile(ROOT/f"projects/Lorean_V23_CAD_10x{w}x2.3mf") as prev:
             assert z.testzip() is None
             for key in ("Metadata/project_settings.config","Metadata/custom_gcode_per_layer.xml"):
@@ -227,3 +229,4 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     design_arguments(parser)
     verify(from_arguments(parser.parse_args()))
+

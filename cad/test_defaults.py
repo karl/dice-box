@@ -34,7 +34,7 @@ class DefaultDesignTest(unittest.TestCase):
         self.assertIsInstance(alt,RegularHexDimensions)
         self.assertEqual(from_arguments(parser.parse_args(["--hex-size","standard"])),StandardHexDimensions())
         self.assertEqual({action.dest for action in parser._actions},
-                         {"help","d4","outside","top","hex_size"})
+                         {"help","d4","outside","top","hex_size","lid_interior"})
 
     def test_default_build_and_package_entry_points(self):
         from inspect import signature
@@ -42,7 +42,7 @@ class DefaultDesignTest(unittest.TestCase):
         from package import package
         from verify import verify
         p=Dimensions()
-        self.assertEqual(names(p),("Base_FlatBase_Hexagons_RegularHex","Lid_Hexagons_Hexagons_RegularHex"))
+        self.assertEqual(names(p),("Base_FlatBase_Hexagons_RegularHex","Lid_Hexagons_Hexagons_RegularHex_DiceWireframeRefined"))
         for fn in (build,package,verify):
             self.assertEqual(signature(fn).parameters["p"].default,p)
         self.assertEqual(names(StandardHexDimensions()),("Base_FlatBase_Hexagons","Lid_Hexagons_Hexagons"))

@@ -169,21 +169,28 @@ def project_path(key,w):
 def lid_path(key,w):
     return FOLDER/key/f"Lid{w}.stl"
 
-def engrave(key,w):
-    section=section_for(key)
-    base=load(SOURCE/f"Base{w}.stl")
-    old=load(SOURCE/f"Lid{w}.stl")
-    floor=P.lid_roof-DEPTH
-    # Full engraving is in a flat area above >1.9 mm of solid roof.
-    for z in np.linspace(.50,P.lid_roof-.001,24):
-        assert (section-old.slice(float(z))).area()<.002,(key,z,"insufficient backing")
-    assert (section^old.slice(P.lid_roof+.005)).area()<.002
+def cut_lid(old,section,p=P):
+    """Apply an interior pattern to an otherwise complete lid."""
+    floor=p.lid_roof-DEPTH
+    # Hex/blank roof leaves at least 1.9 mm of backing. The deeper
+    # Lorean exterior engraving needs a slightly more conservative datum.
+    backing_z=max(.50,p.engraving_depth+.05) if p.top=="lorean" else .50
+    for z in np.linspace(backing_z,p.lid_roof-.001,24):
+        assert (section-old.slice(float(z))).area()<.002,("insufficient backing",z)
+    assert (section^old.slice(p.lid_roof+.005)).area()<.002
     cutter=section.extrude(DEPTH+.05).translate((0,0,floor))
     new=old-cutter
     assert new.status()==mf.Error.NoError and len(new.decompose())==1
     assert (new-old).volume()<.002
     assert abs(old.volume()-new.volume()-section.area()*DEPTH)<.03
     assert (old-new-cutter).volume()<.002
+    return new
+
+def engrave(key,w):
+    section=section_for(key)
+    base=load(SOURCE/f"Base{w}.stl")
+    old=load(SOURCE/f"Lid{w}.stl")
+    new=cut_lid(old,section)
     # Outside and every other part of the lid are identical. Since material
     # is removed only beneath the die-facing plane, clearance cannot shrink.
     print(key,w,"cut",round(section.area()*DEPTH,2),"mm³; backing >=1.9 mm",flush=True)
@@ -195,17 +202,20 @@ def engrave(key,w):
         assert (base^cap.translate((dx,dy,0))).volume()<.005
     return new
 
-def package(key,w):
-    """Use the checked personalised 3MF, replacing only its lid and previews."""
-    with ZipFile(source_3mf(w)) as src:
+def package(key,w,source=None,target=None,mesh_dir=None,lid_name="Lid",personalised=True):
+    """Use a checked blank-interior 3MF, replacing only its lid and previews."""
+    source=source or source_3mf(w)
+    target=target or project_path(key,w)
+    mesh_dir=mesh_dir or lid_path(key,w).parent
+    with ZipFile(source) as src:
         data={name:src.read(name) for name in src.namelist()}
-    common.design="Lid"
-    v,f,half=common.geom_for("Lid",w,False,mesh_dir=lid_path(key,w).parent)
+    common.design=lid_name
+    v,f,half=common.geom_for("Lid",w,False,mesh_dir=mesh_dir)
     name="3D/Objects/object_3.model"
     data[name]=common.mesh_xml(data[name],v,f)
     r=ET.fromstring(data["3D/3dmodel.model"])
     r.set("xmlns:BambuStudio","http://schemas.bambulab.com/package/2021")
-    common.source_meta(r,"Title",f"V33 RegularHex — Karl / {key}, 10x{w}x2 magnets")
+    common.source_meta(r,"Title",f"V33 RegularHex — {'Karl / ' if personalised else ''}{key}, 10x{w}x2 magnets")
     common.source_meta(r,"Description",f"V33 RegularHex with optional {key} recessed 0.4 mm inside the lid. Existing geometry and magnet pauses retained. Check unsliced print preview.")
     common.source_meta(r,"ProfileDescription",f"Original V33 A1 mini profile; {key} lid engraving prototype.")
     items=r.findall(".//"+common.tag("item"))
@@ -226,7 +236,7 @@ def package(key,w):
     cover=common.cover([base_image,pic],[f"Base - 10 x {w} x 2 mm",label])
     for n,sz in (("thumbnail_3mf",(180,240)),("thumbnail_middle",(510,680)),("thumbnail_small",(141,188))):
         data[f"Auxiliaries/.thumbnails/{n}.png"]=common.png(cover.resize(sz))
-    with ZipFile(project_path(key,w),"w",ZIP_DEFLATED,compresslevel=6) as z:
+    with ZipFile(target,"w",ZIP_DEFLATED,compresslevel=6) as z:
         for k,b in data.items():z.writestr(k,b)
 
 def verify(key,w):

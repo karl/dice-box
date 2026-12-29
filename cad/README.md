@@ -1,6 +1,6 @@
 # Current parametric dice box
 
-The current model (V33, approved tapered profile plus raised D4/D20 seats, default RegularHex larger cells) has four design choices, defined at the
+The current model (V33, approved tapered profile plus raised D4/D20 seats, default RegularHex larger cells) has five design choices, defined at the
 top of `parameters.py`. The dimensions and pocket adjustments are shared.
 
 | Option | Values | Default |
@@ -9,6 +9,7 @@ top of `parameters.py`. The dimensions and pocket adjustments are shared.
 | Outside pattern | `none`, `hexagons` | `hexagons` |
 | Top | `none`, `hexagons`, `lorean` | `hexagons` |
 | Hexagon size | `standard` (4 mm), `large` (6 mm), `regular` (5.4 mm refined) | `regular` |
+| Lid interior | `none`, `wireframe`, `wireframe-original`, `heritage`, `face-numbers`, `carved`, `hex-seals`, `dice-motifs`, `celtic`, `topography` | `wireframe` for RegularHex, `none` for historical sizes |
 
 Both rectangular magnet widths (3 mm and 4 mm) are generated automatically.
 They are print hardware presets, not additional design choices.
@@ -29,9 +30,9 @@ stretch). Some horizontal compression and corner miter distortion are
 still inherent in the varying circumference on the bevel.
 
 ```sh
-python cad/build.py                   # RegularHex by default
+python cad/build.py                   # RegularHex + refined wireframe by default
 python cad/verify.py                  # check the two default plain-grip projects
-python cad/grip_engraving.py           # RegularHex + MedievalSharp
+python cad/grip_engraving.py           # RegularHex + refined wireframe + MedievalSharp
 python cad/verify_grip_fonts.py        # check the two default personalised projects
 blender -b -t 6 -P cad/render_regular_hex.py
 python cad/regular_hex_comparison.py
@@ -46,12 +47,39 @@ MedievalSharp engraving for both magnet widths. The other original
 combinations remain available in the standard-size matrix.
 
 ```sh
-python cad/build_matrix.py                   # generate full RegularHex matrix
-python cad/verify_matrix.py                  # verify generated RegularHex matrix
+python cad/build_matrix.py                   # generate historical blank-interior RegularHex matrix
+python cad/verify_matrix.py                  # verify blank-interior matrix
 python cad/verify_matrix.py --hex-size standard  # verify historical prebuilt matrix
 python cad/grip_engraving.py --all-fonts      # generate all five default-size fonts
 python cad/verify_grip_fonts.py --all-fonts  # verify those generated projects
 ```
+
+## Selected interior: B — refined wireframe
+
+The default is now the large unlabelled wireframe from the dice motif
+study, with only the D12 angle updated. The new orthographic view has
+one face-on pentagon and five equally projected neighbouring faces.
+The previous smallest visible face had 1.47% of its true projected
+area; the minimum is now 44.72%. The six other icons, the 0.4 mm
+engraving depth and the unpatterned base remain unchanged.
+
+```sh
+python cad/default_wireframe.py       # build selected projects from checked blank STL/3MFs
+python cad/build.py --lid-interior none
+python cad/build.py --lid-interior wireframe-original
+python cad/build.py --lid-interior heritage
+blender -b -t 8 -P cad/render_refined_wireframe.py
+python cad/refined_wireframe_comparison.py
+```
+
+The `_DiceWireframeRefined` suffix distinguishes the new projects
+and lids from the originals. The historical study generators require
+the matching blank-interior personalised meshes and 3MFs. Use
+`--lid-interior none` for those when rebuilding them. For a complete
+patterned matrix, supply the same explicit `--lid-interior wireframe`
+to both matrix commands. The new 3MFs are unsliced and digitally
+checked for roof backing, clearances, plate placement and the original
+magnet pauses; physical print quality is not yet verified.
 
 ## Optional V33 lid interior study
 
@@ -59,8 +87,8 @@ The three named interior patterns operate on the already generated
 Karl / MedievalSharp RegularHex lids. The original blank interior and
 the base meshes are retained. Both magnetic hardware sizes are packaged
 as separate projects for each pattern, with the same plate orientation
-and insertion pauses. The study is a separate explicit build step,
-not a new default setting.
+and insertion pauses. The historical study is a separate explicit build step; these three
+patterns are also available through the shared lid-interior option.
 
 ```sh
 python cad/interior_patterns.py
@@ -71,7 +99,7 @@ python cad/interior_comparison.py
 python -m unittest discover -s cad -p 'test_*.py'
 ```
 
-Requires the existing default personalised projects and their matching
+Requires the existing blank-interior personalised projects and their matching
 STLs plus Shapely, contourpy, Pillow, and the usual CAD dependencies.
 The generator verifies safe engraving extent, solid backing, unchanged
 base and print settings, manifold lid volume, assembled/lifted clearance,
@@ -108,8 +136,8 @@ The output directory is `cad/exports/v33/dice-motif-study/<Pattern>/Lid{3,4}.stl
 with matching projects
 `projects/DiceBox_V33_GripKarlMedieval_RegularHex_<Pattern>_10x*x2.3mf`.
 The same subtractive, solid-backing, manifold, collision, plate and
-pause checks as the initial lid-interior study apply. No new default or
-base texture is selected.
+pause checks as the initial lid-interior study apply. The refined B
+variant above is selected by default; the base remains plain.
 
 ## Optional V33 base interior study
 

@@ -1,15 +1,15 @@
 """Regenerate all 24 current full-case 3MFs and their shared STL meshes."""
 from dataclasses import replace
 from itertools import product
-from parameters import DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, dimensions_for_hex_size, slug
+from parameters import DEFAULT_HEX_SIZE, HEX_SIZE_CHOICES, LID_INTERIOR_KEYS, dimensions_for_hex_size, slug
 import argparse
 from build import OUT, names, mesh_pair, save, native, seats
 from package import package
 
-def build_all(hex_size=DEFAULT_HEX_SIZE):
+def build_all(hex_size=DEFAULT_HEX_SIZE,lid_interior="none"):
     # The D4 changes only the base; the top design changes only the lid.
     # Reuse components generated during this invocation, never stale files.
-    defaults=dimensions_for_hex_size(hex_size)
+    defaults=dimensions_for_hex_size(hex_size,lid_interior=lid_interior)
     generated=set()
     for d4,outside,top in product(
             (defaults.d4_orientation,*[x for x in ("flat-base","point-down") if x!=defaults.d4_orientation]),
@@ -35,5 +35,7 @@ def build_all(hex_size=DEFAULT_HEX_SIZE):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hex-size",choices=HEX_SIZE_CHOICES,default=DEFAULT_HEX_SIZE)
-    build_all(parser.parse_args().hex_size)
+    parser.add_argument("--lid-interior",choices=LID_INTERIOR_KEYS,default="none")
+    args=parser.parse_args()
+    build_all(args.hex_size,args.lid_interior)
 

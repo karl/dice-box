@@ -49,7 +49,7 @@ class RegularHexTest(unittest.TestCase):
         self.assertEqual(from_arguments(parser.parse_args(["--hex-size","large"])),LargeHexDimensions())
         self.assertEqual(hex_size_suffix(p),"_RegularHex")
         a,b=asdict(LargeHexDimensions()),asdict(p)
-        self.assertEqual({k for k in a if a[k]!=b[k]},{"long_columns","texture_cell","roof_corner"})
+        self.assertEqual({k for k in a if a[k]!=b[k]},{"long_columns","texture_cell","roof_corner","lid_interior"})
         self.assertGreater(p.roof_pitch/StandardHexDimensions().roof_pitch,1.3)
         self.assertLess(abs(p.long_pitch/p.end_pitch-1),.02)
 
