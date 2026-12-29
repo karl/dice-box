@@ -53,6 +53,34 @@ python cad/grip_engraving.py --all-fonts      # generate all five default-size f
 python cad/verify_grip_fonts.py --all-fonts  # verify those generated projects
 ```
 
+## Optional V33 lid interior study
+
+The three named interior patterns operate on the already generated
+Karl / MedievalSharp RegularHex lids. The original blank interior and
+the base meshes are retained. Both magnetic hardware sizes are packaged
+as separate projects for each pattern, with the same plate orientation
+and insertion pauses. The study is a separate explicit build step,
+not a new default setting.
+
+```sh
+python cad/interior_patterns.py
+python cad/interior_patterns.py --verify-only
+python cad/interior_patterns.py --pattern CelticKnotwork
+blender -b -t 6 -P cad/render_interior_patterns.py
+python cad/interior_comparison.py
+python -m unittest discover -s cad -p 'test_*.py'
+```
+
+Requires the existing default personalised projects and their matching
+STLs plus Shapely, contourpy, Pillow, and the usual CAD dependencies.
+The generator verifies safe engraving extent, solid backing, unchanged
+base and print settings, manifold lid volume, assembled/lifted clearance,
+plate placement, archive integrity and both magnet pause heights.
+The 0.4 mm engraving is entirely subtractive; there is no reduction in
+the dice cavity clearance. Physical print quality is not yet verified.
+Outputs: `cad/exports/v33/interior-study/<Pattern>/Lid{3,4}.stl`,
+matching `projects/DiceBox_V33_GripKarlMedieval_RegularHex_<Pattern>_10x*x2.3mf`.
+
 ## V33 large-cell option
 
 `LargeHexDimensions` extends the current V33 configuration (no new

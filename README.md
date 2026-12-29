@@ -23,6 +23,32 @@ typefaces remain selectable; the table above contains the prebuilt
 RegularHex MedievalSharp and plain-grip projects. Other font/size
 combinations can be generated using the [CAD instructions](cad/README.md).
 
+### Optional interior engraving prototypes
+
+Three actual recessed CAD designs for the flat inner roof of the default
+V33 RegularHex lid. All retain the same exterior, Karl MedievalSharp
+grip, base, sloped D4 and raised seats, and magnet configuration. The
+unpatterned interior remains the default until a prototype is chosen.
+
+[Matched-scale CAD comparison](renders/V33-InteriorComparison.jpg)
+
+| Interior treatment | Preview | 10 × 3 × 2 mm magnets | 10 × 4 × 2 mm magnets |
+| --- | --- | --- | --- |
+| Seven dice silhouettes and labels, aligned to the pocket centres | [Render](renders/V33-Interior-DiceMotifs.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceMotifs_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_DiceMotifs_10x4x2.3mf) |
+| Celtic two-strand knotwork, alternating over/under | [Render](renders/V33-Interior-CelticKnotwork.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_CelticKnotwork_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_CelticKnotwork_10x4x2.3mf) |
+| Original topographic contours | [Render](renders/V33-Interior-Topography.jpg) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_Topography_10x3x2.3mf) | [3MF](projects/DiceBox_V33_GripKarlMedieval_RegularHex_Topography_10x4x2.3mf) |
+
+The 0.4 mm-deep recesses have nominal 0.9–0.95 mm strokes and a clear
+margin from the walls. At 0.2 mm layer height they span two layers.
+The supported inner engraving area leaves at least 1.9 mm of roof
+material beneath the cut. Topography uses a 2.5 mm contour interval;
+the knotwork has 0.65 mm nominal crossing gaps. All designs cut into the
+lid rather than protruding towards the dice. These are unsliced 3MF
+projects, digitally verified; physical appearance and narrow features
+still need a 0.4 mm nozzle test. Preview the toolpaths in Bambu Studio.
+Magnet insertion pause markers are unchanged (base 15.8 mm, lid 13.0 mm).
+If the current base already fits, print only plate 2 for a new lid.
+
 ### V33 physical seat-height feedback
 
 Physical fit feedback: the D4 and D20 both sit approximately 1 mm too low
