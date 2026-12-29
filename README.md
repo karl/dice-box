@@ -1,6 +1,29 @@
 # Dice box for the Bambu Lab A1 mini
 
-## V33 — RegularHex larger hexagons and refined wireframe lid (current default)
+## V33 SlowStart print projects
+
+[Closed box preview](renders/V33-EdgeRefinement-After-Closed.jpg)
+
+These projects use the continuous bed bevel, matched grip shoulders and labelled wireframe lid.
+Open as a project in Bambu Studio for the A1 mini with a 0.4 mm nozzle, 0.20 mm layers, Bambu PLA Basic and textured PEI.
+
+| Grip | Magnets | Complete box | Separate lid |
+| --- | --- | --- | --- |
+| Karl | 10 × 4 × 2 mm | [Both plates](projects/V33-Karl-10x4x2-SlowStart.3mf) | [Lid only](projects/V33-Karl-Lid-10x4x2-SlowStart.3mf) |
+| Karl | 10 × 3 × 2 mm | [Both plates](projects/V33-Karl-10x3x2-SlowStart.3mf) | [Lid only](projects/V33-Karl-Lid-10x3x2-SlowStart.3mf) |
+| Plain | 10 × 4 × 2 mm | [Both plates](projects/V33-Plain-10x4x2-SlowStart.3mf) | [Lid only](projects/V33-Plain-Lid-10x4x2-SlowStart.3mf) |
+| Plain | 10 × 3 × 2 mm | [Both plates](projects/V33-Plain-10x3x2-SlowStart.3mf) | [Lid only](projects/V33-Plain-Lid-10x3x2-SlowStart.3mf) |
+
+The first layer runs at 25 mm/s with 40 mm/s infill. The two-plate files apply these speeds to both parts.
+To keep the base at 50/105 mm/s, print plate 1 of the corresponding BedBevelGripAngle project, then print the separate lid.
+These files are unsliced. Check the preview for the magnet pause before the first covering layer at 15.8 mm for the base and 13.0 mm for the lid.
+The standalone lid uses plate 1.
+
+To regenerate all eight files from the repository root, install Pillow and run
+`python cad/lid_speed.py projects/*BedBevelGripAngle*.3mf`.
+The CAD defaults below describe the earlier geometry used by the original build pipeline.
+
+## V33 — RegularHex larger hexagons and refined wireframe lid (CAD default)
 
 **Current default:** refined 5.4 mm RegularHex pattern on the walls and
 lid, sloped flat-base D4, raised D4/D20 seats, and MedievalSharp when
