@@ -31,6 +31,17 @@ for the former option B. The other patterns remain selectable. These new
 3MFs are digitally checked for both magnet sizes, not physically print-tested.
 Print only plate 2 if you already have the matching base.
 
+### Mix-and-match wireframe orientation study
+
+[**Compare 21 projected die orientations**](renders/V33-WireframeOrientationStudy.jpg).
+Choose one of A/B/C for each die in D4, D6, D8, D10, D100, D12, D20 order.
+A preserves the current V33 orientation; B and C offer fresh geometric
+views. Recommended combination: **B B C B B A B**, with different D10
+and D100 silhouettes, well-proportioned open facets, and the revised D12.
+All use the existing nominal 0.9 mm recessed stroke, 0.4 mm depth and
+the same pocket centres. This is a plan-view study only: the V33 default
+and existing 3MF projects remain unchanged until the selection is made.
+
 ### Optional interior engraving prototypes
 
 Three actual recessed CAD designs for the flat inner roof of the default

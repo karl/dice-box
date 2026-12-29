@@ -109,6 +109,22 @@ the dice cavity clearance. Physical print quality is not yet verified.
 Outputs: `cad/exports/v33/interior-study/<Pattern>/Lid{3,4}.stl`,
 matching `projects/DiceBox_V33_GripKarlMedieval_RegularHex_<Pattern>_10x*x2.3mf`.
 
+## Select individual wireframe die orientations
+
+The lightweight orientation study plots the same canonical vertices and
+visible-edge projections used by the V33 lid engravings, with all-current A
+and alternatives B/C. The per-die selection is a seven-letter code in
+D4/D6/D8/D10/D100/D12/D20 order. Recommended: `BBCBBAB`.
+`combined_wireframe(selection)` converts a choice to the existing
+CAD stroke, clean-up and safe-area pipeline when full CAD dependencies
+are available. No default or print project is changed by generating this
+study. Render and test with NumPy, SciPy and Matplotlib:
+
+~~~sh
+python cad/wireframe_orientation_study.py
+python -m unittest discover -s cad -p 'test_wireframe_orientation_study.py'
+~~~
+
 ## Five additional V33 dice-motif lid styles
 
 The independent study reuses the checked interior-lid engraving and
