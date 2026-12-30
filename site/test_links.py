@@ -32,6 +32,7 @@ def check(page, base):
         assert query().get("color", "BambuGreen") == key
         assert button.get_attribute("aria-pressed") == "true"
     page.click("#reset")
+    assert not page.locator("#contrast").is_checked()
     history = page.evaluate("history.length")
     page.click('#patterns [value="Rhombi"]')
     assert query() == {"pattern": "Rhombi"}
@@ -39,6 +40,8 @@ def check(page, base):
     page.select_option("#font", "Uncial")
     page.click("#grip")
     assert query() == dict(pattern="Rhombi", color="NeonCity", font="Uncial", view="grip")
+    page.check("#contrast")
+    assert query()["contrast"] == "on"
     text = "A + B & #1?"
     page.fill("#text", text)
     assert query()["text"] == text
@@ -49,11 +52,15 @@ def check(page, base):
     page.keyboard.press("Escape")
     page.click("#reset")
     assert page.evaluate("location.href") == base
+    assert not page.locator("#contrast").is_checked()
 
     page.goto(link)
     ready()
     assert page.input_value("#text") == text
     assert page.input_value("#font") == "Uncial"
+    assert page.locator("#contrast").is_checked()
+    page.uncheck("#contrast")
+    assert "contrast" not in query()
     for selector in ["#grip", '[value="Rhombi"]', '[value="NeonCity"]']:
         assert page.locator(selector).get_attribute("aria-pressed") == "true"
     page.click("#clear")

@@ -592,3 +592,26 @@ dialog p {
     position: fixed;
   }
 }
+
+
+.contrast-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.contrast-option input {
+  appearance: auto;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  accent-color: #315d56;
+}
+.contrast-option input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

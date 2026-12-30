@@ -6,11 +6,11 @@ The production build uses relative URLs for GitHub Pages. Publish from the `main
 
 The build script indexes the base and lid STL vertices for the 4 mm magnet version. Both widths have the same exterior. The viewer uses WebGL 2 and a worker running Manifold in WebAssembly to subtract the grip letters from each half. The font contours and lighting are for preview. Use the CAD builder and sliced layer preview for printing.
 
-The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view. Default values are omitted. Reset clears the design parameters.
+The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view and readability preference. Default values are omitted. Reset clears the design parameters.
 
 For example, append this to the site URL: `?pattern=Rhombi&color=NeonCity&font=Uncial&text=Rowan&view=grip`
 
-The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the eight PLA filament choices. The keys are used in shared URLs.
+The grip uses the normal filament colour by default. Enable **Enhance text readability** to temporarily darken the engraved grip floor; this is a preview-only aid and does not change print geometry. The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the eight PLA filament choices. The keys are used in shared URLs.
 
 The preview uses approximate [SpoolmanDB](https://github.com/Donkie/SpoolmanDB) shades with simulated finishes. Silk colour shifts, wood grain, marble flecks and light scattering in translucent walls will vary in print. Selecting a filament leaves the print project unchanged. Choose the appropriate material profile in the slicer before printing.
 

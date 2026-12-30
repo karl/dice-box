@@ -74,6 +74,7 @@ const defaults = {
   color: 'BambuGreen',
   text: '',
   view: 'closed',
+  contrast: 'off',
 }
 const state = { ...defaults }
 let scene
@@ -137,6 +138,11 @@ function color(key) {
   select('colors', key)
   scene.setColor(colors[key])
 }
+function contrast(enabled) {
+  state.contrast = enabled ? 'on' : 'off'
+  $('contrast').checked = enabled
+  scene.setGripContrast(enabled)
+}
 function show(view) {
   state.view = view
   for (const button of document.querySelectorAll('.toggle button'))
@@ -191,6 +197,7 @@ function apply(values) {
   $('text').value = state.text
   font(state.font)
   color(state.color)
+  contrast(state.contrast === 'on')
   show(state.view)
   update()
 }
@@ -199,6 +206,7 @@ function readLink() {
   const values = {
     view: ['grip', 'open'].includes(q.get('view')) ? q.get('view') : 'closed',
     text: (q.get('text') || '').slice(0, 30),
+    contrast: q.get('contrast') === 'on' ? 'on' : 'off',
   }
   for (const [key, choices] of Object.entries({
     pattern: patterns,
@@ -230,6 +238,10 @@ $('clear').onclick = () => {
   state.text = $('text').value = ''
   update()
   $('text').focus()
+}
+$('contrast').onchange = (e) => {
+  contrast(e.target.checked)
+  syncLink()
 }
 $('font').onchange = (e) => {
   font(e.target.value)

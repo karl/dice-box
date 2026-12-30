@@ -253,6 +253,21 @@ export function viewer(canvas) {
     controls.update()
     invalidate()
   }
+  // The recess is the same material as the rest of a single-colour print.
+  // Keep its exact vertex ranges so contrast can be switched without recutting.
+  let gripContrast = false
+  const gripFloors = [[], []]
+  function setGripContrast(enabled) {
+    gripContrast = enabled
+    for (let i = 0; i < pieces.length; i++) {
+      const color = pieces[i].geometry.getAttribute('color')
+      if (!color) continue
+      for (const j of gripFloors[i])
+        color.array.fill(enabled ? 0.24 : 1, j * 3, j * 3 + 9)
+      color.needsUpdate = true
+    }
+    invalidate()
+  }
   function setParts(parts) {
     parts.forEach(({ vertProperties, triVerts }, i) => {
       const geo = new T.BufferGeometry()
@@ -260,7 +275,8 @@ export function viewer(canvas) {
       geo.setIndex(new T.BufferAttribute(triVerts, 1))
       const flat = geo.toNonIndexed()
       flat.computeVertexNormals()
-      // Darken the actual recessed floors of the name and die labels.
+      // Record grip floors separately so contrast is an optional preview aid.
+      gripFloors[i] = []
       const pos = flat.attributes.position,
         tint = new Float32Array(pos.count * 3).fill(1)
       for (let j = 0; j < pos.count; j += 3) {
@@ -273,7 +289,10 @@ export function viewer(canvas) {
         const icon =
           i &&
           [j, j + 1, j + 2].every((k) => Math.abs(pos.getZ(k) - 2.4) < 0.001)
-        if (grip || icon) tint.fill(0.24, j * 3, j * 3 + 9)
+        if (grip) {
+          gripFloors[i].push(j)
+          if (gripContrast) tint.fill(0.24, j * 3, j * 3 + 9)
+        } else if (icon) tint.fill(0.24, j * 3, j * 3 + 9)
         else
           for (let k = j; k < j + 3; k++) {
             const z = pos.getZ(k)
@@ -300,6 +319,7 @@ export function viewer(canvas) {
     fit,
     zoom,
     setParts,
+    setGripContrast,
     setColor({
       hex,
       second,
