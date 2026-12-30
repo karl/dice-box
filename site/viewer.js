@@ -4,6 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 export function viewer(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(28, 1, 0.5, 2000)
   const controls = new OrbitControls(camera, canvas)
@@ -44,11 +46,28 @@ export function viewer(canvas) {
         float ring = printPoint.y + printPoint.z + 0.6*sin(printPoint.x*0.13);
         diffuseColor.rgb *= 1.0 + 0.09*sin(ring*6.0) + 0.05*sin(ring*14.0);
       } else if (finish == 3) {
-        vec3 p = fract(floor(printPoint*2.6)*vec3(.1031,.1030,.0973));
-        p += dot(p,p.yzx + 33.33);
-        float speck = fract((p.x+p.y)*p.z);
-        if (speck < .08) diffuseColor.rgb *= .25;
-        if (speck > .96) diffuseColor.rgb += .24;
+        // Red Granite: a near-solid terracotta polymer with sparse, dark
+        // rounded inclusions. Use a 3D field (mm) rather than colouring
+        // whole voxel cells, so the flecks remain fixed as the box rotates.
+        vec3 fleckPoint = printPoint / 0.7;
+        vec3 cell = floor(fleckPoint);
+        vec3 random = fract(sin(vec3(
+          dot(cell, vec3(127.1, 311.7, 74.7)),
+          dot(cell, vec3(269.5, 183.3, 246.1)),
+          dot(cell, vec3(113.5, 271.9, 124.6))
+        )) * 43758.5453);
+        vec3 centre = mix(vec3(.24), vec3(.76), random);
+        float seed = fract(sin(dot(cell, vec3(179.2, 83.1, 193.3))) * 43758.5453);
+        // Actual inclusion diameters vary from about 0.15 to 0.23 mm.
+        float radius = mix(.105, .165, seed);
+        float distanceToFleck = length(fract(fleckPoint) - centre);
+        float pixelRadius = max(length(dFdx(fleckPoint)), length(dFdy(fleckPoint))) * .5;
+        float edge = clamp(pixelRadius, .012, .24);
+        float fleck = 1.0 - smoothstep(max(0.0, radius - edge), radius + edge, distanceToFleck);
+        // Fade sub-pixel inclusions to avoid shimmering / noisy distant views.
+        fleck *= min(1.0, radius * radius / max(pixelRadius * pixelRadius, .0001));
+        if (seed < .25) fleck = 0.0;
+        diffuseColor.rgb *= mix(1.0, .33, fleck);
       } else if (finish == 4) {
         // Approximate light scattered through red walls without revealing internal faces.
         float rim = 1.0 - abs(dot(normalize(vNormal),normalize(vViewPosition)));
@@ -60,21 +79,45 @@ export function viewer(canvas) {
   }
   const pieces = [0, 1].map(() => {
     const mesh = new T.Mesh(new T.BufferGeometry(), material)
+    mesh.castShadow = true
+    mesh.receiveShadow = true
     scene.add(mesh)
     return mesh
   })
   const [base, lid] = pieces
   base.rotation.x = -Math.PI / 2
-  scene.add(new T.HemisphereLight(0xfffdf7, 0xffe9d8, 1.45))
-  for (const [pos, intensity, color] of [
+  const ambient = new T.HemisphereLight(0xfffdf7, 0xffe9d8, 1.45)
+  scene.add(ambient)
+  const lights = [
     [[-50, 90, 25], 2.35, 0xfff9f0],
     [[60, 38, -65], 1.35, 0xfff8ef],
     [[30, 4, 60], 0.48, 0xf2f5ff],
-  ]) {
+  ].map(([pos, intensity, color]) => {
     const light = new T.DirectionalLight(color, intensity)
     light.position.set(...pos)
     scene.add(light)
+    return light
+  })
+  const [key, rear, fill] = lights
+  // A raking key casts actual shadows into shallow engravings, without
+  // darkening the lettering's material. Retain the original open-view light.
+  Object.assign(key.shadow.camera, {
+    left: -100, right: 100, top: 75, bottom: -75, near: 1, far: 320,
+  })
+  key.shadow.camera.updateProjectionMatrix()
+  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.bias = -0.00003
+  key.shadow.normalBias = 0.015
+  function lightView(open) {
+    ambient.intensity = open ? 1.45 : 0.95
+    key.position.set(...(open ? [-50, 90, 25] : [-95, 65, 40]))
+    key.intensity = open ? 2.35 : 2.65
+    key.castShadow = !open
+    rear.intensity = open ? 1.35 : 1.0
+    fill.position.set(...(open ? [30, 4, 60] : [25, 8, 65]))
+    fill.intensity = open ? 0.48 : 0.3
   }
+  lightView(false)
 
   // Feather the contact shadow independently of the transparent WebGL background.
   function shadow(blur, opacity, dx, dz) {
@@ -123,7 +166,7 @@ export function viewer(canvas) {
     const distance = fitDistance()
     controls.target.set(0, grip ? 14.8 : open ? 6 : 13, 0)
     camera.position
-      .set(...(grip ? [0, 0, 1] : open ? [0.28, 1.6, 1] : [0.59, 0.62, 1]))
+      .set(...(grip ? [0.045, 0.055, 1] : open ? [0.28, 1.6, 1] : [0.25, 0.32, 1]))
       .setLength(distance)
       .add(controls.target)
     controls.update()
@@ -339,6 +382,7 @@ export function viewer(canvas) {
     setView(view) {
       open = view === 'open'
       grip = view === 'grip'
+      lightView(open)
       fit()
     },
   }
