@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f9f9f6" />
+    <title>Dice Box · 3D configurator</title>
+    <link rel="icon" href="./die.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="./die.svg" width="38" height="42" alt="" />
+      <h1>Dice Box</h1>
+      <span class="descriptor">3D Configurator</span>
+      <div class="spacer"></div>
+      <button id="reset"><i data-icon="reset"></i>Reset</button>
+      <button id="share">
+        <i data-icon="share"></i>Share<span> design</span>
+      </button>
+    </header>
+    <main>
+      <section id="stage" aria-label="3D preview">
+        <canvas
+          tabindex="0"
+          aria-label="Drag to rotate, scroll or pinch to zoom. Use arrow keys to rotate and plus or minus to zoom."
+        ></canvas>
+        <div class="toggle">
+          <button id="closed" aria-pressed="true">
+            <i data-icon="closed"></i>Closed
+          </button>
+          <button id="open" aria-pressed="false">
+            <i data-icon="open"></i>Open
+          </button>
+          <button id="grip" aria-pressed="false">
+            <i data-icon="grip"></i>Grip
+          </button>
+        </div>
+        <button
+          class="square"
+          id="expand"
+          aria-label="Expand viewer"
+          title="Expand viewer"
+        >
+          <i data-icon="expand"></i>
+        </button>
+        <div id="status" role="status">Loading model…</div>
+        <div class="tools">
+          <button id="minus" aria-label="Zoom out" title="Zoom out">
+            <i data-icon="minus"></i>
+          </button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in">
+            <i data-icon="plus"></i>
+          </button>
+          <button id="home" aria-label="Reset camera" title="Reset camera">
+            <i data-icon="home"></i>
+          </button>
+        </div>
+        <div class="hint">
+          <i data-icon="rotate"></i>Drag to rotate <b>·</b>
+          <span id="zoomHint">Scroll to zoom</span>
+        </div>
+      </section>
+      <aside>
+        <h2>Customize</h2>
+        <section>
+          <h3>Exterior pattern</h3>
+          <div id="patterns"></div>
+        </section>
+        <section>
+          <h3>Color <span id="colorName"></span></h3>
+          <div id="colors"></div>
+        </section>
+        <section class="grip">
+          <h3>
+            <label for="text">Grip text</label><span id="count">0 / 30</span>
+          </h3>
+          <div class="entry">
+            <input
+              id="text"
+              type="text"
+              maxlength="30"
+              placeholder="Leave blank for a plain grip"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="clear" hidden aria-label="Clear grip text">
+              <i data-icon="close"></i>
+            </button>
+          </div>
+          <p role="alert" id="error"></p>
+          <h3><label for="font">Font</label></h3>
+          <div class="entry">
+            <select id="font"></select
+            ><i data-icon="down"></i>
+          </div>
+        </section>
+        <footer>
+          <button id="credits">Design credits &amp; licenses</button>
+        </footer>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <form method="dialog">
+        <button aria-label="Close"><i data-icon="close"></i></button>
+      </form>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

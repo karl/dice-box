@@ -1,0 +1,206 @@
+import * as T from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+
+export function viewer(canvas) {
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(28, 1, 0.5, 2000)
+  const controls = new OrbitControls(camera, canvas)
+  controls.enableDamping = true
+  controls.dampingFactor = 0.13
+  controls.minDistance = 24
+  controls.maxDistance = 1100
+  controls.zoomSpeed = 1.3
+  controls.panSpeed = 0.65
+  controls.zoomToCursor = true
+  controls.enablePan = true
+  const material = new T.MeshStandardMaterial({
+    roughness: 0.77,
+    metalness: 0.06,
+    vertexColors: true,
+  })
+  const pieces = [0, 1].map(() => {
+    const mesh = new T.Mesh(new T.BufferGeometry(), material)
+    scene.add(mesh)
+    return mesh
+  })
+  const [base, lid] = pieces
+  base.rotation.x = -Math.PI / 2
+  scene.add(new T.HemisphereLight(0xfffdf7, 0xffe9d8, 1.45))
+  for (const [pos, intensity, color] of [
+    [[-50, 90, 25], 2.35, 0xfff9f0],
+    [[60, 38, -65], 1.35, 0xfff8ef],
+    [[30, 4, 60], 0.48, 0xf2f5ff],
+  ]) {
+    const light = new T.DirectionalLight(color, intensity)
+    light.position.set(...pos)
+    scene.add(light)
+  }
+
+  // Feather the contact shadow independently of the transparent WebGL background.
+  function shadow(blur, opacity, dx, dz) {
+    const c = document.createElement('canvas')
+    c.width = 768
+    c.height = 300
+    const ctx = c.getContext('2d')
+    ctx.filter = 'blur(' + blur + 'px)'
+    ctx.fillStyle = '#432e21'
+    ctx.fillRect(114, 101, 540, 98)
+    const m = new T.Mesh(
+      new T.PlaneGeometry(256, 100),
+      new T.MeshBasicMaterial({
+        map: new T.CanvasTexture(c),
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      }),
+    )
+    m.rotation.x = -Math.PI / 2
+    m.position.set(dx, -0.15, dz)
+    scene.add(m)
+    return m
+  }
+  const shadows = [0, 1].map(() => [
+    shadow(36, 0.25, 5, 4),
+    shadow(9, 0.28, 0, 0),
+  ])
+  let open = false,
+    grip = false,
+    lastTime = 0,
+    amount = 0,
+    frame,
+    width = 0,
+    height = 0
+  function fit() {
+    const distance = grip
+      ? Math.max(61, (110 * height) / width + 15)
+      : Math.max(
+          ((width / height < 1 ? 450 : 475) * height) / width,
+          open ? 305 : 260,
+        )
+    controls.target.set(0, grip ? 14.8 : open ? 6 : 13, 0)
+    camera.position
+      .set(...(grip ? [0, 0, 1] : open ? [0.28, 1.6, 1] : [0.59, 0.62, 1]))
+      .setLength(distance)
+      .add(controls.target)
+    controls.update()
+    invalidate()
+  }
+  function draw(now) {
+    frame = 0
+    const delta = Number(open) - amount
+    if (Math.abs(delta) > 0.001) {
+      amount += matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? delta
+        : delta * (1 - Math.exp(-Math.min(100, now - lastTime) / 85))
+      lastTime = now
+      invalidate()
+    } else amount = Number(open)
+    base.position.z = 23 * amount
+    lid.position.set(
+      0,
+      29.6 * (1 - amount) + 32 * Math.sin(amount * Math.PI),
+      -23 * amount,
+    )
+    lid.rotation.x = Math.PI * (0.5 - amount)
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) {
+        const s = shadows[i][j]
+        s.position.z = pieces[i].position.z + (j ? 0 : 4)
+        s.visible = camera.position.y > 0
+        s.material.opacity = (j ? 0.27 : 0.22) * (i ? amount ** 3 : 1)
+      }
+    controls.update()
+    renderer.render(scene, camera)
+  }
+  function invalidate() {
+    if (!frame) frame = requestAnimationFrame(draw)
+  }
+  controls.addEventListener('change', invalidate)
+  new ResizeObserver(() => {
+    width = canvas.clientWidth
+    height = canvas.clientHeight
+    if (!width || !height) return
+    camera.aspect = width / height
+    camera.updateProjectionMatrix()
+    renderer.setSize(width, height, false)
+    fit()
+  }).observe(canvas)
+  function zoom(factor) {
+    const v = camera.position.clone().sub(controls.target)
+    camera.position.copy(controls.target).add(v.multiplyScalar(factor))
+    controls.update()
+    invalidate()
+  }
+  canvas.onkeydown = (e) => {
+    if (['+', '=', '-'].includes(e.key)) zoom(e.key === '-' ? 1.24 : 0.8)
+    if (!e.key.startsWith('Arrow')) return
+    e.preventDefault()
+    const v = new T.Spherical().setFromVector3(
+      camera.position.clone().sub(controls.target),
+    )
+    v.theta += { ArrowLeft: -0.18, ArrowRight: 0.18 }[e.key] || 0
+    v.phi += { ArrowUp: -0.18, ArrowDown: 0.18 }[e.key] || 0
+    camera.position.setFromSpherical(v.makeSafe()).add(controls.target)
+    controls.update()
+    invalidate()
+  }
+  function setParts(parts) {
+    parts.forEach(({ vertProperties, triVerts }, i) => {
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.BufferAttribute(vertProperties, 3))
+      geo.setIndex(new T.BufferAttribute(triVerts, 1))
+      const flat = geo.toNonIndexed()
+      flat.computeVertexNormals()
+      // Darken the actual recessed floors of the name and die labels.
+      const pos = flat.attributes.position,
+        tint = new Float32Array(pos.count * 3).fill(1)
+      for (let j = 0; j < pos.count; j += 3) {
+        const grip = [j, j + 1, j + 2].every(
+          (k) =>
+            Math.abs(Math.abs(pos.getY(k)) - 14.532) < 0.002 &&
+            Math.abs(pos.getX(k)) < 19.1 &&
+            pos.getZ(k) > 10,
+        )
+        const icon =
+          i &&
+          [j, j + 1, j + 2].every((k) => Math.abs(pos.getZ(k) - 2.4) < 0.001)
+        if (grip || icon) tint.fill(0.24, j * 3, j * 3 + 9)
+        else
+          for (let k = j; k < j + 3; k++) {
+            const z = pos.getZ(k)
+            // Add occlusion in the roof grooves and the recessed pocket walls.
+            if (i && z < 0.48)
+              tint.fill(1 - (0.38 * z) / 0.45, k * 3, k * 3 + 3)
+            if (
+              !i &&
+              z > 2 &&
+              z < 16 &&
+              Math.abs(pos.getY(k)) < 12 &&
+              Math.abs(pos.getX(k)) < 79
+            )
+              tint.fill(0.56 + (0.44 * z) / 16, k * 3, k * 3 + 3)
+          }
+      }
+      flat.setAttribute('color', new T.BufferAttribute(tint, 3))
+      pieces[i].geometry.dispose()
+      pieces[i].geometry = flat
+    })
+    invalidate()
+  }
+  return {
+    fit,
+    zoom,
+    setParts,
+    setColor(c) {
+      material.color.set(c)
+      invalidate()
+    },
+    setView(view) {
+      open = view === 'open'
+      grip = view === 'grip'
+      fit()
+    },
+  }
+}

@@ -16,6 +16,10 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 ![Seven exterior patterns and the fixed lid interior](renders/exteriors.png)
 
+## Interactive preview
+
+The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
+
 ## Printing
 
 Open the unsliced 3MF as a project in Bambu Studio. The A1 mini profile uses a 0.4 mm nozzle, 0.20 mm layers, Bambu PLA Basic and textured PEI. SlowStart uses 25 mm/s for the first layer and 40 mm/s for first-layer infill. Bambu Studio shares those settings across both plates.
