@@ -22,13 +22,21 @@ def check(page, base):
 
     page.goto(base)
     ready()
+    choices = page.locator("#colors button")
+    assert choices.count() == 10
+    for button in choices.all():
+        key = button.get_attribute("value")
+        button.click()
+        assert query().get("color", "BambuGreen") == key
+        assert button.get_attribute("aria-pressed") == "true"
+    page.click("#reset")
     history = page.evaluate("history.length")
     page.click('#patterns [value="Rhombi"]')
     assert query() == {"pattern": "Rhombi"}
-    page.click('#colors [value="Pine"]')
+    page.click('#colors [value="NeonCity"]')
     page.select_option("#font", "Uncial")
     page.click("#grip")
-    assert query() == dict(pattern="Rhombi", color="Pine", font="Uncial", view="grip")
+    assert query() == dict(pattern="Rhombi", color="NeonCity", font="Uncial", view="grip")
     text = "A + B & #1?"
     page.fill("#text", text)
     assert query()["text"] == text
@@ -44,7 +52,7 @@ def check(page, base):
     ready()
     assert page.input_value("#text") == text
     assert page.input_value("#font") == "Uncial"
-    for selector in ["#grip", '[value="Rhombi"]', '[value="Pine"]']:
+    for selector in ["#grip", '[value="Rhombi"]', '[value="NeonCity"]']:
         assert page.locator(selector).get_attribute("aria-pressed") == "true"
     page.click("#clear")
     assert "text" not in query()

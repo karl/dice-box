@@ -71,7 +71,7 @@ function tile(key) {
 const defaults = {
   pattern: 'RegularHex',
   font: 'Medieval',
-  color: 'Terracotta',
+  color: 'BambuGreen',
   text: '',
   view: 'closed',
 }
@@ -135,7 +135,6 @@ function select(group, value) {
 function color(key) {
   state.color = key
   select('colors', key)
-  $('colorName').textContent = key
   scene.setColor(colors[key])
 }
 function show(view) {
@@ -161,11 +160,18 @@ for (const [key, name] of Object.entries(patterns)) {
   }
   $('patterns').append(b)
 }
-for (const [key, hex] of Object.entries(colors)) {
+for (const [key, { name, type, hex, second }] of Object.entries(colors)) {
   const b = document.createElement('button')
-  b.title = b.value = key
-  b.setAttribute('aria-label', key)
-  b.style.backgroundColor = hex
+  b.value = key
+  const chip = document.createElement('span')
+  chip.style.background = second
+    ? `linear-gradient(115deg, ${hex} 20%, ${second} 80%)`
+    : hex
+  const label = document.createElement('span')
+  const finish = document.createElement('small')
+  finish.textContent = type
+  label.append(name, finish)
+  b.append(chip, label)
   b.onclick = () => {
     color(key)
     syncLink()

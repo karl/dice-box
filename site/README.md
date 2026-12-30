@@ -8,9 +8,11 @@ The build script indexes the base and lid STL vertices for the 4 mm magnet versi
 
 The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view. Default values are omitted. Reset clears the design parameters.
 
-For example, append this to the site URL: `?pattern=Rhombi&color=Pine&font=Uncial&text=Rowan&view=grip`
+For example, append this to the site URL: `?pattern=Rhombi&color=NeonCity&font=Uncial&text=Rowan&view=grip`
 
-The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. Color is a visual preview of filament and does not change a print project.
+The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the ten filament choices. The keys are used in shared URLs.
+
+The preview uses approximate [SpoolmanDB](https://github.com/Donkie/SpoolmanDB) shades with simulated finishes. Silk colour shifts, wood grain, marble flecks and light scattering in translucent walls will vary in print. Selecting a filament leaves the print project unchanged. Choose the appropriate material profile in the slicer before printing.
 
 For a smoke test, serve `docs/` over HTTP, rotate and zoom, then check Closed, Open and Grip. Enter text and change all fonts and patterns. Copy the design link, reset the box, then reopen the link and confirm the design returns. Check the same controls in a narrow viewport.
 

@@ -38,10 +38,10 @@ def check(page, url):
         raise AssertionError("The camera did not settle")
 
     def area(image):
-        # Count terracotta pixels, excluding the controls and page background.
+        # Count green pixels, excluding the controls and page background.
         return sum(
             ImageChops.subtract(
-                image.getchannel("R"), image.getchannel("G")
+                image.getchannel("G"), image.getchannel("R")
             ).histogram()[33:]
         )
 

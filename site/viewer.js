@@ -15,11 +15,49 @@ export function viewer(canvas) {
   controls.panSpeed = 0.65
   controls.zoomToCursor = true
   controls.enablePan = true
-  const material = new T.MeshStandardMaterial({
-    roughness: 0.77,
-    metalness: 0.06,
-    vertexColors: true,
-  })
+  const material = new T.MeshStandardMaterial({ vertexColors: true })
+  // Keep grain and flecks anchored to each printed part as the lid moves.
+  const finish = { value: 0 }
+  const accent = { value: new T.Color() }
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { finish, accent })
+    shader.vertexShader =
+      'varying vec3 printPoint;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n printPoint = position;',
+      )
+    shader.fragmentShader =
+      `
+      varying vec3 printPoint;
+      uniform int finish;
+      uniform vec3 accent;
+    ` +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      if (finish == 1) {
+        // Coextruded silk shows different colours from different directions.
+        float shift = normalize(vViewPosition).x + 0.65 * normalize(vNormal).x;
+        diffuseColor.rgb = mix(diffuse, accent, smoothstep(-0.26, 0.26, shift));
+      } else if (finish == 2) {
+        float ring = printPoint.y + printPoint.z + 0.6*sin(printPoint.x*0.13);
+        diffuseColor.rgb *= 1.0 + 0.09*sin(ring*6.0) + 0.05*sin(ring*14.0);
+      } else if (finish == 3) {
+        vec3 p = fract(floor(printPoint*2.6)*vec3(.1031,.1030,.0973));
+        p += dot(p,p.yzx + 33.33);
+        float speck = fract((p.x+p.y)*p.z);
+        if (speck < .08) diffuseColor.rgb *= .25;
+        if (speck > .96) diffuseColor.rgb += .24;
+      } else if (finish == 4) {
+        // Approximate light scattered through red walls without revealing internal faces.
+        float rim = 1.0 - abs(dot(normalize(vNormal),normalize(vViewPosition)));
+        diffuseColor.rgb += vec3(.33,.025,.015)*rim*rim;
+      }
+      #include <color_fragment>
+    `,
+      )
+  }
   const pieces = [0, 1].map(() => {
     const mesh = new T.Mesh(new T.BufferGeometry(), material)
     scene.add(mesh)
@@ -262,8 +300,20 @@ export function viewer(canvas) {
     fit,
     zoom,
     setParts,
-    setColor(c) {
-      material.color.set(c)
+    setColor({
+      hex,
+      second,
+      grain,
+      flecks,
+      translucent,
+      roughness = 0.67,
+      metalness = 0.02,
+    }) {
+      material.color.set(hex)
+      material.roughness = roughness
+      material.metalness = metalness
+      finish.value = second ? 1 : grain ? 2 : flecks ? 3 : translucent ? 4 : 0
+      if (second) accent.value.set(second)
       invalidate()
     },
     setView(view) {
