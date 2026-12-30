@@ -72,13 +72,17 @@ export function viewer(canvas) {
     frame,
     width = 0,
     height = 0
-  function fit() {
-    const distance = grip
+  function fitDistance() {
+    return grip
       ? Math.max(61, (110 * height) / width + 15)
       : Math.max(
           ((width / height < 1 ? 450 : 475) * height) / width,
           open ? 305 : 260,
         )
+  }
+  function fit() {
+    if (!width || !height) return
+    const distance = fitDistance()
     controls.target.set(0, grip ? 14.8 : open ? 6 : 13, 0)
     camera.position
       .set(...(grip ? [0, 0, 1] : open ? [0.28, 1.6, 1] : [0.59, 0.62, 1]))
@@ -119,19 +123,84 @@ export function viewer(canvas) {
   }
   controls.addEventListener('change', invalidate)
   new ResizeObserver(() => {
+    if (!canvas.clientWidth || !canvas.clientHeight) return
+    const previous = width && fitDistance()
     width = canvas.clientWidth
     height = canvas.clientHeight
-    if (!width || !height) return
     camera.aspect = width / height
     camera.updateProjectionMatrix()
     renderer.setSize(width, height, false)
-    fit()
+    // Preserve orientation, target and the user's zoom relative to the fitted view.
+    if (!previous) fit()
+    else zoom(fitDistance() / previous)
   }).observe(canvas)
   function zoom(factor) {
     const v = camera.position.clone().sub(controls.target)
     camera.position.copy(controls.target).add(v.multiplyScalar(factor))
     controls.update()
     invalidate()
+  }
+  // Touch coordinates are viewport-relative, even after the sticky viewer scrolls.
+  // Own touch gestures on browsers with Touch Events. OrbitControls still handles
+  // mouse, pen and pointer-only platforms.
+  if ('ontouchstart' in window) {
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType === 'touch') e.stopImmediatePropagation()
+      },
+      { capture: true },
+    )
+    let previous
+    function gesture(e) {
+      if (e.cancelable) e.preventDefault()
+      const [a, b] = e.targetTouches
+      if (!a || e.targetTouches.length > 2) {
+        previous = null
+        return
+      }
+      const point = b
+        ? {
+            x: (a.clientX + b.clientX) / 2,
+            y: (a.clientY + b.clientY) / 2,
+            span: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+          }
+        : { x: a.clientX, y: a.clientY }
+      const start = previous
+      previous = point
+      if (!start || e.type !== 'touchmove') return
+      const dx = point.x - start.x,
+        dy = point.y - start.y
+      const offset = camera.position.clone().sub(controls.target)
+      if (!b) {
+        const orbit = new T.Spherical().setFromVector3(offset)
+        const speed = Math.PI / Math.min(width, height)
+        orbit.theta -= dx * speed
+        orbit.phi -= dy * speed
+        camera.position.setFromSpherical(orbit.makeSafe()).add(controls.target)
+        controls.update()
+        invalidate()
+      } else if (start.span > 0 && point.span > 0) {
+        const scale =
+          (2 *
+            offset.length() *
+            Math.tan(T.MathUtils.degToRad(camera.fov / 2))) /
+          height
+        const pan = new T.Vector3(-dx, dy, 0)
+          .multiplyScalar(scale)
+          .applyQuaternion(camera.quaternion)
+        controls.target.add(pan)
+        camera.position.add(pan)
+        zoom(start.span / point.span)
+      }
+    }
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'])
+      canvas.addEventListener(type, gesture, { passive: false })
+    // Safari also dispatches page-level pinch gestures.
+    for (const type of ['gesturestart', 'gesturechange'])
+      canvas.addEventListener(type, (e) => e.preventDefault(), {
+        passive: false,
+      })
   }
   canvas.onkeydown = (e) => {
     if (['+', '=', '-'].includes(e.key)) zoom(e.key === '-' ? 1.24 : 0.8)

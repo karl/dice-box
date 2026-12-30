@@ -149,6 +149,9 @@ canvas {
   height: 100%;
   cursor: grab;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 canvas:active {
   cursor: grabbing;
@@ -227,6 +230,7 @@ canvas:focus-visible {
   pointer-events: none;
 }
 #status {
+  pointer-events: none;
   position: absolute;
   top: 90px;
   background: var(--paper);
@@ -468,7 +472,7 @@ dialog p {
     display: block;
   }
   #stage {
-    height: 43dvh;
+    height: 43svh;
     min-height: 290px;
     z-index: 1;
     box-shadow: 0 1px 0 var(--line);
@@ -488,7 +492,7 @@ dialog p {
     font-size: 12px;
   }
   .tools {
-    bottom: 14px;
+    bottom: 29px;
   }
   .tools button {
     height: 29px;
@@ -498,7 +502,8 @@ dialog p {
     right: 45px;
   }
   .hint {
-    display: none;
+    font-size: 11px;
+    bottom: 6px;
   }
   #status {
     top: 55px;
@@ -538,7 +543,7 @@ dialog p {
   }
   input,
   select {
-    scroll-margin-top: 48dvh;
+    scroll-margin-top: 48svh;
   }
 }
 @media (max-width: 370px) {
