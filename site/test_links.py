@@ -23,7 +23,9 @@ def check(page, base):
     page.goto(base)
     ready()
     choices = page.locator("#colors button")
-    assert choices.count() == 10
+    assert choices.count() == 8
+    assert not page.get_by_text("PETG", exact=False).count()
+    assert not page.locator('[value="TranslucentRed"]').count()
     for button in choices.all():
         key = button.get_attribute("value")
         button.click()
@@ -60,7 +62,12 @@ def check(page, base):
     page.goto(base + "?pattern=invalid&font=bad&view=bad&color=bad&text=Fran%C3%A7ois")
     assert page.input_value("#text") == "François"
     assert query() == {"text": "François"}
-    print("Query updates, sharing, reload, reset and invalid parameters passed")
+    for retired in ("MatteWhite", "TranslucentRed"):
+        page.goto(base + "?color=" + retired)
+        ready()
+        assert query() == {}
+        assert page.locator('[value="BambuGreen"]').get_attribute("aria-pressed") == "true"
+    print("Query updates, sharing, reload, reset, invalid and retired colour parameters passed")
 
 
 if __name__ == "__main__":

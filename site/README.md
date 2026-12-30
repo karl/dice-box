@@ -10,7 +10,7 @@ The address bar updates with each design change. Copy the URL or use **Share des
 
 For example, append this to the site URL: `?pattern=Rhombi&color=NeonCity&font=Uncial&text=Rowan&view=grip`
 
-The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the ten filament choices. The keys are used in shared URLs.
+The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the eight PLA filament choices. The keys are used in shared URLs.
 
 The preview uses approximate [SpoolmanDB](https://github.com/Donkie/SpoolmanDB) shades with simulated finishes. Silk colour shifts, wood grain, marble flecks and light scattering in translucent walls will vary in print. Selecting a filament leaves the print project unchanged. Choose the appropriate material profile in the slicer before printing.
 

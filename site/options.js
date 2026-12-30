@@ -54,17 +54,4 @@ export const colors = {
     roughness: 0.84,
     flecks: true,
   },
-  TranslucentRed: {
-    name: 'Red',
-    type: 'PLA Translucent',
-    hex: '#B50011',
-    roughness: 0.42,
-    translucent: true,
-  },
-  MatteWhite: {
-    name: 'White',
-    type: 'PETG Matte',
-    hex: '#FFFFFF',
-    roughness: 0.98,
-  },
 }
