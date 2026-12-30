@@ -89,7 +89,19 @@ const worker = new Worker(new URL('./mesh.worker.js', import.meta.url), {
 })
 let revision = 0,
   timer
+function syncLink() {
+  const url = new URL(location.href)
+  url.hash = ''
+  for (const [key, initial] of Object.entries(defaults)) {
+    if (state[key] === initial) url.searchParams.delete(key)
+    else url.searchParams.set(key, state[key])
+  }
+  // Replace the current entry so Back doesn't replay every keystroke.
+  if (url.href !== location.href) history.replaceState(history.state, '', url)
+}
+
 function update() {
+  syncLink()
   const id = ++revision
   clearTimeout(timer)
   $('error').textContent = ''
@@ -154,7 +166,10 @@ for (const [key, hex] of Object.entries(colors)) {
   b.title = b.value = key
   b.setAttribute('aria-label', key)
   b.style.backgroundColor = hex
-  b.onclick = () => color(key)
+  b.onclick = () => {
+    color(key)
+    syncLink()
+  }
   $('colors').append(b)
 }
 for (const [key, [name]] of Object.entries(fonts)) {
@@ -174,7 +189,7 @@ function apply(values) {
   update()
 }
 function readLink() {
-  const q = new URLSearchParams(location.hash.slice(1))
+  const q = new URLSearchParams(location.search)
   const values = {
     view: ['grip', 'open'].includes(q.get('view')) ? q.get('view') : 'closed',
     text: (q.get('text') || '').slice(0, 30),
@@ -189,14 +204,16 @@ function readLink() {
   apply(values)
 }
 readLink()
-window.onhashchange = readLink
+window.onpopstate = readLink
 for (const button of document.querySelectorAll('.toggle button'))
-  button.onclick = () => show(button.id)
+  button.onclick = () => {
+    show(button.id)
+    syncLink()
+  }
 $('home').onclick = scene.fit
 $('plus').onclick = () => scene.zoom(0.8)
 $('minus').onclick = () => scene.zoom(1.25)
 $('reset').onclick = () => {
-  history.replaceState(null, '', location.pathname)
   apply({})
 }
 $('text').oninput = (e) => {
@@ -228,13 +245,10 @@ window.addEventListener('keydown', (e) => {
 if (matchMedia('(pointer:coarse)').matches)
   $('zoomHint').textContent = 'Pinch to zoom'
 $('share').onclick = () => {
-  const { pattern, color, font, text, view } = state
-  const url = new URL(location.href)
-  url.hash = new URLSearchParams({ pattern, color, font, text, view })
   $('body').innerHTML =
     '<h2>Share design</h2><p>This link includes your grip text and design choices.</p><input aria-label="Design link" readonly><p><button id="copyLink">Copy link</button></p>'
   const field = $('body').querySelector('input')
-  field.value = url.href
+  field.value = location.href
   $('modal').showModal()
   field.select()
   $('copyLink').onclick = async () => {

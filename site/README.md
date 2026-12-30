@@ -6,7 +6,11 @@ The production build uses relative URLs for GitHub Pages. Publish from the `main
 
 The build script indexes the base and lid STL vertices for the 4 mm magnet version. Both widths have the same exterior. The viewer uses WebGL 2 and a worker running Manifold in WebAssembly to subtract the grip letters from each half. The font contours and lighting are for preview. Use the CAD builder and sliced layer preview for printing.
 
-Grip text stays in the browser. Share links include the design and text in the URL fragment. Color is a visual preview of filament and does not change a print project.
+The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view. Default values are omitted. Reset clears the design parameters.
+
+For example, append this to the site URL: `?pattern=Rhombi&color=Pine&font=Uncial&text=Rowan&view=grip`
+
+The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. Color is a visual preview of filament and does not change a print project.
 
 For a smoke test, serve `docs/` over HTTP, rotate and zoom, then check Closed, Open and Grip. Enter text and change all fonts and patterns. Copy the design link, reset the box, then reopen the link and confirm the design returns. Check the same controls in a narrow viewport.
 

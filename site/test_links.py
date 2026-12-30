@@ -1,0 +1,65 @@
+"""Check query links against a served production build."""
+
+import sys
+from shutil import which
+from urllib.parse import parse_qsl, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+def check(page, base):
+    def query():
+        assert not urlsplit(page.evaluate("location.href")).fragment
+        return dict(
+            parse_qsl(
+                urlsplit(page.evaluate("location.href")).query, keep_blank_values=True
+            )
+        )
+
+    def ready():
+        page.wait_for_function("document.querySelector('#status')?.textContent === ''")
+        assert not page.locator("#error").inner_text()
+
+    page.goto(base)
+    ready()
+    history = page.evaluate("history.length")
+    page.click('#patterns [value="Rhombi"]')
+    assert query() == {"pattern": "Rhombi"}
+    page.click('#colors [value="Pine"]')
+    page.select_option("#font", "Uncial")
+    page.click("#grip")
+    assert query() == dict(pattern="Rhombi", color="Pine", font="Uncial", view="grip")
+    text = "A + B & #1?"
+    page.fill("#text", text)
+    assert query()["text"] == text
+    assert page.evaluate("history.length") == history
+    page.click("#share")
+    link = page.locator("dialog input").input_value()
+    assert link == page.evaluate("location.href")
+    page.keyboard.press("Escape")
+    page.click("#reset")
+    assert page.evaluate("location.href") == base
+
+    page.goto(link)
+    ready()
+    assert page.input_value("#text") == text
+    assert page.input_value("#font") == "Uncial"
+    for selector in ["#grip", '[value="Rhombi"]', '[value="Pine"]']:
+        assert page.locator(selector).get_attribute("aria-pressed") == "true"
+    page.click("#clear")
+    assert "text" not in query()
+
+    page.goto(base + "?pattern=invalid&font=bad&view=bad&color=bad&text=Fran%C3%A7ois")
+    assert page.input_value("#text") == "François"
+    assert query() == {"text": "François"}
+    print("Query updates, sharing, reload, reset and invalid parameters passed")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            executable_path=which("chromium"),
+            args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+        )
+        check(browser.new_page(reduced_motion="reduce"), sys.argv[1])
+        browser.close()
