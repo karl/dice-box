@@ -1,27 +1,165 @@
-"""Package the selected current CAD meshes for both embedded magnet sizes."""
-import os
-import sys
-from pathlib import Path
-from parameters import Dimensions, REVISION, slug, hex_size_suffix, lid_interior_suffix
-ROOT=Path(__file__).resolve().parent.parent
-sys.path.insert(0,str(ROOT))
+"""Create Bambu A1 mini two-plate projects from verified tile STL pairs."""
 
-def package(p=Dimensions(),mesh_dir=None):
-    from build import names
-    import packagev16 as common
-    mesh_dir=Path(mesh_dir or ROOT/f"cad/exports/v{REVISION}").resolve()
-    os.chdir(ROOT)
-    ends=(p.mouth_z-p.base_magnet_roof,p.half_height-p.lid_stop_depth-p.lid_magnet_roof)
-    bounds=tuple((z-p.magnet_thickness-p.magnet_clearance,z) for z in ends)
-    pauses=tuple(round(z+.2,1) for z in ends)
-    if any(abs(z/.2-round(z/.2))>1e-6 for z in ends):
-        raise ValueError("Magnet ceilings must align with 0.2 mm layers")
-    old_base,old_lid=common.base_design,common.design
-    try:
-        common.base_design,common.design=names(p)
-        for w in (3,4):
-            filename=f"DiceBox_V{REVISION}_{slug(p.d4_orientation)}_{slug(p.outside_pattern)}_{slug(p.top)}{hex_size_suffix(p)}{lid_interior_suffix(p)}_10x{w}x2.3mf"
-            common.create(filename,[w,w],mesh_dir=mesh_dir,cavity_bounds=bounds,pause_heights=pauses,cad_version=f"V{REVISION} {p.d4_orientation} / {p.outside_pattern} / {p.top} / {p.lid_interior}")
-    finally:
-        common.base_design,common.design=old_base,old_lid
+import xml.etree.ElementTree as ET
+from zipfile import ZIP_DEFLATED, ZipFile
 
+import archive as common
+import numpy as np
+from grip import engrave
+from selected_wireframe_mesh import ROOT, mesh_check
+
+
+def stable(v, f):
+    # The plate rotation can introduce a float32-collinear sliver. Shift
+    # only an affected vertex by at most 0.15 micrometres, maintaining z bed.
+    def good(ff):
+        t = v[ff].astype(np.float32)
+        return np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]).any(1)
+
+    bad = np.flatnonzero(~good(f))
+    if not len(bad):
+        return v
+    adj = {}
+    for i, face in enumerate(f):
+        for j in face:
+            adj.setdefault(j, []).append(i)
+    for _ in range(12):
+        bad = np.flatnonzero(~good(f))
+        if not len(bad):
+            return v
+        for i in bad:
+            if good(f[i : i + 1])[0]:
+                continue
+            fixed = False
+            for j in f[i]:
+                old = v[j].copy()
+                ff = f[adj[j]]
+                previous = np.sum(~good(ff))
+                for delta in [
+                    0.000035,
+                    -0.000035,
+                    0.00008,
+                    -0.00008,
+                    0.00015,
+                    -0.00015,
+                ]:
+                    for a in [2, 0, 1]:
+                        if (
+                            a == 2
+                            and min(
+                                abs(old[2] - v[:, 2].min()), abs(old[2] - v[:, 2].max())
+                            )
+                            < 0.001
+                        ):
+                            continue
+                        v[j] = old
+                        v[j, a] += delta
+                        if good(f[i : i + 1])[0] and np.sum(~good(ff)) < previous:
+                            fixed = True
+                            break
+                    if fixed:
+                        break
+                if fixed:
+                    break
+                v[j] = old
+    assert good(f).all()
+    return v
+
+
+def package(kind, w, text, font, target):
+    folder = ROOT / "cad/models" / kind
+    data = common.template("box")
+    label = text or "Plain"
+    r = ET.fromstring(data["3D/3dmodel.model"])
+    r.set("xmlns:BambuStudio", "http://schemas.bambulab.com/package/2021")
+    common.source_meta(r, "Title", f"V33 {kind} – {label}, 10×{w}×2 magnets")
+    common.source_meta(
+        r,
+        "Description",
+        f"{kind} base and lid. Wireframe dice with names below. Check magnet pauses before printing.",
+    )
+    items = r.findall(".//" + common.tag("item"))
+    conf = ET.fromstring(data["Metadata/model_settings.config"])
+    pics = []
+    labels = []
+    for i, part in enumerate(("Base", "Lid")):
+        v, f = common.read_stl(folder / f"{part}{w}.stl")
+        if text:
+            v, f = engrave(v, f, text, font, part == "Lid")
+        v[:, :2] = v[:, :2] @ np.array([[1, 1], [-1, 1]]) / np.sqrt(2)
+        v, half = common.centre(v)
+        v = stable(v, f)
+        assert mesh_check(v[f].astype(np.float32)) == 5
+        data[f"3D/Objects/object_{i + 2}.model"] = common.mesh_xml(
+            data[f"3D/Objects/object_{i + 2}.model"], v, f
+        )
+        tr = items[i].get("transform").split()
+        tr[-1] = str(half[2])
+        items[i].set("transform", " ".join(tr))
+        lab = f"{part} - {kind} - 10 x {w} x 2 mm"
+        labels.append(lab)
+        if text:
+            lab += f" - {text} ({font})"
+        for md in conf.findall("object")[i].findall(".//metadata"):
+            if md.get("key") == "name":
+                md.set("value", lab)
+        for md in conf.findall("plate")[i].findall("metadata"):
+            if md.get("key") == "plater_name":
+                md.set("value", lab)
+        pic = common.plate_render(v, f)
+        pics.append(pic)
+        for key in ("plate", "plate_no_light", "top"):
+            data[f"Metadata/{key}_{i + 1}.png"] = common.png(pic)
+        tr = np.array(list(map(float, tr)))
+        placed = v @ tr[:9].reshape(3, 3) + tr[9:]
+        placed[:, 0] -= 216 * i
+        assert (
+            placed[:, :2].min() > 0
+            and placed[:, :2].max() < 180
+            and abs(placed[:, 2].min()) < 1e-5
+        )
+    data["3D/3dmodel.model"] = common.xml(r)
+    data["Metadata/model_settings.config"] = common.xml(conf)
+    cover = common.cover(pics, labels)
+    for n, sz in (
+        ("thumbnail_3mf", (180, 240)),
+        ("thumbnail_middle", (510, 680)),
+        ("thumbnail_small", (141, 188)),
+    ):
+        data[f"Auxiliaries/.thumbnails/{n}.png"] = common.png(cover.resize(sz))
+    with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=6) as z:
+        for k, b in data.items():
+            z.writestr(k, b)
+    with ZipFile(target) as z:
+        assert z.testzip() is None
+        for name in [
+            "Metadata/project_settings.config",
+            "Metadata/custom_gcode_per_layer.xml",
+        ]:
+            assert data[name] == z.read(name)
+        ps = ET.fromstring(z.read("Metadata/custom_gcode_per_layer.xml"))
+        assert np.allclose(
+            [float(t.get("top_z")) for t in ps.findall(".//layer")], [15.8, 13.0]
+        )
+        for i in (2, 3):
+            obj = ET.fromstring(z.read(f"3D/Objects/object_{i}.model"))
+            v = np.array(
+                [
+                    [float(a.get(k)) for k in ("x", "y", "z")]
+                    for a in obj.findall(".//{*}vertex")
+                ],
+                dtype=np.float32,
+            )
+            f = np.array(
+                [
+                    [int(a.get(k)) for k in ("v1", "v2", "v3")]
+                    for a in obj.findall(".//{*}triangle")
+                ]
+            )
+            assert mesh_check(v[f]) == 5
+    print(
+        target.name,
+        "two plates, closed meshes, profile and magnet pauses verified",
+        flush=True,
+    )
+    return target

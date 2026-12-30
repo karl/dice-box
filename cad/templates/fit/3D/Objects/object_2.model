@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" unit="millimeter" xml:lang="en-US" requiredextensions="p" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
+ <metadata name="BambuStudio:3mfVersion">1</metadata>
+ <resources>
+  <object id="1" p:UUID="00020000-81cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <mesh><vertices/><triangles/></mesh>
+  </object>
+ </resources>
+ <build />
+</model>

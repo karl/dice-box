@@ -5,3 +5,4 @@ shapely==2.2.0
 trimesh==5.2.6
 manifold3d==4.0.0
 Pillow>=11,<13
+matplotlib>=3.9,<4

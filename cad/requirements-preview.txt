@@ -1,5 +1,0 @@
-# Minimal CAD environment. Install matching ocp-vscode via the VS Code viewer's Library Manager.
-build123d==0.10.0
-numpy==2.3.5
-scipy>=1.15,<2
-shapely==2.2.0

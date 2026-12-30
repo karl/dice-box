@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<custom_gcodes_per_layer><plate><plate_info id="1" /><layer top_z="15.8" type="1" extruder="1" color="" extra="" gcode="M400 U1" /><mode value="SingleExtruder" /></plate><plate><plate_info id="2" /><layer top_z="13.0" type="1" extruder="1" color="" extra="" gcode="M400 U1" /><mode value="SingleExtruder" /></plate></custom_gcodes_per_layer>

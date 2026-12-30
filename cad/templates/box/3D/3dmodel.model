@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" unit="millimeter" xml:lang="en-US" requiredextensions="p" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
+ <metadata name="Application">BambuStudio-01.10.01.50</metadata>
+ <metadata name="BambuStudio:3mfVersion">1</metadata>
+ <metadata name="Copyright" />
+ <metadata name="CreationDate">2025-05-29</metadata>
+ <metadata name="Description" />
+ <metadata name="Designer">Nollva</metadata>
+ <metadata name="DesignerUserId">3330219122</metadata>
+ <metadata name="License">BY</metadata>
+ <metadata name="ModificationDate">2026-12-27</metadata>
+ <metadata name="Origin">remix</metadata>
+ <metadata name="Title" />
+ <resources>
+  <object id="2" p:UUID="00000002-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_2.model" objectid="1" p:UUID="00020000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0" />
+   </components>
+  </object>
+  <object id="4" p:UUID="00000003-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_3.model" objectid="3" p:UUID="00030000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0" />
+   </components>
+  </object>
+ </resources>
+ <build p:UUID="2c7c17d8-22b5-4d84-8835-1976022ea369">
+  <item objectid="2" p:UUID="00000002-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 90 90 8" printable="1" />
+  <item objectid="4" p:UUID="00000004-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 306 90 7.745358944" printable="1" />
+ </build>
+<metadata name="CopyRight">"[{\"link\": \"https://www.printables.com/model/434601\", \"title\": \"https://www.printables.com/model/434601\", \"author\": \"https://www.printables.com/model/434601\"}, {\"link\": \"https://www.printables.com/model/428297\", \"title\": \"https://www.printables.com/model/428297\", \"author\": \"https://www.printables.com/model/428297\"}]"</metadata><metadata name="ProfileTitle">A1 mini 0.20mm - embedded magnet pause</metadata><metadata name="ProfileDescription">V33 A1 mini profile; custom wireframe lid.</metadata><metadata name="ProfileUserId">3330219122</metadata><metadata name="ProfileUserName">Little Printy</metadata><metadata name="DesignRegion">US</metadata></model>
