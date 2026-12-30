@@ -16,6 +16,10 @@ The preview uses approximate [SpoolmanDB](https://github.com/Donkie/SpoolmanDB) 
 
 For a smoke test, serve `docs/` over HTTP, rotate and zoom, then check Closed, Open and Grip. Enter text and change all fonts and patterns. Copy the design link, reset the box, then reopen the link and confirm the design returns. Check the same controls in a narrow viewport.
 
+## View transitions
+
+Closed, Open and Grip use a shared 1.2-second ease-in/ease-out transition for the lid, lighting, camera orbit, zoom and target. Switching views midway starts from the displayed pose. Manual camera interaction takes control immediately, while the lid finishes moving. Initial links and reduced-motion preferences use the final view without animation. Run `node test_views.mjs` to check transition timing and camera interpolation.
+
 ## Mobile gestures
 
 Drag on the model with one finger to orbit. Pinch with two fingers to zoom or slide both fingers to pan. Scroll over the customization panel to reach the remaining settings. Expanding the viewer and changing the available screen height preserve the camera. Use the target button to recenter.

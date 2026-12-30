@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { viewProgress, interpolateOrbit } from './view-transition.js'
 
 export function viewer(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
@@ -108,16 +109,17 @@ export function viewer(canvas) {
   key.shadow.mapSize.set(2048, 2048)
   key.shadow.bias = -0.00003
   key.shadow.normalBias = 0.015
-  function lightView(open) {
-    ambient.intensity = open ? 1.45 : 0.95
-    key.position.set(...(open ? [-50, 90, 25] : [-95, 65, 40]))
-    key.intensity = open ? 2.35 : 2.65
-    key.castShadow = !open
-    rear.intensity = open ? 1.35 : 1.0
-    fill.position.set(...(open ? [30, 4, 60] : [25, 8, 65]))
-    fill.intensity = open ? 0.48 : 0.3
+  function lightView(amount) {
+    ambient.intensity = T.MathUtils.lerp(0.95, 1.45, amount)
+    key.position.set(-95, 65, 40).lerp(new T.Vector3(-50, 90, 25), amount)
+    key.intensity = T.MathUtils.lerp(2.65, 2.35, amount)
+    key.castShadow = amount < 1
+    key.shadow.intensity = 1 - amount
+    rear.intensity = T.MathUtils.lerp(1.0, 1.35, amount)
+    fill.position.set(25, 8, 65).lerp(new T.Vector3(30, 4, 60), amount)
+    fill.intensity = T.MathUtils.lerp(0.3, 0.48, amount)
   }
-  lightView(false)
+  lightView(0)
 
   // Feather the contact shadow independently of the transparent WebGL background.
   function shadow(blur, opacity, dx, dz) {
@@ -148,8 +150,9 @@ export function viewer(canvas) {
   ])
   let open = false,
     grip = false,
-    lastTime = 0,
     amount = 0,
+    transition = null,
+    initialized = false,
     frame,
     width = 0,
     height = 0
@@ -161,27 +164,51 @@ export function viewer(canvas) {
           open ? 305 : 260,
         )
   }
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  function fittedPose() {
+    const target = new T.Vector3(0, grip ? 14.8 : open ? 6 : 13, 0)
+    const orbit = new T.Spherical().setFromVector3(
+      new T.Vector3(...(grip ? [0.045, 0.055, 1] : open ? [0.28, 1.6, 1] : [0.25, 0.32, 1]))
+        .setLength(fitDistance()),
+    )
+    return { target, orbit }
+  }
+  function applyPose(target, orbit) {
+    controls.target.copy(target)
+    camera.position.setFromSpherical(orbit).add(target)
+    controls.update()
+  }
+  function stopCameraMotion() {
+    if (transition) transition.camera = null
+    controls.enableDamping = true
+  }
   function fit() {
     if (!width || !height) return
-    const distance = fitDistance()
-    controls.target.set(0, grip ? 14.8 : open ? 6 : 13, 0)
-    camera.position
-      .set(...(grip ? [0.045, 0.055, 1] : open ? [0.28, 1.6, 1] : [0.25, 0.32, 1]))
-      .setLength(distance)
-      .add(controls.target)
+    stopCameraMotion()
+    const { target, orbit } = fittedPose()
+    // Recentring must discard any remaining drag inertia.
+    controls.enableDamping = false
     controls.update()
+    applyPose(target, orbit)
+    controls.enableDamping = true
     invalidate()
   }
   function draw(now) {
     frame = 0
-    const delta = Number(open) - amount
-    if (Math.abs(delta) > 0.001) {
-      amount += matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? delta
-        : delta * (1 - Math.exp(-Math.min(100, now - lastTime) / 85))
-      lastTime = now
-      invalidate()
-    } else amount = Number(open)
+    if (transition) {
+      const t = reducedMotion.matches ? 1 : viewProgress(now - transition.started)
+      amount = T.MathUtils.lerp(transition.from, Number(open), t)
+      lightView(amount)
+      if (transition.camera) {
+        const { target, orbit } = fittedPose()
+        const start = transition.camera
+        applyPose(start.target.clone().lerp(target, t), interpolateOrbit(start.orbit, orbit, t))
+      }
+      if (t === 1) {
+        transition = null
+        controls.enableDamping = true
+      } else invalidate()
+    }
     base.position.z = 23 * amount
     lid.position.set(
       0,
@@ -203,6 +230,7 @@ export function viewer(canvas) {
     if (!frame) frame = requestAnimationFrame(draw)
   }
   controls.addEventListener('change', invalidate)
+  controls.addEventListener('start', stopCameraMotion)
   new ResizeObserver(() => {
     if (!canvas.clientWidth || !canvas.clientHeight) return
     const previous = width && fitDistance()
@@ -213,9 +241,14 @@ export function viewer(canvas) {
     renderer.setSize(width, height, false)
     // Preserve orientation, target and the user's zoom relative to the fitted view.
     if (!previous) fit()
-    else zoom(fitDistance() / previous)
+    else {
+      const factor = fitDistance() / previous
+      if (transition?.camera) transition.camera.orbit.radius *= factor
+      zoom(factor, false)
+    }
   }).observe(canvas)
-  function zoom(factor) {
+  function zoom(factor, manual = true) {
+    if (manual) stopCameraMotion()
     const v = camera.position.clone().sub(controls.target)
     camera.position.copy(controls.target).add(v.multiplyScalar(factor))
     controls.update()
@@ -235,6 +268,7 @@ export function viewer(canvas) {
     let previous
     function gesture(e) {
       if (e.cancelable) e.preventDefault()
+      if (e.type === 'touchstart') stopCameraMotion()
       const [a, b] = e.targetTouches
       if (!a || e.targetTouches.length > 2) {
         previous = null
@@ -286,6 +320,7 @@ export function viewer(canvas) {
   canvas.onkeydown = (e) => {
     if (['+', '=', '-'].includes(e.key)) zoom(e.key === '-' ? 1.24 : 0.8)
     if (!e.key.startsWith('Arrow')) return
+    stopCameraMotion()
     e.preventDefault()
     const v = new T.Spherical().setFromVector3(
       camera.position.clone().sub(controls.target),
@@ -382,8 +417,28 @@ export function viewer(canvas) {
     setView(view) {
       open = view === 'open'
       grip = view === 'grip'
-      lightView(open)
-      fit()
+      if (!initialized || !width || !height || reducedMotion.matches) {
+        initialized = true
+        transition = null
+        amount = Number(open)
+        lightView(amount)
+        fit()
+        invalidate()
+        return
+      }
+      // A single easing clock drives the lid, lighting, target and camera.
+      // Interrupted transitions start from the currently displayed pose.
+      controls.enableDamping = false
+      controls.update()
+      transition = {
+        started: performance.now(),
+        from: amount,
+        camera: {
+          target: controls.target.clone(),
+          orbit: new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target)),
+        },
+      }
+      invalidate()
     },
   }
 }
