@@ -61,10 +61,11 @@ def magnet_tools(p, w, lid):
         else p.mouth_z - p.base_magnet_roof
     )
     bottom = top - p.magnet_thickness - p.magnet_clearance
+    xy_clearance = p.lid_magnet_xy_clearance if lid else p.base_magnet_xy_clearance
     return [
         box(
-            w + p.magnet_clearance,
-            p.magnet_length + p.magnet_clearance,
+            w + xy_clearance,
+            p.magnet_length + xy_clearance,
             bottom,
             top,
             x,
@@ -160,3 +161,4 @@ def check_pair(p, base, lid, dice):
     for dx, dy in ((0.23, 0), (0, 0.23)):
         assert volume(base.intersect(Pos(dx, dy, 0) * cap)) < 1e-4, "lip clearance"
     return cap
+

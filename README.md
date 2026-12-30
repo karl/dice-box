@@ -12,7 +12,7 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | Herringbone | [3MF](projects/Herringbone-10x4x2.3mf) | [3MF](projects/Herringbone-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
-[Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 use the raised seats. The base interior is plain. The lid has wireframe dice with the names below.
+[Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
 ![Seven exterior patterns and the fixed lid interior](renders/exteriors.png)
 
@@ -20,11 +20,20 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
+## V34 — physical print feedback (2026-12-30)
+
+- Every calibrated die seat is lowered by 1.0 mm, without changing the nominal die sizes, orientations or the previous per-die corrections.
+- Interior lid dice motifs and labels are recessed 0.8 mm instead of 0.4 mm. The exterior lid pattern depth is unchanged.
+- RegularHex uses a planar lower bevel and preserves the straight-panel pattern pitch into that bevel. The small diagonal corners still accommodate the change in perimeter.
+- RegularHex mating peaks and valleys are clipped by 0.30 mm in Z to form approximately 1 mm-wide flat tips on straight faces; the mating band is thicker (1.10 versus 0.95 mm). The internal register is unchanged.
+- Magnet pocket height remains 2.2 mm. Total XY clearance is 0.15 mm on the base and 0.10 mm on the lid (previously 0.20 mm each). Test real magnets before committing to a full print; tolerances are provisional.
+- The Quality profile uses 60 mm/s outer walls, 120 mm/s inner walls, 60 mm/s top surfaces, and 1500 mm/s² outer-wall acceleration, with the established slow first layer. 
+
 ## Printing
 
-Open the unsliced 3MF as a project in Bambu Studio. The A1 mini profile uses a 0.4 mm nozzle, 0.20 mm layers, Bambu PLA Basic and textured PEI. SlowStart uses 25 mm/s for the first layer and 40 mm/s for first-layer infill. Bambu Studio shares those settings across both plates.
+Open the unsliced 3MF as a project in Bambu Studio. The A1 mini profile uses a 0.4 mm nozzle, 0.20 mm layers, Bambu PLA Basic and textured PEI. The first layer remains at 25 mm/s and first-layer infill at 40 mm/s. Bambu Studio shares those settings across both plates.
 
-Check the sliced preview for the magnet pauses before printing. Insert four magnets per half, checking that each pair attracts and each magnet sits below the covering layer. The base pauses at **15.8 mm** and the lid at **13.0 mm**. The fit test needs no magnets.
+Check the sliced preview for the magnet pauses before printing. Insert four magnets per half, checking that each pair attracts and each magnet sits below the covering layer. The base pauses at **15.8 mm** and the lid at **13.0 mm**. The dice fit test needs no magnets. For the tighter magnet pockets, print an [open 4 mm coupon](projects/MagnetFit-10x4x2.stl) or [3 mm coupon](projects/MagnetFit-10x3x2.stl) with the same PLA, 0.4 mm nozzle and quality settings. From the notched end the total XY clearances are 0.10, 0.15, 0.20, 0.25 and 0.30 mm; test that magnets can be pressed fully below the surface and cannot easily lift. Use the measured clearance before printing a whole case. If a magnet is loose or protruding, do not resume until it is secure and below the covering layer.
 
 The projects have been checked digitally. The complete range has not been physically print-tested.
 
@@ -64,5 +73,6 @@ Verification checks the archives, print-bed bounds, closed meshes, cavity dimens
 ## Credits
 
 Based on [Cool D&D Dice-Set Container (Beginner Friendly)](https://makerworld.com/en/models/980387) by Nollva, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original A1 mini profile by Little Printy. Upstream designs [434601](https://www.printables.com/model/434601) and [428297](https://www.printables.com/model/428297). Polyhedral dice icons by Lonnie Tapscott via The Noun Project, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes include enclosed magnet pockets, placement and pause metadata, test pieces, the lip and scoop.
+
 
 

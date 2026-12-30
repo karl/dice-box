@@ -16,7 +16,8 @@ class Dimensions:
     seam_gap: float = 0.18
     seam_corner_relief: float = 0.12
     seam_band_remove: float = 1.2
-    seam_band_add: float = 0.95
+    seam_band_add: float = 1.10
+    seam_tip_flat: float = 0.30
     seam_extension: float = 1.2
     texture_bed_fade: float = 0.7
     texture_corner_cells: float = 1.4
@@ -50,7 +51,10 @@ class Dimensions:
     grip_break_width: float = 54.8
     magnet_length: float = 10.0
     magnet_thickness: float = 2.0
-    magnet_clearance: float = 0.2
+    magnet_clearance: float = 0.2  # vertical clearance; preserves pause heights
+    base_magnet_xy_clearance: float = 0.15
+    lid_magnet_xy_clearance: float = 0.10
+    seat_lowering: float = 1.0
     magnet_x: float = 83.9
     magnet_y: float = 6.6
     base_magnet_roof: float = 0.4
@@ -76,7 +80,7 @@ class Dimensions:
 
     @property
     def die_top(self):
-        return self.lid_plane - self.headroom
+        return self.lid_plane - self.headroom - self.seat_lowering
 
     @property
     def end_pitch(self):
@@ -84,7 +88,7 @@ class Dimensions:
 
     @property
     def fit_floor(self):
-        return self.die_top - self.fit_target_height
+        return self.lid_plane - self.headroom - self.fit_target_height
 
     @property
     def grip_side_run(self):
@@ -162,10 +166,10 @@ def outer_profile_specs(p, lid):
             (p.half_height, 0, 0, c, c),
         ]
     return [
-        (0, 2.275, 2.156, c, c),
-        (0.55, 2.282, 2.171, c, c),
+        (0, 2.282 / 2.16 * 2.71, 2.171 / 2.16 * 2.71, c, c),
         (2.71, 0, 0, c, c),
         (6.82, 0, 0, c, c),
         (10.8, 0, 0, c, c),
         (p.half_height, 0, 0, c, c),
     ]
+

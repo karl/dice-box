@@ -35,15 +35,14 @@ def export(obj, p):
     b.wm.stl_export(filepath=str(p), export_selected_objects=True)
 
 
-env = imp(CUT / "LowerEnvelope.stl")
 cuts = [imp(CUT / f"GripCut{s}.stl") for s in [-1, 1]]
 dst = CUT / "Plain"
 dst.mkdir(exist_ok=True)
 for w in [3, 4]:
     obj = imp(OUT / "hex" / f"Base{w}.stl")
-    op(obj, env, "INTERSECT")
     for cut in cuts:
         op(obj, cut, "DIFFERENCE")
     export(obj, dst / f"Base{w}.stl")
     bpy.data.objects.remove(obj, do_unlink=True)
     copyfile(OUT / "hex" / f"Lid{w}.stl", dst / f"Lid{w}.stl")
+

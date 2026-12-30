@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 
 import manifold3d as mf
 import trimesh
-from bed_bevel_prototype import envelope, grip_cut
+from bed_bevel_prototype import grip_cut
 from build123d import export_stl
 from dice import make_seats
 from lid_interior import shapes
@@ -49,5 +49,5 @@ if __name__ == "__main__":
         save(base ^ base_skin, folder / f"Base{w}.stl")
         save((lid ^ lid_skin) - roof, folder / f"Blank{w}.stl")
         build_lid(folder / f"Blank{w}.stl", folder / f"Lid{w}.stl", motifs)
-    envelope()
     grip_cut()
+

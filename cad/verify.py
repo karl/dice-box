@@ -63,7 +63,7 @@ def check(path, kind=None, width=None):
             for hole in holes:
                 bounds = hole[:6].reshape(2, 3)
                 assert np.allclose(
-                    np.diff(bounds, axis=0), [width + 0.2, 10.2, 2.2], atol=0.001
+                    np.diff(bounds, axis=0), [width + (p.lid_magnet_xy_clearance if i else p.base_magnet_xy_clearance), 10 + (p.lid_magnet_xy_clearance if i else p.base_magnet_xy_clearance), 2.2], atol=0.001
                 )
                 assert np.allclose(
                     abs(bounds.mean(0)[:2]), [p.magnet_x, p.magnet_y], atol=0.001
@@ -83,6 +83,8 @@ def check(path, kind=None, width=None):
                 profile["initial_layer_speed"],
                 profile["initial_layer_infill_speed"],
             ) == ("25", "40")
+            assert profile["outer_wall_speed"] == "60"
+            assert profile["outer_wall_acceleration"] == "1500"
             plates = ET.fromstring(z.read(pauses)).findall("plate")
             assert [
                 (
@@ -103,3 +105,4 @@ if __name__ == "__main__":
     for kind in PATTERNS.values():
         for width in (3, 4):
             check(projects / f"{kind}-10x{width}x2.3mf", kind, width)
+

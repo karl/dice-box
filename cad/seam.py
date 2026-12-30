@@ -33,7 +33,12 @@ def seam_geometry(p):
                 t = (v - a[axis]) / (b[axis] - a[axis])
                 if 0 < t < 1:
                     extra.append((1 - t) * us[i] + t * us[i + 1])
-    s = sorted(set([*us, *extra, *np.arange(phase(p) * pitch, us[-1], pitch / 2)]))
+    # Add exact breakpoints at either side of each flattened crest/valley.
+    # A 0.30 mm vertical crop gives each tip a nozzle-scale plateau.
+    flat_dx = p.seam_tip_flat * sqrt(3)
+    peaks = np.arange(phase(p) * pitch - pitch, us[-1] + pitch, pitch / 2)
+    stations = [x + d for x in peaks for d in (-flat_dx, 0, flat_dx) if 0 < x + d < us[-1]]
+    s = sorted(set([*us, *extra, *stations]))
     s = [x for i, x in enumerate(s) if i == 0 or x - s[i - 1] > 1e-7]
     s = np.asarray(s[:-1])
     # At the mid-row boundary hexagon vertices alternate high/low.
@@ -41,6 +46,9 @@ def seam_geometry(p):
         1
         - 4 * np.minimum(((s / pitch) - phase(p)) % 1, 1 - ((s / pitch) - phase(p)) % 1)
     )
+    amplitude = pitch / (4 * sqrt(3))
+    z = np.clip(z, p.half_height - amplitude + p.seam_tip_flat,
+                p.half_height + amplitude - p.seam_tip_flat)
     indices = np.clip(np.searchsorted(us, s, side="right") - 1, 0, len(us) - 2)
     frac = (s - us[indices]) / (us[indices + 1] - us[indices])
     xy = (1 - frac[:, None]) * ring[indices] + frac[:, None] * ring[indices + 1]
@@ -126,3 +134,4 @@ def manifold(vertices, faces):
     if mesh.status() != mf.Error.NoError or mesh.is_empty():
         raise ValueError(f"Invalid manifold: {mesh.status()}")
     return mesh
+

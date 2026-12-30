@@ -72,11 +72,11 @@ def package(kind, w, text, font, target):
     label = text or "Plain"
     r = ET.fromstring(data["3D/3dmodel.model"])
     r.set("xmlns:BambuStudio", "http://schemas.bambulab.com/package/2021")
-    common.source_meta(r, "Title", f"V33 {kind} – {label}, 10×{w}×2 magnets")
+    common.source_meta(r, "Title", f"V34 {kind} – {label}, 10×{w}×2 magnets")
     common.source_meta(
         r,
         "Description",
-        f"{kind} base and lid. Wireframe dice with names below. Check magnet pauses before printing.",
+        f"{kind} base and lid. 0.8 mm wireframe engravings and 1 mm lower seats. Check magnet pauses before printing.",
     )
     items = r.findall(".//" + common.tag("item"))
     conf = ET.fromstring(data["Metadata/model_settings.config"])
@@ -163,3 +163,4 @@ def package(kind, w, text, font, target):
         flush=True,
     )
     return target
+

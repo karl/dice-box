@@ -19,7 +19,7 @@ from scipy.sparse.csgraph import connected_components
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "cad/exports/v33"
-DEPTH = 0.4
+DEPTH = 0.8
 ROOF = np.float32(2.8)
 FLOOR = np.float32(2.8 - DEPTH)
 DT = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("attr", "<u2")])
@@ -261,3 +261,4 @@ def build_lid(source, dst, cut):
         "mm³ removed; mesh, winding, backing, unchanged exterior verified",
         flush=True,
     )
+

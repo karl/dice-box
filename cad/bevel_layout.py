@@ -87,7 +87,33 @@ def station_series(p, rings, zs, lid):
         # vertical main wall and contoured seam keep natural pitch.
         weight = np.maximum(0, 1 - zs / getattr(p, "upper_bevel_height", 2.71))
         return (1 - weight[:, None]) * seam + weight[:, None] * roof
-    return np.broadcast_to(seam, (len(zs), len(seam))).copy()
+    series = np.broadcast_to(seam, (len(zs), len(seam))).copy()
+    # Keep the pattern on each long face at the same horizontal pitch as
+    # the straight wall. Crop rather than squeeze the outer columns.
+    # Preserve the same pitch on short ends too. The small diagonal corner
+    # transitions absorb the unavoidable perimeter mismatch.
+    ref = rings[-1]
+    for k, ring in enumerate(rings):
+        for sign in (-1, 1):
+            ids = np.flatnonzero(np.isclose(ring[:, 1], sign * np.abs(ring[:, 1]).max()))
+            if len(ids) < 2:
+                continue
+            # Straight long-face station slope, fitted using the unchanged seam.
+            i, j = ids[0], ids[-1]
+            a = (seam[j] - seam[i]) / (ref[j, 0] - ref[i, 0])
+            b = seam[i] - a * ref[i, 0]
+            series[k, ids] = a * ring[ids, 0] + b
+        # The +X end crosses the periodic origin; the -X end is centred
+        # half way around the loop. Match each straight end in physical Y.
+        for ids in (np.array([0, 1, 2]), np.array([9, 10, 11, 12]), np.array([19, 20, 21])):
+            i, j = ids[0], ids[-1]
+            a = (seam[j] - seam[i]) / (ref[j, 1] - ref[i, 1])
+            b = seam[i] - a * ref[i, 1]
+            series[k, ids] = a * ring[ids, 1] + b
+        if not np.all(np.diff(series[k]) > 0):
+            # Degenerate short-end mapping is not allowed.
+            series[k] = seam
+    return series
 
 
 def wall_u(p, xy):
@@ -102,3 +128,4 @@ def wall_u(p, xy):
     )
     i = np.argmin(np.linalg.norm(r[:-1] + f[:, None] * v - xy, axis=1))
     return (1 - f[i]) * u[i] + f[i] * u[i + 1]
+
