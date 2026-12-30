@@ -14,7 +14,7 @@ class BoxTests(unittest.TestCase):
         self.assertEqual(
             expected | {"Fit.3mf"}, {p.name for p in (ROOT / "projects").glob("*.3mf")}
         )
-        self.assertEqual(len(expected), 14)
+        self.assertEqual(len(expected), 22)
         with self.assertRaises(ValueError):
             build(magnet_width=5)
 
@@ -45,3 +45,4 @@ class BoxTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

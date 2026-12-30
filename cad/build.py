@@ -14,6 +14,10 @@ PATTERNS = {
     "octagon-diamond": "OctagonDiamond",
     "masonry": "Masonry",
     "herringbone": "Herringbone",
+    "draconic-armour": "DraconicArmour",
+    "arcane-lattice": "ArcaneLattice",
+    "chainmail": "Chainmail",
+    "woodland-weave": "WoodlandWeave",
     "smooth": "Smooth",
 }
 
@@ -52,3 +56,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

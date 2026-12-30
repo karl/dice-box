@@ -10,11 +10,15 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | Octagons and diamonds | [3MF](projects/OctagonDiamond-10x4x2.3mf) | [3MF](projects/OctagonDiamond-10x3x2.3mf) |
 | Masonry | [3MF](projects/Masonry-10x4x2.3mf) | [3MF](projects/Masonry-10x3x2.3mf) |
 | Herringbone | [3MF](projects/Herringbone-10x4x2.3mf) | [3MF](projects/Herringbone-10x3x2.3mf) |
+| Draconic armour | [3MF](projects/DraconicArmour-10x4x2.3mf) | [3MF](projects/DraconicArmour-10x3x2.3mf) |
+| Arcane lattice | [3MF](projects/ArcaneLattice-10x4x2.3mf) | [3MF](projects/ArcaneLattice-10x3x2.3mf) |
+| Chainmail | [3MF](projects/Chainmail-10x4x2.3mf) | [3MF](projects/Chainmail-10x3x2.3mf) |
+| Woodland weave | [3MF](projects/WoodlandWeave-10x4x2.3mf) | [3MF](projects/WoodlandWeave-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
 [Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
-![Seven exterior patterns and the fixed lid interior](renders/exteriors.png)
+![Eleven exterior patterns and the fixed lid interior](renders/exteriors.png)
 
 ## Interactive preview
 
@@ -28,6 +32,10 @@ The [3D configurator](site/README.md) lets you rotate and zoom the box, open the
 - RegularHex mating peaks and valleys are clipped by 0.30 mm in Z to form approximately 1 mm-wide flat tips on straight faces; the mating band is thicker (1.10 versus 0.95 mm). The internal register is unchanged.
 - Magnet pocket height remains 2.2 mm. Total XY clearance is 0.15 mm on the base and 0.10 mm on the lid (previously 0.20 mm each). Test real magnets before committing to a full print; tolerances are provisional.
 - The Quality profile uses 60 mm/s outer walls, 120 mm/s inner walls, 60 mm/s top surfaces, and 1500 mm/s² outer-wall acceleration, with the established slow first layer. 
+
+## Fantasy exterior patterns
+
+Four original engraved patterns use approximately 0.84 mm-wide, 0.40 mm-deep grooves: staggered draconic armour plates, arcane compass stars and circles, alternating chain links and paired woodland leaves. Motifs use physical face coordinates and developed bevel distance, with aligned repeats on the long walls and lid. Narrow unengraved fold borders and diagonal corners keep fine tips away from bevel/bed edges; the short-end panels are independently centred. The straight seam, original smooth V34 mechanical geometry, grip, dice seats and both magnet widths are retained. These patterns are digitally verified prototypes, not yet physically print-tested.
 
 ## Printing
 
@@ -51,7 +59,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail`, `woodland-weave`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One) |

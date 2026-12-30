@@ -2,6 +2,7 @@
 
 import numpy as np
 from build import PATTERNS, ROOT
+from fantasy_patterns import PATTERNS as FANTASY
 from matplotlib.font_manager import findfont
 from PIL import Image, ImageDraw, ImageFont
 from selected_wireframe_mesh import read_tris
@@ -31,6 +32,10 @@ def render():
         for j in facing[np.argsort(t[facing, :, 2].mean(1))]:
             light = max(0, normals[j] @ [-0.55, 0.56, 0.62])
             shade = 0.42 + 0.8 * light
+            # Down-looking orthographic views cannot see vertical groove
+            # walls; approximate ambient occlusion at the recessed floor.
+            if kind in FANTASY.values() and abs(t[j, :, 2].mean() + .4) < .025:
+                shade *= .52
             if label == "inside" and t[j, :, 2].max() < 2.75:
                 shade *= 0.38
             draw.polygon(
@@ -44,3 +49,4 @@ def render():
 
 if __name__ == "__main__":
     render()
+

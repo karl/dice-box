@@ -31,6 +31,11 @@ def check(page, base):
         button.click()
         assert query().get("color", "BambuGreen") == key
         assert button.get_attribute("aria-pressed") == "true"
+    for key in ("DraconicArmour", "ArcaneLattice", "Chainmail", "WoodlandWeave"):
+        page.goto(base + "?pattern=" + key + "&text=Rowan")
+        ready()
+        assert page.locator(f'#patterns [value="{key}"]').get_attribute("aria-pressed") == "true"
+        assert query() == {"pattern": key, "text": "Rowan"}
     page.click("#reset")
     assert not page.locator("#contrast").is_checked()
     history = page.evaluate("history.length")

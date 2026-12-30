@@ -20,6 +20,12 @@ def run(script, *args, blender=False):
 
 def rebuild(pattern):
     kind = PATTERNS[pattern]
+    from fantasy_patterns import PATTERNS as FANTASY
+    if pattern in FANTASY:
+        run("fantasy_patterns", "--pattern", kind)
+        for width in (3, 4):
+            build(pattern, width)
+        return
     if pattern == "regular-hex":
         run("build_hex")
         run("apply_edge_refinement", blender=True)
@@ -63,3 +69,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pattern", choices=PATTERNS, default="regular-hex")
     rebuild(parser.parse_args().pattern)
+

@@ -5,6 +5,10 @@ export const patterns = {
   OctagonDiamond: 'Octagons',
   Masonry: 'Masonry',
   Herringbone: 'Herringbone',
+  DraconicArmour: 'Draconic armour',
+  ArcaneLattice: 'Arcane lattice',
+  Chainmail: 'Chainmail',
+  WoodlandWeave: 'Woodland weave',
   Smooth: 'Smooth',
 }
 export const fonts = {
