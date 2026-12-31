@@ -17,6 +17,11 @@ export const fonts = {
   Almendra: ['Almendra Bold Italic', 'almendra/Almendra-BoldItalic.ttf', 0.1],
   Uncial: ['Uncial Antiqua', 'uncialantiqua/UncialAntiqua-Regular.ttf', 0.08],
   Pirata: ['Pirata One', 'pirataone/PirataOne-Regular.ttf', 0.08],
+  CinzelDecorative: ['Cinzel Decorative Bold', 'cinzeldecorative/CinzelDecorative-Bold.ttf', 0.08],
+  GermaniaOne: ['Germania One', 'germaniaone/GermaniaOne-Regular.ttf', 0.08],
+  Metamorphous: ['Metamorphous', 'metamorphous/Metamorphous-Regular.ttf', 0.10],
+  CaesarDressing: ['Caesar Dressing', 'caesardressing/CaesarDressing-Regular.ttf', 0.08],
+  AlegreyaSC: ['Alegreya SC Bold', 'alegreyasc/AlegreyaSC-Bold.ttf', 0.08],
 }
 // Approximate Bambu Lab shades from SpoolmanDB, with finish tuned for the viewer lighting.
 export const colors = {

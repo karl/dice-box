@@ -14,6 +14,11 @@ FONTS = {
     "Almendra": ("almendra/Almendra-BoldItalic.ttf", 0.10),
     "Uncial": ("uncialantiqua/UncialAntiqua-Regular.ttf", 0.08),
     "Pirata": ("pirataone/PirataOne-Regular.ttf", 0.08),
+    "CinzelDecorative": ("cinzeldecorative/CinzelDecorative-Bold.ttf", 0.08),
+    "GermaniaOne": ("germaniaone/GermaniaOne-Regular.ttf", 0.08),
+    "Metamorphous": ("metamorphous/Metamorphous-Regular.ttf", 0.10),
+    "CaesarDressing": ("caesardressing/CaesarDressing-Regular.ttf", 0.08),
+    "AlegreyaSC": ("alegreyasc/AlegreyaSC-Bold.ttf", 0.08),
 }
 
 

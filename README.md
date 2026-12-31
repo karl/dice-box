@@ -29,6 +29,11 @@ The [3D configurator](site/README.md) lets you rotate and zoom the box, open the
 - Grip name recess is now 0.8 mm deep rather than 0.4 mm, with unchanged letter outlines, position, fit, font choices and grip shape. The print builder and web configurator use the same depth. Plain-grip projects are unaffected.
 - At the cavity-facing wall, nominal material behind the engraved floor is 1.632 mm; at the lid register the sampled minimum is approximately 0.668 mm. Do not increase depth further without revisiting the register thickness. Physical print testing is still needed.
 
+## Additional fantasy grip fonts (2026-12-31)
+
+Five new optional typefaces are available in the CAD CLI and web configurator: Cinzel Decorative Bold, Germania One, Metamorphous, Caesar Dressing and Alegreya SC Bold. The existing five options and default MedievalSharp are unchanged. The new TrueType files and original SIL Open Font License notices are vendored under `cad/fonts/` and included in the browser build. They use a small outline expansion to help retain fine strokes, with the same 38 × 9.4 mm automatic fit and 0.8 mm recess. Physical print testing is still required; preview long inscriptions in the slicer.
+![Comparison of fitted grip font outlines](renders/grip-fonts.png)
+
 ## V35 — more printable lid engravings (2026-12-31)
 
 - Rotated D4, D8, D10, D100, D12 and D20 without altering icon positions, 0.9 mm groove width, 0.8 mm groove depth, label size, seat sizes, lid dimensions or magnet pockets. D6 already had sufficiently large faces and is unchanged.
@@ -77,7 +82,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 | `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail`, `woodland-weave`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
-| `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One) |
+| `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |
 
 ## CAD and checks
 
@@ -92,7 +97,7 @@ python cad/verify.py
 python -m unittest discover -s cad
 ```
 
-Verification checks the archives, print-bed bounds, closed meshes, cavity dimensions, mating clearance, speed settings and pause markers. The tests exercise all five fonts on both halves for each exterior and magnet size.
+Verification checks the archives, print-bed bounds, closed meshes, cavity dimensions, mating clearance, speed settings and pause markers. The tests exercise all ten fonts on both halves for each exterior and magnet size.
 
 ## Credits
 

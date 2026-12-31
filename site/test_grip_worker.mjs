@@ -1,6 +1,7 @@
 // Exercise the exact built worker and its WASM with a local file-backed worker
 // shim; no browser or WebGL is required. Usage: node site/test_grip_worker.mjs docs
 import assert from 'node:assert/strict'
+import { fonts } from './options.js'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { runInThisContext } from 'node:vm'
@@ -25,7 +26,7 @@ try {
   // its Node-only loader in the shim.
   globalThis.process=undefined
   runInThisContext(code,{filename})
-  for (const font of ['Medieval','Serif','Almendra','Uncial','Pirata']) {
+  for (const font of Object.keys(fonts)) {
     reply=null
     await self.onmessage({data:{id:1,pattern:'RegularHex',text:'Karl',font,base:'https://local.test/'}})
     assert.ok(reply && !reply.error,reply?.error)
