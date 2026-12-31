@@ -73,4 +73,5 @@ for(const view of ['closed','open','grip','lid']) assert.equal(readView(new URLS
 assert.equal(readView(new URLSearchParams('view=invalid')),'closed')
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
 assert.ok(html.includes('id="lid"') && !html.includes('id="contrast"'))
+assert.deepEqual([...html.matchAll(/<button id="(closed|open|grip|lid)"/g)].map(m=>m[1]), ['closed','open','lid','grip'])
 console.log('Four views, legacy links, and removed readability control verified')
