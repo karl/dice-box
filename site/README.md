@@ -6,21 +6,21 @@ The production build uses relative URLs for GitHub Pages. Publish from the `main
 
 The build script indexes the base and lid STL vertices for the 4 mm magnet version. Both widths have the same exterior. The viewer uses WebGL 2 and a worker running Manifold in WebAssembly to subtract the grip letters 0.8 mm into each half. The font contours and lighting are for preview. Use the CAD builder and sliced layer preview for printing.
 
-The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view and readability preference. Default values are omitted. Reset clears the design parameters.
+The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view. Default values are omitted. Reset clears the design parameters.
 
 For example, append this to the site URL: `?pattern=Rhombi&color=NeonCity&font=Uncial&text=Rowan&view=grip`
 
-The grip uses the normal filament colour by default. Enable **Enhance text readability** to temporarily darken the engraved grip floor; this is a preview-only aid and does not change print geometry. Closed and Grip use a more front-facing camera and directional, raking light with real shadows to show the recessed text in the natural filament colour. Open retains the overhead view. The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the eight PLA filament choices. The keys are used in shared URLs.
+The grip uses the normal filament colour by default. Closed and Grip use a more front-facing camera and directional, raking light with real shadows to show the recessed text in the natural filament colour. Open retains the overhead view. Lid opens the box, slides the base out of sight, then frames the inner lid almost straight-on with lighting tuned for the dice engravings. The Lid view is shared as `?view=lid`; the retired contrast parameter is removed from old links. The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the eight PLA filament choices. The keys are used in shared URLs.
 
 The preview uses approximate [SpoolmanDB](https://github.com/Donkie/SpoolmanDB) shades with simulated finishes. Silk colour shifts, wood grain and marble flecks will vary in print. Red Granite is rendered as mostly solid terracotta with sparse, dark rounded inclusions, based on the supplied Bambu Lab reference photo. The simulated material is not a toolpath prediction. Selecting a filament leaves the print project unchanged. Choose the appropriate material profile in the slicer before printing.
 
 Run `node site/test_grip_worker.mjs docs` from the repository root to verify both 0.8 mm engraving floors for every font in the built worker and WASM.
 
-For a smoke test, serve `docs/` over HTTP, rotate and zoom, then check Closed, Open and Grip. Enter text and change all fonts and patterns. Copy the design link, reset the box, then reopen the link and confirm the design returns. Check the same controls in a narrow viewport.
+For a smoke test, serve `docs/` over HTTP, rotate and zoom, then check Closed, Open, Grip and Lid. Enter text and change all fonts and patterns. Copy the design link, reset the box, then reopen the link and confirm the design returns. Check the same controls in a narrow viewport.
 
 ## View transitions
 
-Closed, Open and Grip use a shared 1.2-second ease-in/ease-out transition for the lid, lighting, camera orbit, zoom and target. Switching views midway starts from the displayed pose. Manual camera interaction takes control immediately, while the lid finishes moving. Initial links and reduced-motion preferences use the final view without animation. Run `node test_views.mjs` to check transition timing and camera interpolation.
+Closed, Open, Grip and Lid use a shared 1.2-second ease-in/ease-out transition for the lid, base separation, lighting, camera orbit, zoom and target. Switching views midway starts from the displayed pose. Manual camera interaction takes control immediately, while the lid finishes moving. Initial links and reduced-motion preferences use the final view without animation. Run `node test_views.mjs` to check transition timing and camera interpolation, and `node test_lid_view.mjs` (after preparing the public meshes) to ray-test all seven engravings in phone and desktop viewports.
 
 ## Mobile gestures
 

@@ -1,8 +1,10 @@
 import { patterns, fonts, colors } from './options.js'
 import { viewer } from './viewer.js'
+import { readView, removeRetiredViewOptions } from './view-layout.js'
 
 const $ = (id) => document.getElementById(id)
 const paths = {
+  lid: 'M3 5h18v14H3zM6 12l3-4 3 4-3 4zM15 9h3v3h-3zM15 15h3',
   grip: 'M14 14l7 7M2 9a7 7 0 1 0 14 0 7 7 0 1 0-14 0M6 9h6M9 6v6',
   reset: 'M3 10a9 9 0 1 1 2 8M3 4v6h6',
   share:
@@ -78,7 +80,6 @@ const defaults = {
   color: 'BambuGreen',
   text: '',
   view: 'closed',
-  contrast: 'off',
 }
 const state = { ...defaults }
 let scene
@@ -97,6 +98,8 @@ let revision = 0,
 function syncLink() {
   const url = new URL(location.href)
   url.hash = ''
+  // Old shared links may contain the removed readability option.
+  removeRetiredViewOptions(url.searchParams)
   for (const [key, initial] of Object.entries(defaults)) {
     if (state[key] === initial) url.searchParams.delete(key)
     else url.searchParams.set(key, state[key])
@@ -141,11 +144,6 @@ function color(key) {
   state.color = key
   select('colors', key)
   scene.setColor(colors[key])
-}
-function contrast(enabled) {
-  state.contrast = enabled ? 'on' : 'off'
-  $('contrast').checked = enabled
-  scene.setGripContrast(enabled)
 }
 function show(view) {
   state.view = view
@@ -201,16 +199,14 @@ function apply(values) {
   $('text').value = state.text
   font(state.font)
   color(state.color)
-  contrast(state.contrast === 'on')
   show(state.view)
   update()
 }
 function readLink() {
   const q = new URLSearchParams(location.search)
   const values = {
-    view: ['grip', 'open'].includes(q.get('view')) ? q.get('view') : 'closed',
+    view: readView(q),
     text: (q.get('text') || '').slice(0, 30),
-    contrast: q.get('contrast') === 'on' ? 'on' : 'off',
   }
   for (const [key, choices] of Object.entries({
     pattern: patterns,
@@ -242,10 +238,6 @@ $('clear').onclick = () => {
   state.text = $('text').value = ''
   update()
   $('text').focus()
-}
-$('contrast').onchange = (e) => {
-  contrast(e.target.checked)
-  syncLink()
 }
 $('font').onchange = (e) => {
   font(e.target.value)

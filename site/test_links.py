@@ -37,7 +37,7 @@ def check(page, base):
         assert page.locator(f'#patterns [value="{key}"]').get_attribute("aria-pressed") == "true"
         assert query() == {"pattern": key, "text": "Rowan"}
     page.click("#reset")
-    assert not page.locator("#contrast").is_checked()
+    assert page.locator("#contrast").count() == 0
     history = page.evaluate("history.length")
     page.click('#patterns [value="Rhombi"]')
     assert query() == {"pattern": "Rhombi"}
@@ -45,8 +45,9 @@ def check(page, base):
     page.select_option("#font", "Uncial")
     page.click("#grip")
     assert query() == dict(pattern="Rhombi", color="NeonCity", font="Uncial", view="grip")
-    page.check("#contrast")
-    assert query()["contrast"] == "on"
+    page.click("#lid")
+    assert query()["view"] == "lid"
+    assert page.locator("#lid").get_attribute("aria-pressed") == "true"
     text = "A + B & #1?"
     page.fill("#text", text)
     assert query()["text"] == text
@@ -57,19 +58,28 @@ def check(page, base):
     page.keyboard.press("Escape")
     page.click("#reset")
     assert page.evaluate("location.href") == base
-    assert not page.locator("#contrast").is_checked()
+    assert page.locator("#contrast").count() == 0
 
     page.goto(link)
     ready()
     assert page.input_value("#text") == text
     assert page.input_value("#font") == "Uncial"
-    assert page.locator("#contrast").is_checked()
-    page.uncheck("#contrast")
+    assert page.locator("#contrast").count() == 0
     assert "contrast" not in query()
-    for selector in ["#grip", '[value="Rhombi"]', '[value="NeonCity"]']:
+    for selector in ["#lid", '[value="Rhombi"]', '[value="NeonCity"]']:
         assert page.locator(selector).get_attribute("aria-pressed") == "true"
     page.click("#clear")
     assert "text" not in query()
+
+    page.goto(base + "?view=lid&contrast=on")
+    ready()
+    assert query() == {"view": "lid"}
+    assert page.locator("#lid").get_attribute("aria-pressed") == "true"
+    assert page.locator("#contrast").count() == 0
+    for button in ("closed", "open", "grip", "lid"):
+        page.click("#" + button)
+        assert page.locator("#" + button).get_attribute("aria-pressed") == "true"
+        assert query().get("view", "closed") == button
 
     page.goto(base + "?pattern=invalid&font=bad&view=bad&color=bad&text=Fran%C3%A7ois")
     assert page.input_value("#text") == "François"

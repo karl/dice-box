@@ -579,7 +579,7 @@ dialog p {
     gap: 5px;
   }
 }
-@media (max-width: 346px) {
+@media (max-width: 360px) {
   .toggle i {
     display: none;
   }
@@ -592,26 +592,16 @@ dialog p {
     position: fixed;
   }
 }
-
-
-.contrast-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0;
-  font-size: 13px;
-  cursor: pointer;
-}
-.contrast-option input {
-  appearance: auto;
-  padding: 0;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  flex: none;
-  accent-color: #315d56;
-}
-.contrast-option input:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+/* Keep the four view buttons clear of Expand in the narrow desktop column. */
+@media (min-width: 761px) and (max-width: 960px) {
+  .toggle {
+    left: 16px;
+    transform: none;
+  }
+  .toggle button {
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .square { right: 16px; }
 }

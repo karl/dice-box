@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { viewProgress, interpolateOrbit } from './view-transition.js'
-import { isGripFloor } from './grip-geometry.js'
+import { CAMERA_FOV, getViewPose, baseClearance } from './view-layout.js'
 
 export function viewer(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
@@ -9,7 +9,7 @@ export function viewer(canvas) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   const scene = new T.Scene()
-  const camera = new T.PerspectiveCamera(28, 1, 0.5, 2000)
+  const camera = new T.PerspectiveCamera(CAMERA_FOV, 1, 0.5, 2000)
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
   controls.dampingFactor = 0.13
@@ -101,6 +101,7 @@ export function viewer(canvas) {
     return light
   })
   const [key, rear, fill] = lights
+  scene.add(key.target)
   // A raking key casts actual shadows into shallow engravings, without
   // darkening the lettering's material. Retain the original open-view light.
   Object.assign(key.shadow.camera, {
@@ -110,12 +111,16 @@ export function viewer(canvas) {
   key.shadow.mapSize.set(2048, 2048)
   key.shadow.bias = -0.00003
   key.shadow.normalBias = 0.015
-  function lightView(amount) {
+  function lightView(amount, focus = 0) {
     ambient.intensity = T.MathUtils.lerp(0.95, 1.45, amount)
     key.position.set(-95, 65, 40).lerp(new T.Vector3(-50, 90, 25), amount)
     key.intensity = T.MathUtils.lerp(2.65, 2.35, amount)
-    key.castShadow = amount < 1
-    key.shadow.intensity = 1 - amount
+    // Overhead lid view uses raking light along the long axis so the
+    // cavity walls do not obscure the engravings.
+    key.position.lerp(new T.Vector3(-80, 105, -23), focus)
+    key.target.position.set(0, 0, -23 * focus)
+    key.castShadow = amount < 1 || focus > 0
+    key.shadow.intensity = Math.max(1 - amount, focus * 0.8)
     rear.intensity = T.MathUtils.lerp(1.0, 1.35, amount)
     fill.position.set(25, 8, 65).lerp(new T.Vector3(30, 4, 60), amount)
     fill.intensity = T.MathUtils.lerp(0.3, 0.48, amount)
@@ -149,28 +154,23 @@ export function viewer(canvas) {
     shadow(36, 0.25, 5, 4),
     shadow(9, 0.28, 0, 0),
   ])
-  let open = false,
-    grip = false,
+  let view = 'closed',
     amount = 0,
+    focus = 0,
     transition = null,
     initialized = false,
     frame,
     width = 0,
     height = 0
   function fitDistance() {
-    return grip
-      ? Math.max(61, (110 * height) / width + 15)
-      : Math.max(
-          ((width / height < 1 ? 450 : 475) * height) / width,
-          open ? 305 : 260,
-        )
+    return getViewPose(view, width, height).distance
   }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   function fittedPose() {
-    const target = new T.Vector3(0, grip ? 14.8 : open ? 6 : 13, 0)
+    const pose = getViewPose(view, width, height)
+    const target = new T.Vector3(...pose.target)
     const orbit = new T.Spherical().setFromVector3(
-      new T.Vector3(...(grip ? [0.045, 0.055, 1] : open ? [0.28, 1.6, 1] : [0.25, 0.32, 1]))
-        .setLength(fitDistance()),
+      new T.Vector3(...pose.direction).setLength(pose.distance),
     )
     return { target, orbit }
   }
@@ -198,8 +198,10 @@ export function viewer(canvas) {
     frame = 0
     if (transition) {
       const t = reducedMotion.matches ? 1 : viewProgress(now - transition.started)
-      amount = T.MathUtils.lerp(transition.from, Number(open), t)
-      lightView(amount)
+      const pose = getViewPose(view, width, height)
+      amount = T.MathUtils.lerp(transition.from, pose.open, t)
+      focus = T.MathUtils.lerp(transition.fromFocus, pose.focus, t)
+      lightView(amount, focus)
       if (transition.camera) {
         const { target, orbit } = fittedPose()
         const start = transition.camera
@@ -210,7 +212,8 @@ export function viewer(canvas) {
         controls.enableDamping = true
       } else invalidate()
     }
-    base.position.z = 23 * amount
+    base.position.z = 23 * amount + (width && height ? focus * baseClearance(width, height) : 0)
+    base.visible = focus < 0.999999
     lid.position.set(
       0,
       29.6 * (1 - amount) + 32 * Math.sin(amount * Math.PI),
@@ -221,7 +224,7 @@ export function viewer(canvas) {
       for (let j = 0; j < 2; j++) {
         const s = shadows[i][j]
         s.position.z = pieces[i].position.z + (j ? 0 : 4)
-        s.visible = camera.position.y > 0
+        s.visible = camera.position.y > 0 && pieces[i].visible
         s.material.opacity = (j ? 0.27 : 0.22) * (i ? amount ** 3 : 1)
       }
     controls.update()
@@ -332,21 +335,6 @@ export function viewer(canvas) {
     controls.update()
     invalidate()
   }
-  // The recess is the same material as the rest of a single-colour print.
-  // Keep its exact vertex ranges so contrast can be switched without recutting.
-  let gripContrast = false
-  const gripFloors = [[], []]
-  function setGripContrast(enabled) {
-    gripContrast = enabled
-    for (let i = 0; i < pieces.length; i++) {
-      const color = pieces[i].geometry.getAttribute('color')
-      if (!color) continue
-      for (const j of gripFloors[i])
-        color.array.fill(enabled ? 0.24 : 1, j * 3, j * 3 + 9)
-      color.needsUpdate = true
-    }
-    invalidate()
-  }
   function setParts(parts) {
     parts.forEach(({ vertProperties, triVerts }, i) => {
       const geo = new T.BufferGeometry()
@@ -354,21 +342,18 @@ export function viewer(canvas) {
       geo.setIndex(new T.BufferAttribute(triVerts, 1))
       const flat = geo.toNonIndexed()
       flat.computeVertexNormals()
-      // Record grip floors separately so contrast is an optional preview aid.
-      gripFloors[i] = []
       const pos = flat.attributes.position,
         tint = new Float32Array(pos.count * 3).fill(1)
       for (let j = 0; j < pos.count; j += 3) {
-        const grip = [j, j + 1, j + 2].every(
-          (k) => isGripFloor(pos.getX(k), pos.getY(k), pos.getZ(k)),
-        )
         const icon =
           i &&
-          [j, j + 1, j + 2].every((k) => Math.abs(pos.getZ(k) - 2.4) < 0.001)
-        if (grip) {
-          gripFloors[i].push(j)
-          if (gripContrast) tint.fill(0.24, j * 3, j * 3 + 9)
-        } else if (icon) tint.fill(0.24, j * 3, j * 3 + 9)
+          [j, j + 1, j + 2].every((k) =>
+            Math.abs(pos.getZ(k) - 2.0) < 0.001 &&
+            Math.abs(pos.getX(k)) < 78.1 &&
+            Math.abs(pos.getY(k)) < 10.1)
+        // Approximate ambient occlusion at the actual V35 0.8 mm engraving floor.
+        // Grip lettering has no extra tint and retains the filament material.
+        if (icon) tint.fill(0.62, j * 3, j * 3 + 9)
         else
           for (let k = j; k < j + 3; k++) {
             const z = pos.getZ(k)
@@ -395,7 +380,6 @@ export function viewer(canvas) {
     fit,
     zoom,
     setParts,
-    setGripContrast,
     setColor({
       hex,
       second,
@@ -412,14 +396,15 @@ export function viewer(canvas) {
       if (second) accent.value.set(second)
       invalidate()
     },
-    setView(view) {
-      open = view === 'open'
-      grip = view === 'grip'
+    setView(nextView) {
+      view = nextView
+      const pose = getViewPose(view, width || 1, height || 1)
       if (!initialized || !width || !height || reducedMotion.matches) {
         initialized = true
         transition = null
-        amount = Number(open)
-        lightView(amount)
+        amount = pose.open
+        focus = pose.focus
+        lightView(amount, focus)
         fit()
         invalidate()
         return
@@ -431,6 +416,7 @@ export function viewer(canvas) {
       transition = {
         started: performance.now(),
         from: amount,
+        fromFocus: focus,
         camera: {
           target: controls.target.clone(),
           orbit: new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target)),

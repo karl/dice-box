@@ -22,7 +22,7 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 ## Interactive preview
 
-The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
+The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
 ## V36 — deeper personalised name (2026-12-31)
 
