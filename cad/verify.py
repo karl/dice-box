@@ -85,6 +85,15 @@ def check(path, kind=None, width=None):
             ) == ("25", "40")
             assert profile["outer_wall_speed"] == "60"
             assert profile["outer_wall_acceleration"] == "1500"
+            assert profile["wall_generator"] == "arachne"
+            from package import LID_QUALITY
+            conf = ET.fromstring(z.read("Metadata/model_settings.config"))
+            base_settings, lid_settings = [
+                {m.get("key"):m.get("value") for m in o.findall("metadata")}
+                for o in conf.findall("object")
+            ]
+            assert all(lid_settings[k] == v for k,v in LID_QUALITY.items())
+            assert not any(k in base_settings for k in LID_QUALITY)
             plates = ET.fromstring(z.read(pauses)).findall("plate")
             assert [
                 (

@@ -24,6 +24,16 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
+## V35 — more printable lid engravings (2026-12-31)
+
+- Rotated D4, D8, D10, D100, D12 and D20 without altering icon positions, 0.9 mm groove width, 0.8 mm groove depth, label size, seat sizes, lid dimensions or magnet pockets. D6 already had sufficiently large faces and is unchanged.
+- Every visible raised face in the production dice motifs now admits a circle at least 1.5 mm in diameter; the smallest improved from 0.55 mm (D10) to 1.57 mm (D20). The count of raised dice faces is unchanged. This is a geometric metric, not a print guarantee.
+- Arachne was already enabled. The lid object now overrides outer wall / inner wall / top surface / gap fill speeds to 30 / 60 / 25 / 35 mm/s, respectively, with a 6 mm small-perimeter threshold (50% speed). The base and global profile retain V34 settings; 0.20 mm layer height and magnet pauses are unchanged. These overrides affect the whole lid, not just the engravings. Check the Speed preview after slicing.
+- [Lid engraving test (3MF)](projects/LidEngravingTest.3mf) or [STL](projects/LidEngravingTest.stl): a single 175 × 75 × 2.8 mm slab, with three engraved rows, no magnet pauses, and the lid's print settings. A = previous motifs, B = optimised angles (production default), C = same angles with 0.8 mm grooves. Compare the three rows using the same PLA, then decide whether to adopt C. No brim is configured to keep the coupon within the A1 mini bed; check adhesion and bed placement before printing.
+- The default remains B until physical test feedback. Inspect the final 4 engraving layers in the Bambu Studio extrusion preview for continuous fill, particularly D8, D10, D12 and D20. No physical or Bambu Studio slice has been verified yet.
+
+![A/B/C engraving test layout](renders/lid-engraving-test.png)
+
 ## V34 — physical print feedback (2026-12-30)
 
 - Every calibrated die seat is lowered by 1.0 mm, without changing the nominal die sizes, orientations or the previous per-die corrections.
@@ -71,6 +81,7 @@ The builder uses the plain mesh pairs in `cad/models/` and geometry-free Bambu t
 ```sh
 python cad/rebuild.py --pattern regular-hex
 python cad/fit_test.py
+python cad/engraving_test.py
 python cad/preview.py
 python cad/verify.py
 python -m unittest discover -s cad

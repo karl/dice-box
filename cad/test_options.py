@@ -12,11 +12,38 @@ class BoxTests(unittest.TestCase):
     def test_projects(self):
         expected = {f"{k}-10x{w}x2.3mf" for k in PATTERNS.values() for w in (3, 4)}
         self.assertEqual(
-            expected | {"Fit.3mf"}, {p.name for p in (ROOT / "projects").glob("*.3mf")}
+            expected | {"Fit.3mf", "LidEngravingTest.3mf"}, {p.name for p in (ROOT / "projects").glob("*.3mf")}
         )
         self.assertEqual(len(expected), 22)
         with self.assertRaises(ValueError):
             build(magnet_width=5)
+
+    def test_engraving_test_project(self):
+        from zipfile import ZipFile
+        import json
+        import xml.etree.ElementTree as ET
+        with ZipFile(ROOT / "projects/LidEngravingTest.3mf") as z:
+            self.assertIsNone(z.testzip())
+            self.assertNotIn("Metadata/custom_gcode_per_layer.xml", z.namelist())
+            model = ET.fromstring(z.read("3D/3dmodel.model"))
+            items = model.findall(".//{*}item")
+            self.assertEqual(len(items), 1)
+            obj = ET.fromstring(z.read("3D/Objects/object_2.model"))
+            v = np.array([[float(a.get(k)) for k in "xyz"] for a in obj.findall(".//{*}vertex")])
+            f = np.array([[int(a.get(k)) for k in ("v1","v2","v3")] for a in obj.findall(".//{*}triangle")])
+            self.assertEqual(mesh_check(v[f].astype("float32")), 1)
+            src, faces = read_stl(ROOT / "projects/LidEngravingTest.stl")
+            np.testing.assert_allclose(centre(src)[0], v, atol=1e-6)
+            np.testing.assert_array_equal(f, faces)
+            tr = np.fromstring(items[0].get("transform"), sep=" ")
+            placed = v @ tr[:9].reshape(3,3) + tr[9:]
+            self.assertTrue(np.all(placed[:,:2].min(0)>0))
+            self.assertTrue(np.all(placed[:,:2].max(0)<180))
+            self.assertAlmostEqual(placed[:,2].min(),0,places=6)
+            profile = json.loads(z.read("Metadata/project_settings.config"))
+            from package import LID_QUALITY
+            self.assertTrue(all(profile[k]==v for k,v in LID_QUALITY.items()))
+            self.assertEqual(profile["wall_generator"],"arachne")
 
     def test_text(self):
         for font in FONTS:

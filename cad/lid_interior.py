@@ -28,7 +28,7 @@ from wireframe_geometry import canonical_vertices, project_edges
 CENTRES = Dimensions.dice_centres
 NAMES = ("D4", "D6", "D8", "D10", "D100", "D12", "D20")
 STROKE = 0.9
-ANGLES = (
+ORIGINAL_ANGLES = (
     (20, 12, 192),
     (20, -38, 0),
     (37.31691650946649, 29.047676502585727, 23.624213892258204),
@@ -37,6 +37,19 @@ ANGLES = (
     (0, 20, 18),
     (21, 12, 10),
 )
+# Preserve the approved projection style and sizes; rotate only the dice
+# with undersized faces. D20 retains seven printable face islands.
+ANGLES = (
+    (16, 12, 192),
+    ORIGINAL_ANGLES[1],
+    (45.31691650946649, 33.04767650258573, 23.624213892258204),
+    (2, 74, -13),
+    (0, 73, 18),
+    (0, 32, 18),
+    (24, -20, 10),
+)
+MIN_FACE_DIAMETER = 1.5
+NARROW_STROKE = 0.8
 LABEL_STROKE = 0.8
 GLYPHS = {
     "D": [[(0, 0), (0, 4), (1.25, 4), (2.25, 3.15), (2.25, 0.85), (1.25, 0), (0, 0)]],
@@ -146,18 +159,18 @@ def clean(g, min_hole=0.5, min_part=0.08):
     )
 
 
-def icon(i, width, height, x=0, y=0):
+def icon(i, width, height, x=0, y=0, *, angles=ANGLES, stroke_width=STROKE):
     v = canonical_vertices()[i]
-    a = ANGLES[i]
+    a = angles[i]
     p, seg, _ = project_edges(v, a, width, height)
     shift = np.array([x, y])
     p += shift
     seg = [s + shift for s in seg]
     outline = p[ConvexHull(p).vertices]
     return (
-        clean(stroke(seg, STROKE)),
+        clean(stroke(seg, stroke_width)),
         polygon([outline]),
-        stroke([np.vstack((outline, outline[0]))], STROKE),
+        stroke([np.vstack((outline, outline[0]))], stroke_width),
     )
 
 
@@ -182,19 +195,39 @@ def name_shape(name, height, x, y, rotate=False):
     return stroke(glyph_paths(name, height, x, y, rotate), LABEL_STROKE)
 
 
-def below(i, x, name):
-    g, _, _ = icon(i, 11.2 if i == 0 else 16.1, 11.4, x, 3.4)
+def face_diameters(g):
+    """Diameter of largest inscribed circle in each raised face (mm)."""
+    result = []
+    for p in polys(g):
+        for h in rings(p)[1:]:
+            face = polygon([h])
+            lo, hi = 0.0, 10.0
+            for _ in range(18):
+                mid = (lo + hi) / 2
+                if area(buf(face, -mid, 6)) > 1e-9:
+                    lo = mid
+                else:
+                    hi = mid
+            result.append(2 * lo)
+    return result
+
+
+def below(i, x, name, *, angles=ANGLES, stroke_width=STROKE):
+    g, _, _ = icon(i, 11.2 if i == 0 else 16.1, 11.4, x, 3.4, angles=angles, stroke_width=stroke_width)
+    if angles is ANGLES:
+        faces = face_diameters(snap(g))
+        assert faces and min(faces) >= MIN_FACE_DIAMETER, (name, faces)
     n = name_shape(name, 4.0, x, -6.9)
     assert distance(g, n) >= 0.8, (name, distance(g, n))
     return combine([g, n]), n
 
 
-def shapes():
+def shapes(*, angles=ANGLES, stroke_width=STROKE):
     groups = []
     names = []
     safe = rect(-78, -10, 78, 10)
     for i, (x, name) in enumerate(zip(CENTRES, NAMES)):
-        g, n = below(i, x, name)
+        g, n = below(i, x, name, angles=angles, stroke_width=stroke_width)
         g, n = snap(g), snap(n)
         assert valid(g) and covers(safe, g), (name, bounds(g))
         assert area(difference(n, g)) < 0.005
@@ -203,3 +236,4 @@ def shapes():
         groups.append(g)
         names.append(n)
     return groups, names
+

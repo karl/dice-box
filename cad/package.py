@@ -5,9 +5,19 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import archive as common
 import numpy as np
-from grip import engrave
 from selected_wireframe_mesh import ROOT, mesh_check
 
+
+# Object-level override on the lid only; the base keeps its V34 speeds.
+# Global profile already uses Arachne. Slow gap fill as well as tiny walls.
+LID_QUALITY = {
+    "outer_wall_speed": "30",
+    "inner_wall_speed": "60",
+    "top_surface_speed": "25",
+    "gap_infill_speed": "35",
+    "small_perimeter_speed": "50%",
+    "small_perimeter_threshold": "6",
+}
 
 def stable(v, f):
     # The plate rotation can introduce a float32-collinear sliver. Shift
@@ -72,19 +82,23 @@ def package(kind, w, text, font, target):
     label = text or "Plain"
     r = ET.fromstring(data["3D/3dmodel.model"])
     r.set("xmlns:BambuStudio", "http://schemas.bambulab.com/package/2021")
-    common.source_meta(r, "Title", f"V34 {kind} – {label}, 10×{w}×2 magnets")
+    common.source_meta(r, "Title", f"V35 {kind} – {label}, 10×{w}×2 magnets")
     common.source_meta(
         r,
         "Description",
-        f"{kind} base and lid. 0.8 mm wireframe engravings and 1 mm lower seats. Check magnet pauses before printing.",
+        f"{kind} base and lid. 0.8 mm optimised wireframe engravings, slower lid settings and 1 mm lower seats. Check magnet pauses before printing.",
     )
     items = r.findall(".//" + common.tag("item"))
     conf = ET.fromstring(data["Metadata/model_settings.config"])
+    lid_conf = conf.findall("object")[1]
+    for key, value in LID_QUALITY.items():
+        ET.SubElement(lid_conf, "metadata", key=key, value=value)
     pics = []
     labels = []
     for i, part in enumerate(("Base", "Lid")):
         v, f = common.read_stl(folder / f"{part}{w}.stl")
         if text:
+            from grip import engrave
             v, f = engrave(v, f, text, font, part == "Lid")
         v[:, :2] = v[:, :2] @ np.array([[1, 1], [-1, 1]]) / np.sqrt(2)
         v, half = common.centre(v)
