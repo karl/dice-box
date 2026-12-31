@@ -34,6 +34,8 @@ from tile_patterns import (
     tiles,
 )
 
+from surface_folds import miter
+
 NEW = OUT / "tile-unwarped"
 # Nominal facet normals, including the midpoints of the corner bevels.
 N = np.zeros((3, 14, 3))
@@ -43,15 +45,6 @@ for k in range(3):
         n = np.cross(R[k, j] - R[k, i], R[k + 1, i] - R[k, i])
         N[k, i] = n / np.linalg.norm(n)
 UP = np.array([0.0, 0.0, 1.0])
-
-
-def miter(normals, bed=False):
-    aa = np.array(normals)
-    bb = np.ones(len(aa))
-    if bed:
-        aa = np.vstack([aa, UP])
-        bb = np.r_[bb, 0.0]
-    return np.linalg.lstsq(aa, bb, rcond=None)[0]
 
 
 MV = np.zeros((4, 14, 3))

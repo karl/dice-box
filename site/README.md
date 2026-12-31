@@ -6,6 +6,8 @@ The production build uses relative URLs for GitHub Pages. Publish from the `main
 
 The build script indexes the base and lid STL vertices for the 4 mm magnet version. Both widths have the same exterior. The viewer uses WebGL 2 and a worker running Manifold in WebAssembly to subtract the grip letters 0.8 mm into each half. The font contours and lighting are for preview. Use the CAD builder and sliced layer preview for printing.
 
+The four fantasy pattern meshes use uninterrupted developed engraving fields across the horizontal bevel folds; the viewer displays the same geometry as the print projects. The deliberate diagonal corner frames and bed-edge margin remain.
+
 The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view. Default values are omitted. Reset clears the design parameters.
 
 For example, append this to the site URL: `?pattern=Rhombi&color=NeonCity&font=Uncial&text=Rowan&view=grip`

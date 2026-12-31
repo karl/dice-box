@@ -1,9 +1,10 @@
-"""Engrave four D&D motifs into the unchanged V34 smooth masters.
+"""Engrave four D&D motifs into the current smooth masters.
 
 The pattern is developed in physical millimetres over the faceted shell.
 Long faces and roof share a mirror-symmetric field and an intrinsic bevel
-distance; short faces use independently centred repeats, and diagonal
-corners and narrow fold borders are intentionally smooth.
+distance; short faces unfold directly from the roof field, and diagonal
+corners are intentionally smooth. Adjacent engraved faces share a mitered
+offset and an uninterrupted field across their horizontal folds.
 """
 import argparse
 from math import ceil, floor, pi, cos, sin
@@ -12,11 +13,12 @@ import manifold3d as mf
 import numpy as np
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
+from shapely import affinity
 from shapely.geometry.polygon import orient
 
 from archive import read_stl
 from selected_wireframe_mesh import ROOT, mesh_check, write_tris
-from tile_unwarped import R, V, YTOP, N
+from tile_unwarped import R, V, YTOP, MH
 
 DEPTH = .40
 WIDTH = .84
@@ -129,45 +131,93 @@ def solid_from_field(geom, mapper, reverse=False):
     return tool
 
 
+def face_fields(kind):
+    """Use the same unbroken roof field on the four unfolded straight faces."""
+    s, phase = setup(kind)
+    vtop = phase + V[-1]/s
+    topUV = R[-1,:,:2]/s
+    extent = V[-1]/s
+    xmin, ymin = topUV.min(axis=0)
+    xmax, ymax = topUV.max(axis=0)
+    roof = field(kind, (xmin-extent-2,ymin-extent-2,xmax+extent+2,ymax+extent+2))
+    if kind == "WoodlandWeave":
+        # A half-repeat preserves reflection symmetry while moving the
+        # natural gap between leaves away from the upper wall fold.
+        roof = affinity.translate(roof, yoff=PERIODS[kind][1]/2)
+    # affine_transform maps the original roof field into local (u,w)
+    # coordinates, with w increasing toward the roof. In particular the
+    # opposite long wall is reflected, even for non-mirror-symmetric motifs.
+    patterns = {
+        1: roof,
+        8: affinity.affine_transform(roof, [1,0,0,-1,0,0]),
+        4: affinity.affine_transform(roof, [0,1,-1,0,0,vtop+xmax]),
+        11: affinity.affine_transform(roof, [0,1,1,0,0,vtop-xmin]),
+    }
+    return s, phase, roof, patterns
+
+
+def face_mask(k, i, s, phase):
+    """Crop only beside the unpatterned diagonal corners and at the bed.
+
+    There is deliberately no clearance at a wall/bevel or bevel/roof fold.
+    """
+    j=(i+1)%14 if i in (1,8) else i+2
+    axis=0 if i in (1,8) else 1
+    u0,u1=R[k,[i,j],axis]/s
+    u2,u3=R[k+1,[i,j],axis]/s
+    w0,w1=phase+V[[k,k+1]]/s
+    margin=.22/s
+    sign=1 if u1>u0 else -1
+    mask=Polygon([(u0+sign*margin,w0),(u1-sign*margin,w0),
+                  (u3-sign*margin,w1),(u2+sign*margin,w1)])
+    if k==0:
+        mask=mask.intersection(box(-1000,phase+.65/s,1000,1000))
+    return mask
+
+
+def roof_miter(pt):
+    """Affine roof offset: exact normal depth and straight-edge miters.
+
+    The tangential component is distributed across the roof so the mapped
+    triangles cannot invert near a fold. The adjoining bevel uses exactly
+    this same offset on its roof edge.
+    """
+    return np.array([pt[0]/R[-1,:,0].max()*MH[3,4,0],
+                     pt[1]/R[-1,:,1].max()*MH[3,8,1], 1.])
+
+
 def cutter(kind):
-    s,phase=setup(kind)
-    vtop=phase+V[-1]/s
-    topUV=np.c_[R[-1,:,0]/s,R[-1,:,1]/s]
-    bounds=(-92/s,phase-2,92/s,YTOP/s+2)
-    pattern=field(kind,bounds)
+    s,phase,roof,patterns=face_fields(kind)
     tools=[]
-    # The long panels use the same X and developed V metric as the roof.
-    # Keep a tiny clean edge at folds instead of clipping sharp groove tips
-    # into the bed or introducing coincident CSG faces.
     for k in range(3):
         for i in (1,8,4,11):
             j=(i+1)%14 if i in (1,8) else i+2
-            is_long=i in (1,8)
-            axis=0 if is_long else 1
-            # Whole short face, not two half-faces. A small smooth diagonal
-            # corner acts as a frame separating the end-face repeat.
-            vv=[phase+V[k]/s,phase+V[k+1]/s]
+            axis=0 if i in (1,8) else 1
             a0,b0=R[k,i],R[k,j]
             a1,b1=R[k+1,i],R[k+1,j]
             u0,u1=a0[axis]/s,b0[axis]/s
             u2,u3=a1[axis]/s,b1[axis]/s
-            mask=Polygon([(u0,vv[0]),(u1,vv[0]),(u3,vv[1]),(u2,vv[1])]).buffer(-.22/s,join_style=2)
-            if k==0:
-                mask=mask.intersection(box(-1000,phase+.65/s,1000,1000))
             def map_side(u,w,d):
                 t=((w-phase)*s-V[k])/(V[k+1]-V[k])
                 start=(1-t)*u0+t*u2
                 end=(1-t)*u1+t*u3
                 f=(u-start)/(end-start)
-                pt=(1-t)*((1-f)*a0+f*b0)+t*((1-f)*a1+f*b1)
-                return pt+d*N[k,i]
-            tool=solid_from_field(pattern.intersection(mask),map_side,u1<u0)
+                p0=(1-f)*a0+f*b0
+                p1=(1-f)*a1+f*b1
+                # One depth on both facets at every horizontal fold. An
+                # affine interpolation keeps the cutter floor planar and
+                # the common fold edge identical for adjoining tools.
+                m0=MH[k,i]
+                m1=roof_miter(p1) if k==2 else MH[k+1,i]
+                return (1-t)*(p0+d*m0)+t*(p1+d*m1)
+            tool=solid_from_field(patterns[i].intersection(face_mask(k,i,s,phase)),map_side,u1<u0)
             if tool is not None:
                 tools.append(tool)
-    roofmask=Polygon(topUV).buffer(-.22/s,join_style=2)
+    roofmask=Polygon(R[-1,:,:2]/s)
     def map_roof(u,w,d):
-        return np.array([u*s,w*s,29.6+d])
-    tools.append(solid_from_field(pattern.intersection(roofmask),map_roof))
+        pt=np.array([u*s,w*s,29.6])
+        return pt+d*roof_miter(pt)
+    tools.append(solid_from_field(roof.intersection(roofmask),map_roof))
     return tools
 
 

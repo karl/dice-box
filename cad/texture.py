@@ -11,6 +11,7 @@ from math import ceil, floor, pi, sqrt
 import numpy as np
 from parameters import outer_profile_specs
 from shapely.geometry import Polygon
+from surface_folds import pair_miter
 
 # A small numerical phase offset avoids a periodic mesh degeneracy.
 PHASE = 0.002
@@ -80,7 +81,7 @@ def inset_ring(r):
     e = edges / np.linalg.norm(edges, axis=1)[:, None]
     n = np.c_[-e[:, 1], e[:, 0]]
     a = np.roll(n, 1, axis=0)
-    v = (a + n) / (1 + (a * n).sum(axis=1))[:, None]
+    v = pair_miter(a, n)
     return np.vstack([v, v[0]])
 
 

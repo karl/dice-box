@@ -24,6 +24,12 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
+## V38 — continuous fantasy engraving across exterior bevels (2026-12-31)
+
+- All exterior engraving families share the fold-miter geometry helpers in `cad/surface_folds.py`. The original hexagon V-groove and interlocking seam and the geometric tile relief profiles retain their existing construction and dimensions.
+- Draconic Armour, Arcane Lattice, Chainmail and Woodland Weave now use continuous developed fields across the lower wall bevel, upper wall bevel and roof edges, including the four straight end transitions. The former 0.22 mm blank border on both sides of each horizontal fold is removed. The nominal 0.84 mm groove width and 0.40 mm depth are maintained; the short-end phase now follows the roof instead of being independently centred. Woodland Weave is shifted by half a repeat to keep its natural leaf gap away from the wall fold.
+- The small diagonal corner frames, 0.65 mm bed-edge margin, plain grip and mechanical seam remain intentional. The 1.75 mm bevel dimensions, dice seats, alignment register and magnet pockets are unchanged. Both magnet widths and the web meshes are rebuilt. `python -m unittest discover -s cad -p test_exterior_folds.py` ray-tests actual engraving floors at the folds. Physical print testing is still required.
+
 ## Red Granite preview correction (2026-12-31)
 
 - Speckles now intersect every exterior surface, including the flat top and bottom. Their nominal size, average density and colour are unchanged; this is a viewer-only fix and the V37 print geometry is unchanged.
@@ -65,7 +71,7 @@ Five new optional typefaces are available in the CAD CLI and web configurator: C
 
 ## Fantasy exterior patterns
 
-Four original engraved patterns use approximately 0.84 mm-wide, 0.40 mm-deep grooves: staggered draconic armour plates, arcane compass stars and circles, alternating chain links and paired woodland leaves. Motifs use physical face coordinates and developed bevel distance, with aligned repeats on the long walls and lid. Narrow unengraved fold borders and diagonal corners keep fine tips away from bevel/bed edges; the short-end panels are independently centred. The straight seam, original smooth V34 mechanical geometry, grip, dice seats and both magnet widths are retained. These patterns are digitally verified prototypes, not yet physically print-tested.
+Four original engraved patterns use approximately 0.84 mm-wide, 0.40 mm-deep grooves: staggered draconic armour plates, arcane compass stars and circles, alternating chain links and paired woodland leaves. Motifs use physical face coordinates and developed bevel distance, with aligned repeats on the walls and roof and shared mitered depths at the folds. Only the small diagonal corner frames and the lower bed-edge margin remain smooth. The straight seam, original smooth V34 mechanical geometry, grip, dice seats and both magnet widths are retained. These patterns are digitally verified prototypes, not yet physically print-tested.
 
 ## Printing
 
