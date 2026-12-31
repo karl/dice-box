@@ -2,6 +2,7 @@ import Module from 'manifold-3d'
 import wasm from 'manifold-3d/manifold.wasm?url'
 import opentype from 'opentype.js'
 import { fonts } from './options.js'
+import { GRIP_FLOOR_Y } from './grip-geometry.js'
 
 const cache = new Map()
 async function file(name) {
@@ -88,7 +89,7 @@ async function engrave(parts, text, key) {
     if (weight) shape = fit(keep(shape.offset(weight, 'Round')))
     const cutter = keep(
       keep(keep(shape.extrude(2)).rotate([90, 0, 0])).translate([
-        0, -14.532, 14.8,
+        0, GRIP_FLOOR_Y, 14.8,
       ]),
     )
     const lidTool = keep(

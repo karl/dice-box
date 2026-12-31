@@ -82,7 +82,7 @@ def package(kind, w, text, font, target):
     label = text or "Plain"
     r = ET.fromstring(data["3D/3dmodel.model"])
     r.set("xmlns:BambuStudio", "http://schemas.bambulab.com/package/2021")
-    common.source_meta(r, "Title", f"V35 {kind} – {label}, 10×{w}×2 magnets")
+    common.source_meta(r, "Title", f"V{36 if text else 35} {kind} – {label}, 10×{w}×2 magnets")
     common.source_meta(
         r,
         "Description",

@@ -45,6 +45,7 @@ class Dimensions:
     mouth_flare: float = 0.8
     flare_height: float = 0.8
     grip_depth: float = 1.568
+    grip_engraving_depth: float = 0.8  # recess into the flat grip, mm
     grip_half_width: float = 25.553
     grip_start: float = 7.379
     grip_ramp_end: float = 8.947

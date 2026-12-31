@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { viewProgress, interpolateOrbit } from './view-transition.js'
+import { isGripFloor } from './grip-geometry.js'
 
 export function viewer(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
@@ -359,10 +360,7 @@ export function viewer(canvas) {
         tint = new Float32Array(pos.count * 3).fill(1)
       for (let j = 0; j < pos.count; j += 3) {
         const grip = [j, j + 1, j + 2].every(
-          (k) =>
-            Math.abs(Math.abs(pos.getY(k)) - 14.532) < 0.002 &&
-            Math.abs(pos.getX(k)) < 19.1 &&
-            pos.getZ(k) > 10,
+          (k) => isGripFloor(pos.getX(k), pos.getY(k), pos.getZ(k)),
         )
         const icon =
           i &&

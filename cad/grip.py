@@ -56,7 +56,7 @@ def engrave(v, f, text, font, lid):
         outline(text, font)
         .extrude(2)
         .rotate((90, 0, 0))
-        .translate((0, face_y + 0.4, p.half_height))
+        .translate((0, face_y + p.grip_engraving_depth, p.half_height))
     )
     if lid:
         cutter = cutter.rotate((180, 0, 0)).translate((0, 0, 2 * p.half_height))
@@ -64,8 +64,9 @@ def engrave(v, f, text, font, lid):
     result = body - cutter
     if (
         result.status() != mf.Error.NoError
-        or not 0 < body.volume() - result.volume() < 38 * 9.4 * 0.41
+        or not 0 < body.volume() - result.volume() < 38 * 9.4 * (p.grip_engraving_depth + 0.01)
     ):
         raise ValueError(f"Grip cut failed for {font}, {result.status()}")
     mesh = result.to_mesh64()
     return mesh.vert_properties[:, :3].copy(), mesh.tri_verts
+

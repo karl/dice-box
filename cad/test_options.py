@@ -5,6 +5,7 @@ from archive import centre, read_stl
 from build import PATTERNS, ROOT, build
 from grip import FONTS, engrave, outline
 from package import stable
+from parameters import Dimensions
 from selected_wireframe_mesh import mesh_check
 
 
@@ -63,6 +64,15 @@ class BoxTests(unittest.TestCase):
                     for font in FONTS:
                         with self.subTest(pattern=kind, width=w, part=part, font=font):
                             a, b = engrave(v, f, "Karl", font, part == "Lid")
+                            p = Dimensions()
+                            floor = (p.width / 2 - p.grip_depth - p.grip_engraving_depth)
+                            if part == "Base":
+                                floor = -floor
+                            t = a[b]
+                            at_floor = (abs(t[:, :, 1] - floor) < 1e-5).all(1)
+                            at_floor &= (abs(t[:, :, 0]) < 19.1).all(1)
+                            at_floor &= (t[:, :, 2] > 10).all(1)
+                            self.assertTrue(at_floor.any(), "Missing 0.8 mm engraving floor")
                             a[:, :2] = (
                                 a[:, :2] @ np.array([[1, 1], [-1, 1]]) / np.sqrt(2)
                             )

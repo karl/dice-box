@@ -24,6 +24,11 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
+## V36 — deeper personalised name (2026-12-31)
+
+- Grip name recess is now 0.8 mm deep rather than 0.4 mm, with unchanged letter outlines, position, fit, font choices and grip shape. The print builder and web configurator use the same depth. Plain-grip projects are unaffected.
+- At the cavity-facing wall, nominal material behind the engraved floor is 1.632 mm; at the lid register the sampled minimum is approximately 0.668 mm. Do not increase depth further without revisiting the register thickness. Physical print testing is still needed.
+
 ## V35 — more printable lid engravings (2026-12-31)
 
 - Rotated D4, D8, D10, D100, D12 and D20 without altering icon positions, 0.9 mm groove width, 0.8 mm groove depth, label size, seat sizes, lid dimensions or magnet pockets. D6 already had sufficiently large faces and is unchanged.
@@ -65,7 +70,7 @@ python cad/build.py --pattern herringbone --text "Mira" --font Uncial --magnet-w
 python cad/build.py --pattern smooth
 ```
 
-Omit `--text` for a plain grip. A custom inscription of up to 30 characters is centred across the seam, scaled to fit 38 × 9.4 mm and recessed 0.4 mm. Check fine strokes in the sliced preview. Custom projects go in `projects/custom/` and are ignored by Git.
+Omit `--text` for a plain grip. A custom inscription of up to 30 characters is centred across the seam, scaled to fit 38 × 9.4 mm and recessed 0.8 mm (previously 0.4 mm). Check fine strokes in the sliced preview. Custom projects go in `projects/custom/` and are ignored by Git.
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
