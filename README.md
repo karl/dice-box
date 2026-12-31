@@ -24,6 +24,15 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
+## V39 — fantasy exteriors (2026-12-31)
+
+- **Draconic armour** has overlapping pointed scales with double rims, swept horns and diamond bosses.
+- **Arcane lattice** joins eight-point compass roses with circular dials and nested diamond seals.
+- **Chainmail** alternates over and under at each crossing. Octagonal collars frame diamond rivets.
+- **Woodland weave** centres a row of veined leaf rosettes on the lid. Curved stems, berries and four-point buds fill the spaces between them.
+
+The designs use new repeat spacing to make room for detail at the existing nominal 0.84 mm groove width and 0.40 mm depth. The viewer and both magnet variants use the same exterior designs. Check fine details in the slicer before printing.
+
 ## V38 — continuous fantasy engraving across exterior bevels (2026-12-31)
 
 - All exterior engraving families share the fold-miter geometry helpers in `cad/surface_folds.py`. The original hexagon V-groove and interlocking seam and the geometric tile relief profiles retain their existing construction and dimensions.

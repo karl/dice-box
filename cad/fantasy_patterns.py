@@ -1,7 +1,7 @@
 """Engrave four D&D motifs into the current smooth masters.
 
 The pattern is developed in physical millimetres over the faceted shell.
-Long faces and roof share a mirror-symmetric field and an intrinsic bevel
+Long faces and roof share a continuous field and an intrinsic bevel
 distance; short faces unfold directly from the roof field, and diagonal
 corners are intentionally smooth. Adjacent engraved faces share a mitered
 offset and an uninterrupted field across their horizontal folds.
@@ -29,68 +29,83 @@ PATTERNS = {
     "woodland-weave": "WoodlandWeave",
 }
 PERIODS = {
-    "DraconicArmour": (10, 28),
-    "ArcaneLattice": (12, 12),
-    "Chainmail": (14, 16),
-    "WoodlandWeave": (12, 12),
+    "DraconicArmour": (16, 20),
+    "ArcaneLattice": (20, 20),
+    "Chainmail": (12, 12),
+    "WoodlandWeave": (24, 20),
 }
 
 
-def ellipse(rx, ry, angle=0, n=16):
-    c, s = cos(angle), sin(angle)
-    return [(rx*cos(a)*c-ry*sin(a)*s, rx*cos(a)*s+ry*sin(a)*c)
-            for a in np.arange(n+1)*2*pi/n]
+def radial(radii, count, angle=0):
+    """Closed polygon with cycling radii, starting on the positive x axis."""
+    points = [(radii[i % len(radii)] * cos(a), radii[i % len(radii)] * sin(a))
+              for i, a in enumerate(angle + np.arange(count)*2*pi/count)]
+    return points + points[:1]
 
 
 def motif(kind):
-    """Original paths, in a repeat cell with x/y reflection symmetry."""
+    """Centre lines in mm. Each path belongs to just one repeat."""
+    paths = []
     if kind == "DraconicArmour":
-        # Rounded-shoulder pointed armour plates, staggered on alternating rows.
-        paths = []
-        for y, x, sign in [(3.5, 0, 1), (-3.5, 0, -1), (10.5, 5, -1), (-10.5, 5, 1)]:
-            # use periodic rows: pointed shoulders and a short, clipped tip
-            for dx in (-10, 0, 10):
-                pts = [(-4.1, -2.4), (-2.8, -3.05), (2.8,-3.05),
-                       (4.1,-2.4),(4.1,0.0),(.55,3.0),(-.55,3.0),(-4.1,0.0),(-4.1,-2.4)]
-                paths.append([(u+x+dx,y+sign*v) for u,v in pts])
-        return paths
-    if kind == "ArcaneLattice":
-        # Four-point compass star, an enclosing arcane circle and corner diamonds.
-        pts = [(0,2.85),(.68,.68),(2.85,0),(.68,-.68),(0,-2.85),
-               (-.68,-.68),(-2.85,0),(-.68,.68),(0,2.85)]
-        return [ellipse(4.65,4.65,n=16),pts,
-                [(6,4.55),(7.45,6),(6,7.45),(4.55,6),(6,4.55)]]
-    # Paired elongated leaves with a broad simple midrib, alternating on a vine.
-    paths = [[(-6,0),(-3,0),(0,0),(3,0),(6,0)]]
-    leaf = [(0,0),(.4,2.1),(2.2,4.25),(4.85,5.0),(4.4,2.55),(2.6,.65),(0,0)]
-    for xsign in (-1,1):
-        for ysign in (-1,1):
-            paths.append([(xsign*x,ysign*y) for x,y in leaf])
+        # Staggered pauldrons with swept rims and a faceted central boss.
+        for x, y in [(0, 0), (8, 10)]:
+            for side in (-1, 1):
+                for half in [[(0, 5), (4.9, 2.2), (7, -.2), (8, -5)],
+                             [(0, 2.65), (3.9, .5), (5.1, -1.1)],
+                             [(1.65, -1.4), (3.45, -2.45), (4.35, -4.55)]]:
+                    paths.append([(x+side*u, y+v) for u, v in half])
+            paths.append([(x+u, y+v) for u, v in
+                          [(0, .45), (1.65, -1.4), (0, -3.25), (-1.65, -1.4), (0, .45)]])
+    elif kind == "ArcaneLattice":
+        # Compass rose, pierced hub, four axial links and shared junction seals.
+        paths.extend([radial([1.55], 12), radial([6.45, 3.45, 5.1, 3.45], 16),
+                      radial([8.35], 32)])
+        for sign in (-1, 1):
+            paths.extend([[(0, sign*8.35), (0, sign*10)],
+                          [(sign*8.35, 0), (sign*10, 0)]])
+            for other in (-1, 1):
+                paths.append([(sign*5.9, other*5.9), (sign*8, other*8)])
+        paths.append([(10+x, 10+y) for x, y in radial([4], 4)])
+        paths.append([(10+x, 10+y) for x, y in radial([1.35], 4)])
+    elif kind == "Chainmail":
+        # Neighbours intersect at +/-31 degrees. Interrupt one strand
+        # at each crossing so every ring goes over and under in turn.
+        for quadrant in range(4):
+            paths.append([(7*cos(a), 7*sin(a)) for a in
+                          np.deg2rad(np.linspace(46, 106, 7) + 90*quadrant)])
+        paths.extend([radial([3.2], 8, pi/8), radial([1.32], 4)])
+    elif kind == "WoodlandWeave":
+        # Two undulating stems frame each rosette. Paired lanceolate
+        # leaves have an open-ended vein and a small berry at the tip.
+        paths.append(radial([1.55], 12))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for branch in [
+                    [(0, 9), (4, 8.6), (7.5, 7.3), (10, 5), (11.5, 2), (12, 0)],
+                    [(1.1, 1.1), (1.9, 4.1), (4.2, 5.9), (7.9, 5.45),
+                     (6.7, 2.7), (4.2, 1.4), (1.1, 1.1)],
+                    [(1.1, 1.1), (5.1, 3.85)],
+                ]:
+                    paths.append([(sx*x, sy*y) for x, y in branch])
+            paths.append([(sx*8.7+x, y) for x, y in radial([1.25], 10)])
+        # A four-point bud fills the space between adjacent stems.
+        paths.append([(12+x, 10+y) for x, y in radial([4.6, 1.75], 8)])
+    else:
+        raise ValueError(kind)
     return paths
 
 
 def field(kind, bounds):
     px, py = PERIODS[kind]
-    x0,y0,x1,y1 = bounds
-    paths = []
-    if kind == "Chainmail":
-        # Alternating horizontal and vertical links. The under-link has
-        # a small gap at each crossing to suggest actual woven chainmail.
-        top, under = [], []
-        for j in range(floor(y0/8)-2,ceil(y1/8)+2):
-            for i in range(floor(x0/px)-2,ceil(x1/px)+2):
-                x = i*px+(j%2)*px/2
-                y = j*8
-                for offset,angle,target in [(0,0,top),(7,pi/2,under)]:
-                    shape=ellipse(5.1,2.6,angle,12)
-                    target.append(LineString([(u+x+offset,v+y) for u,v in shape]).buffer(WIDTH/2,quad_segs=1))
-        over=unary_union(top)
-        return unary_union([over, unary_union(under).difference(over.buffer(.28,quad_segs=1))])
-    for j in range(floor(y0/py)-2,ceil(y1/py)+2):
-        for i in range(floor(x0/px)-2,ceil(x1/px)+2):
-            for path in motif(kind):
-                paths.append(LineString([(u+i*px,v+j*py) for u,v in path]))
-    return unary_union(paths).buffer(WIDTH/2, quad_segs=1, join_style=1)
+    x0, y0, x1, y1 = bounds
+    # Buffer once per repeat, then join adjacent cells across their borders.
+    cell = unary_union([LineString(path).buffer(WIDTH/2, quad_segs=1)
+                        for path in motif(kind)])
+    return unary_union([
+        affinity.translate(cell, i*px, j*py)
+        for j in range(floor(y0/py)-1, ceil(y1/py)+2)
+        for i in range(floor(x0/px)-1, ceil(x1/px)+2)
+    ])
 
 
 def setup(kind):
@@ -140,10 +155,6 @@ def face_fields(kind):
     xmin, ymin = topUV.min(axis=0)
     xmax, ymax = topUV.max(axis=0)
     roof = field(kind, (xmin-extent-2,ymin-extent-2,xmax+extent+2,ymax+extent+2))
-    if kind == "WoodlandWeave":
-        # A half-repeat preserves reflection symmetry while moving the
-        # natural gap between leaves away from the upper wall fold.
-        roof = affinity.translate(roof, yoff=PERIODS[kind][1]/2)
     # affine_transform maps the original roof field into local (u,w)
     # coordinates, with w increasing toward the roof. In particular the
     # opposite long wall is reflected, even for non-mirror-symmetric motifs.
