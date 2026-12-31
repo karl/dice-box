@@ -71,7 +71,6 @@ class Dimensions:
     end_columns: int = 6
     match_rim_phase: bool = True
     free_roof_corner: bool = True
-    roof_corner: float = 0.6064403456676017
     dice_names = ("D4", "D6", "D8", "D10", "Percentile", "D12", "D20")
     effective_seat_drops = (-1.0, 0.0, 0.0, -0.5, -0.5, 0.0, -0.9)
 
@@ -118,7 +117,13 @@ class Dimensions:
 
     @property
     def roof_a(self):
-        return (self.long_columns / 2 - 0.25) * self.long_pitch
+        return self.length / 2 - self.corner
+
+    @property
+    def roof_corner(self):
+        # Offset the 45-degree vertical corner face by the same distance
+        # as the four straight faces at the top and bottom.
+        return (sqrt(2) - 1) * self.corner
 
     @property
     def roof_b(self):
@@ -151,26 +156,13 @@ class Dimensions:
 
 
 def outer_profile_specs(p, lid):
+    # Both halves print face-down, so the same profile gives mirrored
+    # outside bevels in assembly. The register is independent of this.
     c = p.corner
-    if lid:
-        return [
-            (
-                0,
-                p.length / 2 - p.roof_a,
-                p.width / 2 - p.roof_b,
-                p.roof_corner,
-                p.roof_corner,
-            ),
-            (c, 0, 0, c, c),
-            (6.82, 0, 0, c, c),
-            (10.8, 0, 0, c, c),
-            (p.half_height, 0, 0, c, c),
-        ]
     return [
-        (0, 2.282 / 2.16 * 2.71, 2.171 / 2.16 * 2.71, c, c),
-        (2.71, 0, 0, c, c),
+        (0, c, c, p.roof_corner, p.roof_corner),
+        (c, 0, 0, c, c),
         (6.82, 0, 0, c, c),
         (10.8, 0, 0, c, c),
         (p.half_height, 0, 0, c, c),
     ]
-

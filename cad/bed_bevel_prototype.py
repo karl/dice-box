@@ -27,14 +27,13 @@ P = Dimensions()
 CUT = OUT / "edge-refinement"
 CUT.mkdir(exist_ok=True, parents=True)
 Z = 0.7
-BEVEL_TOP = 2.71
-SLOPE = np.array([2.282, 2.171]) / (2.71 - 0.55)
+BEVEL_TOP = P.corner
+SLOPE = np.ones(2)
 GRIP_SLOPE = P.grip_side_run / P.grip_depth
 GRIP_ANGLE = degrees(atan(1 / GRIP_SLOPE))
 
 
-def raw_ring(a, b):
-    c = P.corner
+def raw_ring(a, b, c=P.corner):
     return np.array(
         [
             (a, 0),
@@ -57,7 +56,8 @@ def ring(z):
         np.array(
             [
                 raw_ring(
-                    *(np.array([P.length / 2, P.width / 2]) - SLOPE * (BEVEL_TOP - z))
+                    *(np.array([P.length / 2, P.width / 2]) - SLOPE * (BEVEL_TOP - z)),
+                    P.roof_corner + (P.corner - P.roof_corner) * z / BEVEL_TOP,
                 ),
                 raw_ring(P.length / 2, P.width / 2),
             ]
@@ -235,3 +235,4 @@ def grip_cut():
 if __name__ == "__main__":
     envelope()
     grip_cut()
+

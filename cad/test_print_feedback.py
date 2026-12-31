@@ -7,13 +7,29 @@ import numpy as np
 
 from bevel_layout import station_series, seam_stations
 from dice import make_dice
-from parameters import Dimensions
+from parameters import Dimensions, outer_profile_specs
 from seam import seam_geometry
 from selected_wireframe_mesh import DEPTH
 from texture import anchored_sections
 
 
 class PrintFeedbackTests(unittest.TestCase):
+    def test_uniform_exterior_chamfers(self):
+        from tile_patterns import R
+        p = Dimensions()
+        base = outer_profile_specs(p, False)
+        lid = outer_profile_specs(p, True)
+        self.assertEqual(base, lid)
+        c = p.corner
+        self.assertEqual(c, 1.75)
+        self.assertEqual(base[0][:3], (0, c, c))
+        self.assertEqual(base[1], (c, 0, 0, c, c))
+        # The diagonal corner face retreats by c along its own normal.
+        self.assertAlmostEqual((2 * c + base[0][3] - c) / sqrt(2), c)
+        np.testing.assert_allclose(R[0, :, :2], R[-1, :, :2])
+        self.assertAlmostEqual(R[1, 0, 2], c)
+        self.assertAlmostEqual(R[-1, 0, 2] - R[-2, 0, 2], c)
+
     def test_lower_seats_preserve_calibrated_shape(self):
         p = Dimensions()
         old = make_dice(replace(p, seat_lowering=0))

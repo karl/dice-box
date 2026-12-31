@@ -10,7 +10,7 @@ from build123d import export_stl
 from dice import make_seats
 from geometry import polyhedron, solid
 from lid_interior import shapes
-from parameters import Dimensions, outer_profile_specs
+from parameters import Dimensions
 from selected_wireframe_mesh import (
     OUT,
     build_lid,
@@ -22,18 +22,6 @@ from selected_wireframe_mesh import (
 
 P = Dimensions()
 DIR = OUT / "tile-patterns" / "blanks"
-
-
-def profile(p, lid):
-    if lid:
-        return outer_profile_specs(p, lid)
-    # Same planar bevel extended to bed, as in the approved local refinement.
-    return [
-        (0, 2.282 / 2.16 * 2.71, 2.171 / 2.16 * 2.71, p.corner, p.corner),
-        (2.71, 0, 0, p.corner, p.corner),
-        (6.82, 0, 0, p.corner, p.corner),
-        (p.half_height, 0, 0, p.corner, p.corner),
-    ]
 
 
 def grip_cuts():
@@ -71,7 +59,6 @@ def save(s, path):
 
 
 if __name__ == "__main__":
-    model.outer_profile_specs = profile
     dice, tools = make_seats(P)
     motifs = combine(shapes()[0])
     for w in [3, 4]:
@@ -83,3 +70,4 @@ if __name__ == "__main__":
         save(base, folder / f"Base{w}.stl")
         save(lid, folder / f"BlankLid{w}.stl")
         build_lid(folder / f"BlankLid{w}.stl", folder / f"Lid{w}.stl", motifs)
+

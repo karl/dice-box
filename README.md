@@ -24,6 +24,12 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
+## V37 — consistent exterior bevels (2026-12-31)
+
+- Top, bottom and vertical exterior edges now share a 1.75 mm, 45° nominal chamfer. Both halves use the same exterior profile, including the diagonal corner transitions. Previously the bottom chamfer was 2.71 mm tall with approximately 2.86/2.72 mm setbacks.
+- The 180 × 33 × 29.6 mm closed envelope, grip, dice seats, alignment register and magnet pocket dimensions and pauses are unchanged. Pattern fields are regenerated over the new profile rather than stretching the old meshes. The deliberate grip, mating seam and engraved detail are not chamfers and retain their separate dimensions.
+- Physical print testing is still required.
+
 ## V36 — deeper personalised name (2026-12-31)
 
 - Grip name recess is now 0.8 mm deep rather than 0.4 mm, with unchanged letter outlines, position, fit, font choices and grip shape. The print builder and web configurator use the same depth. Plain-grip projects are unaffected.

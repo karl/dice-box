@@ -12,7 +12,7 @@ from itertools import product
 from math import ceil, cos, floor, pi, sin, sqrt
 
 import numpy as np
-from parameters import Dimensions
+from parameters import Dimensions, outer_profile_specs
 from scipy.spatial import cKDTree
 from selected_wireframe_mesh import OUT, mesh_check, volume, write_tris
 
@@ -238,19 +238,15 @@ def ring(z, dx, dy, c):
     )
 
 
-R = np.array(
-    [
-        ring(0, 2.282 / 2.16 * 2.71, 2.171 / 2.16 * 2.71, P.corner),
-        ring(2.71, 0, 0, P.corner),
-        ring(2 * P.half_height - P.corner, 0, 0, P.corner),
-        ring(
-            2 * P.half_height,
-            P.length / 2 - P.roof_a,
-            P.width / 2 - P.roof_b,
-            P.roof_corner,
-        ),
+_bottom = outer_profile_specs(P, False)
+_top = outer_profile_specs(P, True)
+R = np.array([
+    ring(z if not lid else 2 * P.half_height - z, dx, dy, cx)
+    for lid, (z, dx, dy, cx, cy) in [
+        (False, _bottom[0]), (False, _bottom[1]),
+        (True, _top[1]), (True, _top[0]),
     ]
-)
+])
 NSEG = 14
 YTOP = P.roof_b
 V = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(R[:, 1, 1:], axis=0), axis=1))]
@@ -615,3 +611,4 @@ def seam_tools(kind, st, path, z, folder):
             indent=2,
         )
     )
+

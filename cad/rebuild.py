@@ -22,6 +22,9 @@ def rebuild(pattern):
     kind = PATTERNS[pattern]
     from fantasy_patterns import PATTERNS as FANTASY
     if pattern in FANTASY:
+        # Fantasy cutters must use fresh smooth CAD, not checked-in meshes
+        # from an earlier bevel revision.
+        rebuild("smooth")
         run("fantasy_patterns", "--pattern", kind)
         for width in (3, 4):
             build(pattern, width)
