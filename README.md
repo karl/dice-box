@@ -12,7 +12,6 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | Herringbone | [3MF](projects/Herringbone-10x4x2.3mf) | [3MF](projects/Herringbone-10x3x2.3mf) |
 | Draconic armour | [3MF](projects/DraconicArmour-10x4x2.3mf) | [3MF](projects/DraconicArmour-10x3x2.3mf) |
 | Arcane lattice | [3MF](projects/ArcaneLattice-10x4x2.3mf) | [3MF](projects/ArcaneLattice-10x3x2.3mf) |
-| Chainmail | [3MF](projects/Chainmail-10x4x2.3mf) | [3MF](projects/Chainmail-10x3x2.3mf) |
 | [Raised mail (B)](https://karl.github.io/dice-box/?pattern=ChainmailRaised) | [3MF](projects/ChainmailRaised-10x4x2.3mf) | [3MF](projects/ChainmailRaised-10x3x2.3mf) |
 | [Diagonal mail (C)](https://karl.github.io/dice-box/?pattern=ChainmailDiagonal) | [3MF](projects/ChainmailDiagonal-10x4x2.3mf) | [3MF](projects/ChainmailDiagonal-10x3x2.3mf) |
 | Woodland weave | [3MF](projects/WoodlandWeave-10x4x2.3mf) | [3MF](projects/WoodlandWeave-10x3x2.3mf) |
@@ -20,15 +19,19 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 
 [Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
-![Thirteen exterior patterns and the fixed lid interior](renders/exteriors.png)
+![Twelve exterior patterns and the fixed lid interior](renders/exteriors.png)
 
 ## Interactive preview
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
+## V41 — chainmail choices and lighting
+
+Raised mail (B) and Diagonal mail (C) replace the original Chainmail option. Old viewer links select B. The recessed background on B uses the same filament colour as the rings, with shadows from the raised links. Both printable designs are unchanged from V40.
+
 ## V40 — two more chainmail options
 
-**Raised mail (B)** leaves the 1.52 mm wide four-in-one rings at the original surface and recesses the background by 0.40 mm. **Diagonal mail (C)** engraves round links and oval connectors at 45° with 0.84 mm wide grooves, also 0.40 mm deep. The pattern names in the table open the corresponding viewer presets. The original Chainmail option is unchanged. Both additions have been checked digitally and await a physical print.
+**Raised mail (B)** leaves the 1.52 mm wide four-in-one rings at the original surface and recesses the background by 0.40 mm. **Diagonal mail (C)** engraves round links and oval connectors at 45° with 0.84 mm wide grooves, also 0.40 mm deep. The pattern names in the table open the corresponding viewer presets. The original Chainmail option was retired in V41. Both additions have been checked digitally and await a physical print.
 
 ## V39 — fantasy exteriors (2026-12-31)
 
@@ -86,7 +89,7 @@ Five new optional typefaces are available in the CAD CLI and web configurator: C
 
 ## Fantasy exterior patterns
 
-Four original engraved patterns use approximately 0.84 mm-wide, 0.40 mm-deep grooves: staggered draconic armour plates, arcane compass stars and circles, alternating chain links and paired woodland leaves. Motifs use physical face coordinates and developed bevel distance, with aligned repeats on the walls and roof and shared mitered depths at the folds. Only the small diagonal corner frames and the lower bed-edge margin remain smooth. The straight seam, original smooth V34 mechanical geometry, grip, dice seats and both magnet widths are retained. These patterns are digitally verified prototypes, not yet physically print-tested.
+Four engraved patterns use approximately 0.84 mm-wide, 0.40 mm-deep grooves: staggered draconic armour plates, arcane compass stars and circles, diagonal chain links and paired woodland leaves. Motifs use physical face coordinates and developed bevel distance, with aligned repeats on the walls and roof and shared mitered depths at the folds. Only the small diagonal corner frames and the lower bed-edge margin remain smooth. The straight seam, original smooth V34 mechanical geometry, grip, dice seats and both magnet widths are retained. These patterns are digitally verified prototypes, not yet physically print-tested.
 
 ## Printing
 
@@ -110,7 +113,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |

@@ -1,8 +1,11 @@
 // Publish only the two visible parts per exterior. Magnet width doesn't change the surface.
-import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
+import { rmSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { patterns, fonts } from './options.js'
 mkdirSync('public/licenses', { recursive: true })
 writeFileSync('public/.nojekyll', '')
+// Keep stale generated models out of incremental builds.
+for (const part of ['Base', 'Lid'])
+  rmSync('public/Chainmail' + part + '.bin', { force: true })
 for (const key of Object.keys(patterns)) {
   for (const part of ['Base', 'Lid']) {
     const data = readFileSync('../cad/models/' + key + '/' + part + '4.stl')

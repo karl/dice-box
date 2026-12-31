@@ -52,7 +52,6 @@ const tiles = {
   ],
   DraconicArmour: [28, 36, 'M3 1h8l2 2v5l-5 5H6L1 8V3zM17 19h8l2 2v5l-5 5h-2l-5-5v-5z'],
   ArcaneLattice: [22, 22, 'M11 2a9 9 0 1 1 0 18 9 9 0 1 1 0-18zM11 5l1.5 4.5L17 11l-4.5 1.5L11 17l-1.5-4.5L5 11l4.5-1.5z'],
-  Chainmail: [24, 24, 'M8 3c-9 0-9 8 0 8s9-8 0-8zM20 1c-5 0-5 14 0 14s5-14 0-14zM20 15c-9 0-9 8 0 8s9-8 0-8zM8 13c-5 0-5 14 0 14s5-14 0-14z'],
   ChainmailRaised: [16, 16, 'M2 6a6 6 0 1 1 8 8M7 14a6 6 0 0 1-5-5M0 8h4M12 8h4M8 0v4M8 12v4'],
   ChainmailDiagonal: [24, 24, 'M6 1a5 5 0 1 1-.01 0M18 13a5 5 0 1 1-.01 0M9 9q2-2 6 4q-2 4-6-4M9 21l6-6M21 9l-6 6'],
   WoodlandWeave: [24, 24, 'M0 12h24M12 12C4 12 3 5 2 3c7 0 10 4 10 9C20 12 21 5 22 3c-7 0-10 4-10 9M12 12C4 12 3 19 2 21c7 0 10-4 10-9C20 12 21 19 22 21c-7 0-10-4-10-9'],
@@ -131,7 +130,7 @@ function update() {
 }
 worker.onmessage = ({ data }) => {
   if (data.id !== revision) return
-  if (data.parts) scene.setParts(data.parts)
+  if (data.parts) scene.setParts(data.parts, state.pattern)
   $('status').textContent = data.parts ? '' : data.error
   $('error').textContent = data.error || ''
 }
@@ -206,6 +205,7 @@ function apply(values) {
 }
 function readLink() {
   const q = new URLSearchParams(location.search)
+  if (q.get('pattern') === 'Chainmail') q.set('pattern', 'ChainmailRaised')
   const values = {
     view: readView(q),
     text: (q.get('text') || '').slice(0, 30),

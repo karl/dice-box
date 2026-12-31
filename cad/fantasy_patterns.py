@@ -26,7 +26,6 @@ WIDTH = .84
 PATTERNS = {
     "draconic-armour": "DraconicArmour",
     "arcane-lattice": "ArcaneLattice",
-    "chainmail": "Chainmail",
     "chainmail-raised": "ChainmailRaised",
     "chainmail-diagonal": "ChainmailDiagonal",
     "woodland-weave": "WoodlandWeave",
@@ -35,7 +34,6 @@ PERIODS = {
     **REPEATS,
     "DraconicArmour": (16, 20),
     "ArcaneLattice": (20, 20),
-    "Chainmail": (12, 12),
     "WoodlandWeave": (24, 20),
 }
 
@@ -71,13 +69,6 @@ def motif(kind):
                 paths.append([(sign*5.9, other*5.9), (sign*8, other*8)])
         paths.append([(10+x, 10+y) for x, y in radial([4], 4)])
         paths.append([(10+x, 10+y) for x, y in radial([1.35], 4)])
-    elif kind == "Chainmail":
-        # Neighbours intersect at +/-31 degrees. Interrupt one strand
-        # at each crossing so every ring goes over and under in turn.
-        for quadrant in range(4):
-            paths.append([(7*cos(a), 7*sin(a)) for a in
-                          np.deg2rad(np.linspace(46, 106, 7) + 90*quadrant)])
-        paths.extend([radial([3.2], 8, pi/8), radial([1.32], 4)])
     elif kind == "WoodlandWeave":
         # Two undulating stems frame each rosette. Paired lanceolate
         # leaves have an open-ended vein and a small berry at the tip.

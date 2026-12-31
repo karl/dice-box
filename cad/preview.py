@@ -29,12 +29,18 @@ def render():
         normals /= np.linalg.norm(normals, axis=1)[:, None]
         facing = np.flatnonzero(normals[:, 2] > 0)
         pts = t[:, :, :2] * [12.5, -12.5] + [1600, y]
-        for j in facing[np.argsort(t[facing, :, 2].mean(1))]:
+        ordered = facing[np.argsort(t[facing, :, 2].mean(1))]
+        if kind == "ChainmailRaised":
+            # Project the ring shadows onto the 0.4 mm lower floor before
+            # drawing the ring tops, leaving the exposed background untinted.
+            tops = ordered[np.all(abs(t[ordered, :, 2]) < 1e-5, axis=1)]
+            ordered = ordered[~np.isin(ordered, tops)]
+        for j in ordered:
             light = max(0, normals[j] @ [-0.55, 0.56, 0.62])
             shade = 0.42 + 0.8 * light
             # Down-looking orthographic views cannot see vertical groove
             # walls; approximate ambient occlusion at the recessed floor.
-            if kind in FANTASY.values() and abs(t[j, :, 2].mean() + .4) < .025:
+            if kind != "ChainmailRaised" and kind in FANTASY.values() and abs(t[j, :, 2].mean() + .4) < .025:
                 shade *= .52
             if label == "inside" and t[j, :, 2].max() < 2.75:
                 shade *= 0.38
@@ -42,6 +48,11 @@ def render():
                 list(map(tuple, pts[j])),
                 fill=tuple(int(c * shade) for c in (46, 124, 130)),
             )
+        if kind == "ChainmailRaised":
+            for offset, shade in [((4.44, 4.52), .55), ((0, 0), .916)]:
+                for j in tops:
+                    draw.polygon(list(map(tuple, pts[j] + offset)),
+                                 fill=tuple(int(c * shade) for c in (46, 124, 130)))
     target = ROOT / "renders/exteriors.png"
     target.parent.mkdir(exist_ok=True)
     image.resize((1400, image.height // 2), Image.Resampling.LANCZOS).save(target)

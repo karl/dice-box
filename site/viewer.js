@@ -317,7 +317,10 @@ export function viewer(canvas) {
     controls.update()
     invalidate()
   }
-  function setParts(parts) {
+  function setParts(parts, pattern) {
+    // The broad field under the raised links receives the key light and
+    // cast shadows. Only narrow roof grooves need extra occlusion.
+    const tintGrooves = pattern !== 'ChainmailRaised'
     parts.forEach(({ vertProperties, triVerts }, i) => {
       const geo = new T.BufferGeometry()
       geo.setAttribute('position', new T.BufferAttribute(vertProperties, 3))
@@ -340,7 +343,7 @@ export function viewer(canvas) {
           for (let k = j; k < j + 3; k++) {
             const z = pos.getZ(k)
             // Add occlusion in the roof grooves and the recessed pocket walls.
-            if (i && z < 0.48)
+            if (i && tintGrooves && z < 0.48)
               tint.fill(1 - (0.38 * z) / 0.45, k * 3, k * 3 + 3)
             if (
               !i &&
