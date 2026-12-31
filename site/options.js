@@ -7,8 +7,8 @@ export const patterns = {
   Herringbone: 'Herringbone',
   DraconicArmour: 'Draconic armour',
   ArcaneLattice: 'Arcane lattice',
-  ChainmailRaised: 'Raised mail (B)',
-  ChainmailDiagonal: 'Diagonal mail (C)',
+  ChainmailRaised: 'Raised mail',
+  ChainmailDiagonal: 'Diagonal mail',
   WoodlandWeave: 'Woodland weave',
   Smooth: 'Smooth',
 }

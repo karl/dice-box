@@ -8,7 +8,7 @@ The build script indexes the base and lid STL vertices for the 4 mm magnet versi
 
 The five fantasy pattern meshes use uninterrupted developed engraving fields across the horizontal bevel folds; the viewer displays the same geometry as the print projects. The deliberate diagonal corner frames and bed-edge margin remain.
 
-Use `?pattern=ChainmailRaised` for B or `?pattern=ChainmailDiagonal` for C. Legacy `?pattern=Chainmail` links open B. Its broad recessed field receives cast shadows without the extra tint used for narrow grooves.
+Use `?pattern=ChainmailRaised` for Raised mail or `?pattern=ChainmailDiagonal` for Diagonal mail. Legacy `?pattern=Chainmail` links open Raised mail. Its broad recessed field receives cast shadows without the extra tint used for narrow grooves.
 
 The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view. Default values are omitted. Reset clears the design parameters.
 

@@ -12,8 +12,8 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | Herringbone | [3MF](projects/Herringbone-10x4x2.3mf) | [3MF](projects/Herringbone-10x3x2.3mf) |
 | Draconic armour | [3MF](projects/DraconicArmour-10x4x2.3mf) | [3MF](projects/DraconicArmour-10x3x2.3mf) |
 | Arcane lattice | [3MF](projects/ArcaneLattice-10x4x2.3mf) | [3MF](projects/ArcaneLattice-10x3x2.3mf) |
-| [Raised mail (B)](https://karl.github.io/dice-box/?pattern=ChainmailRaised) | [3MF](projects/ChainmailRaised-10x4x2.3mf) | [3MF](projects/ChainmailRaised-10x3x2.3mf) |
-| [Diagonal mail (C)](https://karl.github.io/dice-box/?pattern=ChainmailDiagonal) | [3MF](projects/ChainmailDiagonal-10x4x2.3mf) | [3MF](projects/ChainmailDiagonal-10x3x2.3mf) |
+| [Raised mail](https://karl.github.io/dice-box/?pattern=ChainmailRaised) | [3MF](projects/ChainmailRaised-10x4x2.3mf) | [3MF](projects/ChainmailRaised-10x3x2.3mf) |
+| [Diagonal mail](https://karl.github.io/dice-box/?pattern=ChainmailDiagonal) | [3MF](projects/ChainmailDiagonal-10x4x2.3mf) | [3MF](projects/ChainmailDiagonal-10x3x2.3mf) |
 | Woodland weave | [3MF](projects/WoodlandWeave-10x4x2.3mf) | [3MF](projects/WoodlandWeave-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
@@ -27,11 +27,11 @@ The [3D configurator](site/README.md) lets you rotate and zoom the box, open the
 
 ## V41 — chainmail choices and lighting
 
-Raised mail (B) and Diagonal mail (C) replace the original Chainmail option. Old viewer links select B. The recessed background on B uses the same filament colour as the rings, with shadows from the raised links. Both printable designs are unchanged from V40.
+Raised mail and Diagonal mail replace the original Chainmail option. Old Chainmail links select Raised mail. Its recessed background uses the same filament colour as the rings, with shadows from the raised links. Both printable designs are unchanged from V40.
 
 ## V40 — two more chainmail options
 
-**Raised mail (B)** leaves the 1.52 mm wide four-in-one rings at the original surface and recesses the background by 0.40 mm. **Diagonal mail (C)** engraves round links and oval connectors at 45° with 0.84 mm wide grooves, also 0.40 mm deep. The pattern names in the table open the corresponding viewer presets. The original Chainmail option was retired in V41. Both additions have been checked digitally and await a physical print.
+**Raised mail** leaves the 1.52 mm wide four-in-one rings at the original surface and recesses the background by 0.40 mm. **Diagonal mail** engraves round links and oval connectors at 45° with 0.84 mm wide grooves, also 0.40 mm deep. The pattern names in the table open the corresponding viewer presets. The original Chainmail option was retired in V41. Both additions have been checked digitally and await a physical print.
 
 ## V39 — fantasy exteriors (2026-12-31)
 
