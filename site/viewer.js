@@ -2,6 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { viewProgress, interpolateOrbit } from './view-transition.js'
 import { CAMERA_FOV, getViewPose, baseClearance } from './view-layout.js'
+import { graniteShader } from './granite.js'
 
 export function viewer(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
@@ -36,6 +37,7 @@ export function viewer(canvas) {
       varying vec3 printPoint;
       uniform int finish;
       uniform vec3 accent;
+      ${graniteShader}
     ` +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
@@ -48,28 +50,8 @@ export function viewer(canvas) {
         float ring = printPoint.y + printPoint.z + 0.6*sin(printPoint.x*0.13);
         diffuseColor.rgb *= 1.0 + 0.09*sin(ring*6.0) + 0.05*sin(ring*14.0);
       } else if (finish == 3) {
-        // Red Granite: a near-solid terracotta polymer with sparse, dark
-        // rounded inclusions. Use a 3D field (mm) rather than colouring
-        // whole voxel cells, so the flecks remain fixed as the box rotates.
-        vec3 fleckPoint = printPoint / 0.7;
-        vec3 cell = floor(fleckPoint);
-        vec3 random = fract(sin(vec3(
-          dot(cell, vec3(127.1, 311.7, 74.7)),
-          dot(cell, vec3(269.5, 183.3, 246.1)),
-          dot(cell, vec3(113.5, 271.9, 124.6))
-        )) * 43758.5453);
-        vec3 centre = mix(vec3(.24), vec3(.76), random);
-        float seed = fract(sin(dot(cell, vec3(179.2, 83.1, 193.3))) * 43758.5453);
-        // Actual inclusion diameters vary from about 0.15 to 0.23 mm.
-        float radius = mix(.105, .165, seed);
-        float distanceToFleck = length(fract(fleckPoint) - centre);
-        float pixelRadius = max(length(dFdx(fleckPoint)), length(dFdy(fleckPoint))) * .5;
-        float edge = clamp(pixelRadius, .012, .24);
-        float fleck = 1.0 - smoothstep(max(0.0, radius - edge), radius + edge, distanceToFleck);
-        // Fade sub-pixel inclusions to avoid shimmering / noisy distant views.
-        fleck *= min(1.0, radius * radius / max(pixelRadius * pixelRadius, .0001));
-        if (seed < .25) fleck = 0.0;
-        diffuseColor.rgb *= mix(1.0, .33, fleck);
+        // Same dark, sparse inclusions, now on every surface orientation.
+        diffuseColor.rgb *= mix(1.0, .33, graniteSpeckle(printPoint));
       } else if (finish == 4) {
         // Approximate light scattered through red walls without revealing internal faces.
         float rim = 1.0 - abs(dot(normalize(vNormal),normalize(vViewPosition)));
