@@ -1,4 +1,4 @@
-"""Engrave four D&D motifs into the current smooth masters.
+"""Engrave D&D motifs into the current smooth masters.
 
 The pattern is developed in physical millimetres over the faceted shell.
 Long faces and roof share a continuous field and an intrinsic bevel
@@ -16,6 +16,7 @@ from shapely.ops import unary_union
 from shapely import affinity
 from shapely.geometry.polygon import orient
 
+from mail_links import REPEATS, mail_field
 from archive import read_stl
 from selected_wireframe_mesh import ROOT, mesh_check, write_tris
 from tile_unwarped import R, V, YTOP, MH
@@ -26,9 +27,12 @@ PATTERNS = {
     "draconic-armour": "DraconicArmour",
     "arcane-lattice": "ArcaneLattice",
     "chainmail": "Chainmail",
+    "chainmail-raised": "ChainmailRaised",
+    "chainmail-diagonal": "ChainmailDiagonal",
     "woodland-weave": "WoodlandWeave",
 }
 PERIODS = {
+    **REPEATS,
     "DraconicArmour": (16, 20),
     "ArcaneLattice": (20, 20),
     "Chainmail": (12, 12),
@@ -96,6 +100,8 @@ def motif(kind):
 
 
 def field(kind, bounds):
+    if kind in REPEATS:
+        return mail_field(kind, bounds, WIDTH)
     px, py = PERIODS[kind]
     x0, y0, x1, y1 = bounds
     # Buffer once per repeat, then join adjacent cells across their borders.
@@ -248,7 +254,8 @@ def generate(kind):
             cut=body-tool
             if part=="Lid":
                 cut=cut.translate((0,0,-29.6)).rotate((180,0,0))
-            assert cut.status()==mf.Error.NoError and 0<body.volume()-cut.volume()<2000, (kind,part,cut.status())
+            limit = 2600 if kind == "ChainmailRaised" else 2000
+            assert cut.status()==mf.Error.NoError and 0<body.volume()-cut.volume()<limit, (kind,part,cut.status())
             mesh=cut.simplify(0.0001).to_mesh64()
             tris=mesh.vert_properties[mesh.tri_verts].astype(np.float32)
             # Drop exact float32 slivers using the established CAD repair path,

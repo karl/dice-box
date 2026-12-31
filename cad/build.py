@@ -17,6 +17,8 @@ PATTERNS = {
     "draconic-armour": "DraconicArmour",
     "arcane-lattice": "ArcaneLattice",
     "chainmail": "Chainmail",
+    "chainmail-raised": "ChainmailRaised",
+    "chainmail-diagonal": "ChainmailDiagonal",
     "woodland-weave": "WoodlandWeave",
     "smooth": "Smooth",
 }

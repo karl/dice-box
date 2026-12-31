@@ -12,7 +12,7 @@ class FantasyTests(unittest.TestCase):
         for kind, (w, h) in PERIODS.items():
             with self.subTest(pattern=kind):
                 bounds = (-w/2, -h/2, w/2, h/2)
-                pattern = field(kind, bounds)
+                pattern = field(kind, (-2*w, -2*h, 2*w, 2*h))
                 cell = box(*bounds)
                 cut = pattern.intersection(cell)
                 for dx, dy in [(w, 0), (0, h)]:
@@ -20,4 +20,8 @@ class FantasyTests(unittest.TestCase):
                     self.assertLess(cut.symmetric_difference(adjacent).area, 1e-6)
                 # Keep enough uncut surface between the secondary ornaments.
                 self.assertGreater(cut.area/cell.area, .23)
-                self.assertLess(cut.area/cell.area, .40)
+                fraction = cut.area/cell.area
+                if kind == "ChainmailRaised":
+                    self.assertAlmostEqual(fraction, .559, delta=.01)
+                else:
+                    self.assertLess(fraction, .40)
