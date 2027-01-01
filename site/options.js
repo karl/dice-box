@@ -29,6 +29,10 @@ export const wraps = {
   AstralCourt: ['Astral Court', 0, 'tilings'],
   WovenSteel: ['Woven Steel', 0, 'tilings'],
   PinwheelPaving: ['Pinwheel Paving', 0, 'tilings'],
+  Wyrmhide: ['Wyrmhide', 0, 'dragons'],
+  Dragonspine: ['Dragonspine', 0, 'dragons'],
+  StormDrake: ['Storm Drake', 0, 'dragons'],
+  AncientHide: ['Ancient Hide', 0, 'dragons'],
 }
 
 export const patterns = {

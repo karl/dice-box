@@ -6,7 +6,7 @@ import numpy as np
 from shapely import Point, Polygon
 
 from archive import read_stl
-from wraps import ADVENTURES, RUNES, TILINGS, WRAPS, artwork
+from wraps import ADVENTURES, DRAGONS, RUNES, TILINGS, WRAPS, artwork
 from fantasy_patterns import DEPTH, ROOT, V, YTOP, roof_miter
 
 
@@ -20,9 +20,9 @@ class WrapTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertGreater(artwork(kind, "wrap").distance(grip), 1)
                 left, right = artwork(kind, "left"), artwork(kind, "right")
-                if kind in TILINGS.values() and kind not in (
+                if kind == "Wyrmhide" or (kind in TILINGS.values() and kind not in (
                     "TruchetRibbons", "FracturedBasalt", "ShiftingShards"
-                ):
+                )):
                     self.assertTrue(left.equals(right))
                 else:
                     self.assertFalse(left.equals(right))
@@ -70,7 +70,7 @@ class WrapTests(unittest.TestCase):
         # The print orientation puts the SVG directly on the XY plane.
         from shapely import contains_xy, points, dwithin
         x, y = np.meshgrid(np.arange(-85.5, 86), np.arange(-14., 15))
-        for kind in (*RUNES.values(), *ADVENTURES.values(), *TILINGS.values()):
+        for kind in (*RUNES.values(), *ADVENTURES.values(), *TILINGS.values(), *DRAGONS.values()):
             art = artwork(kind, "wrap")
             inside = contains_xy(art, x, y)
             clear = ~dwithin(art.boundary, points(x, y), .15)

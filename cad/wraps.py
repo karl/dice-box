@@ -46,11 +46,19 @@ TILINGS = {
     "pinwheel-paving": "PinwheelPaving",
 }
 
+DRAGONS = {
+    "wyrmhide": "Wyrmhide",
+    "dragonspine": "Dragonspine",
+    "storm-drake": "StormDrake",
+    "ancient-hide": "AncientHide",
+}
+
 GROUPS = {
     "interlace": CELTIC,
     "runes": RUNES,
     "adventures": ADVENTURES,
     "tilings": TILINGS,
+    "dragons": DRAGONS,
 }
 WRAPS = {slug: kind for group in GROUPS.values() for slug, kind in group.items()}
 FOLDERS = {kind: folder for folder, group in GROUPS.items() for kind in group.values()}
