@@ -1,4 +1,4 @@
-"""Fixed-size Celtic wraps and end panels. SVG coordinates are millimetres."""
+"""Fixed-size Celtic and runic wraps and end panels. SVG coordinates are millimetres."""
 from functools import lru_cache
 from pathlib import Path
 from xml.etree import ElementTree
@@ -15,10 +15,21 @@ CELTIC = {
 }
 
 
+RUNES = {
+    "oathstone": "Oathstone",
+    "the-star-compass": "TheStarCompass",
+    "vault-of-the-smith": "VaultOfTheSmith",
+    "wyrm-tide": "WyrmTide",
+    "the-rune-tree": "TheRuneTree",
+}
+WRAPS = {**CELTIC, **RUNES}
+
+
 @lru_cache(None)
 def artwork(kind, panel):
     """Read the supplied single even-odd path of closed M…Z polylines."""
-    path = Path(__file__).parent / "interlace" / f"{kind}-{panel}.svg"
+    directory = "runes" if kind in RUNES.values() else "interlace"
+    path = Path(__file__).parent / directory / f"{kind}-{panel}.svg"
     node, = ElementTree.parse(path).getroot()
     assert node.get("fill-rule") == "evenodd"
     rings = []
@@ -33,10 +44,14 @@ def artwork(kind, panel):
     return geometry.simplify(.055, preserve_topology=True)
 
 
-def celtic_fields(kind, extent, half_roof):
+def wrap_fields(kind, extent, half_roof):
     # Artwork runs down the page towards the grip (-Y). Fold the same
     # drawing over both shoulders without re-scaling or re-tiling it.
     wrap = artwork(kind, "wrap")
+    if kind == "Oathstone":
+        # Close hairline gaps where the horizontal bars meet the diamonds.
+        # Otherwise the sloped cutter walls can cross at the roof surface.
+        wrap = wrap.buffer(.04, join_style=2).buffer(-.04, join_style=2)
     roof = affinity.scale(wrap, yfact=-1, origin=(0, 0))
     seam = -half_roof - extent/2
     ends = {}

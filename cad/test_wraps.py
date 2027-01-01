@@ -6,23 +6,23 @@ import numpy as np
 from shapely import Point, Polygon
 
 from archive import read_stl
-from celtic import CELTIC, artwork
-from fantasy_patterns import DEPTH, ROOT, V, YTOP
+from wraps import RUNES, WRAPS, artwork
+from fantasy_patterns import DEPTH, ROOT, V, YTOP, roof_miter
 
 
-class InterlaceTests(unittest.TestCase):
+class WrapTests(unittest.TestCase):
     def test_artwork_and_grip(self):
         seam = YTOP + V[-1]/2
         grip = Polygon([(-25.553, seam), (-21.03, seam-7.421),
                         (21.03, seam-7.421), (25.553, seam),
                         (21.03, seam+7.421), (-21.03, seam+7.421)])
-        for kind in CELTIC.values():
+        for kind in WRAPS.values():
             with self.subTest(kind=kind):
                 self.assertGreater(artwork(kind, "wrap").distance(grip), 1)
                 self.assertFalse(artwork(kind, "left").equals(artwork(kind, "right")))
 
     def test_assembled_faces(self):
-        for kind in CELTIC.values():
+        for kind in WRAPS.values():
             for w in (3, 4):
                 for half in ("Base", "Lid"):
                     v, f = read_stl(ROOT / "cad/models" / kind / f"{half}{w}.stl")
@@ -59,3 +59,23 @@ class InterlaceTests(unittest.TestCase):
                                                        msg=str((kind, half, panel, sign, uv)))
                                 counts[carved] += 1
                         self.assertGreater(min(counts), 5, (kind, half, panel, sign))
+
+    def test_rune_lid_depth(self):
+        # The print orientation puts the SVG directly on the XY plane.
+        from shapely import contains_xy, points, dwithin
+        x, y = np.meshgrid(np.arange(-85.5, 86), np.arange(-14., 15))
+        for kind in RUNES.values():
+            art = artwork(kind, "wrap")
+            inside = contains_xy(art, x, y)
+            clear = ~dwithin(art.boundary, points(x, y), .15)
+            for width in (3, 4):
+                v, f = read_stl(ROOT / "cad/models" / kind / f"Lid{width}.stl")
+                body = mf.Manifold(mf.Mesh64(v, f.astype(np.uint64)))
+                for u, w, carved in zip(x[clear], y[clear], inside[clear]):
+                    p = np.array([u, w, 0.])
+                    m = roof_miter(p)
+                    m[2] = -1
+                    ray = body.ray_cast(p+.1*m, p-.65*m)
+                    self.assertTrue(ray)
+                    self.assertAlmostEqual(ray[0].position[2], DEPTH if carved else 0,
+                                           delta=.025, msg=str((kind, width, u, w)))

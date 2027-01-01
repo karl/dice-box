@@ -309,7 +309,7 @@ h3 span {
   overflow: hidden;
   color: #9d9f94;
 }
-.tile .knot {
+.tile .wrap-art {
   display: block;
   height: 100%;
   background: currentColor;

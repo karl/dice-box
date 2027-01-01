@@ -1,10 +1,15 @@
 // Offset of the thumbnail focal point in the full wrap, in mm.
-export const interlace = {
+export const wraps = {
   BraidedHalls: ['Braided halls', 0],
   TidalRibbons: ['Tidal ribbons', -22],
   TheKeyKeeper: ['The key keeper', 0],
   ThreeWhirlpools: ['Three whirlpools', 0],
   RoseWindows: ['Rose windows', 53.75],
+  Oathstone: ['Oathstone', 0, 'runes'],
+  TheStarCompass: ['The star compass', 0, 'runes', -8],
+  VaultOfTheSmith: ['Vault of the smith', 38, 'runes'],
+  WyrmTide: ['Wyrm tide', 0, 'runes'],
+  TheRuneTree: ['The rune tree', 0, 'runes'],
 }
 
 export const patterns = {
@@ -19,7 +24,7 @@ export const patterns = {
   ChainmailRaised: 'Raised mail',
   ChainmailDiagonal: 'Diagonal mail',
   WoodlandWeave: 'Woodland weave',
-  ...Object.fromEntries(Object.entries(interlace).map(([key, [label]]) => [key, label])),
+  ...Object.fromEntries(Object.entries(wraps).map(([key, [label]]) => [key, label])),
   Smooth: 'Smooth',
 }
 export const fonts = {

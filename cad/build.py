@@ -1,7 +1,7 @@
 """Build one A1 mini project with a matched base and lid."""
 
 import argparse
-from celtic import CELTIC
+from wraps import WRAPS
 import hashlib
 import re
 
@@ -20,7 +20,7 @@ PATTERNS = {
     "chainmail-raised": "ChainmailRaised",
     "chainmail-diagonal": "ChainmailDiagonal",
     "woodland-weave": "WoodlandWeave",
-    **CELTIC,
+    **WRAPS,
     "smooth": "Smooth",
 }
 

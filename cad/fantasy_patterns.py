@@ -7,7 +7,7 @@ corners are intentionally smooth. Adjacent engraved faces share a mitered
 offset and an uninterrupted field across their horizontal folds.
 """
 import argparse
-from celtic import CELTIC, celtic_fields
+from wraps import WRAPS, wrap_fields
 from math import ceil, floor, pi, cos, sin
 
 import manifold3d as mf
@@ -30,7 +30,7 @@ PATTERNS = {
     "chainmail-raised": "ChainmailRaised",
     "chainmail-diagonal": "ChainmailDiagonal",
     "woodland-weave": "WoodlandWeave",
-    **CELTIC,
+    **WRAPS,
 }
 PERIODS = {
     **REPEATS,
@@ -147,8 +147,8 @@ def solid_from_field(geom, mapper, reverse=False):
 
 def face_fields(kind):
     """Use the same unbroken roof field on the four unfolded straight faces."""
-    if kind in CELTIC.values():
-        return celtic_fields(kind, V[-1], YTOP)
+    if kind in WRAPS.values():
+        return wrap_fields(kind, V[-1], YTOP)
     s, phase = setup(kind)
     vtop = phase + V[-1]/s
     topUV = R[-1,:,:2]/s
@@ -249,7 +249,7 @@ def generate(kind):
             cut=body-tool
             if part=="Lid":
                 cut=cut.translate((0,0,-29.6)).rotate((180,0,0))
-            limit = 2600 if kind == "ChainmailRaised" or kind in CELTIC.values() else 2000
+            limit = 2600 if kind == "ChainmailRaised" or kind in WRAPS.values() else 2000
             assert cut.status()==mf.Error.NoError and 0<body.volume()-cut.volume()<limit, (kind,part,cut.status())
             mesh=cut.simplify(0.0001).to_mesh64()
             tris=mesh.vert_properties[mesh.tri_verts].astype(np.float32)

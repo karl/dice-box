@@ -20,15 +20,28 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | [The key keeper](https://karl.github.io/dice-box/?pattern=TheKeyKeeper) | [3MF](projects/TheKeyKeeper-10x4x2.3mf) | [3MF](projects/TheKeyKeeper-10x3x2.3mf) |
 | [Three whirlpools](https://karl.github.io/dice-box/?pattern=ThreeWhirlpools) | [3MF](projects/ThreeWhirlpools-10x4x2.3mf) | [3MF](projects/ThreeWhirlpools-10x3x2.3mf) |
 | [Rose windows](https://karl.github.io/dice-box/?pattern=RoseWindows) | [3MF](projects/RoseWindows-10x4x2.3mf) | [3MF](projects/RoseWindows-10x3x2.3mf) |
+| [Oathstone](https://karl.github.io/dice-box/?pattern=Oathstone) | [3MF](projects/Oathstone-10x4x2.3mf) | [3MF](projects/Oathstone-10x3x2.3mf) |
+| [The star compass](https://karl.github.io/dice-box/?pattern=TheStarCompass) | [3MF](projects/TheStarCompass-10x4x2.3mf) | [3MF](projects/TheStarCompass-10x3x2.3mf) |
+| [Vault of the smith](https://karl.github.io/dice-box/?pattern=VaultOfTheSmith) | [3MF](projects/VaultOfTheSmith-10x4x2.3mf) | [3MF](projects/VaultOfTheSmith-10x3x2.3mf) |
+| [Wyrm tide](https://karl.github.io/dice-box/?pattern=WyrmTide) | [3MF](projects/WyrmTide-10x4x2.3mf) | [3MF](projects/WyrmTide-10x3x2.3mf) |
+| [The rune tree](https://karl.github.io/dice-box/?pattern=TheRuneTree) | [3MF](projects/TheRuneTree-10x4x2.3mf) | [3MF](projects/TheRuneTree-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
 [Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
-![Seventeen exterior patterns and the fixed lid interior](renders/exteriors.png)
+![Twenty-two exterior patterns and the fixed lid interior](renders/exteriors.png)
 
 ## Interactive preview
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
+
+## V43 — rune engravings
+
+Oathstone, The star compass, Vault of the smith, Wyrm tide and The rune tree use original fantasy glyphs. The glyphs are decorative and do not spell out a message. Each design uses a 0.40 mm deep continuous engraving on the long panels and roof, with a distinct motif on each end. The name grip and mechanical dimensions are unchanged. The table links to each interactive preset and both magnet widths.
+
+The [rune SVGs](cad/runes/) use the same coordinate system as the Celtic artwork. The [wrap importer](cad/wraps.py) places the two end panels facing outwards and keeps the main drawing aligned across the bevels. To rebuild both projects for one pattern, run `python cad/rebuild.py --pattern the-star-compass`. For a personalised project, run `python cad/build.py --pattern the-star-compass --magnet-width 4 --text Karl`.
+
+These designs have been checked digitally. Review the narrow strokes and gaps in the slicer before printing. Physical print detail has yet to be tested.
 
 ## V42 — Celtic interlace
 
@@ -124,7 +137,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |
