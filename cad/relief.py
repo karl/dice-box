@@ -7,6 +7,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, maximum_filter
 from scipy.spatial import cKDTree, Delaunay
 
+from leviathan import NAME as LEVIATHAN, leviathan
 from textures import TEXTURES, support_crests, texture
 from archive import read_stl
 from selected_wireframe_mesh import ROOT, mesh_check, write_tris
@@ -97,7 +98,9 @@ def strip(kind, end=False):
     x, u = np.meshgrid(np.linspace(-width,width,round(12*width)+1), lines)
     h = abs(u)
     dist = abs(h-JOIN)
-    if end and kind == "PhoenixFeathers":
+    if end and kind == LEVIATHAN:
+        amount = 1-leviathan(x,u-JOIN,int(end))
+    elif end and kind == "PhoenixFeathers":
         # Run the quills down the end panels to cross both top folds.
         amount = 1-texture(kind,u-JOIN,x)
     else:
@@ -166,7 +169,8 @@ def generate(kind):
     dest.mkdir(exist_ok=True)
     sides = strip(kind)
     end = strip(kind,True)
-    tool = sides + end + end.rotate((0,0,180))
+    opposite = strip(kind,2) if kind == LEVIATHAN else end
+    tool = sides + end + opposite.rotate((0,0,180))
     print(kind,tool.num_tri(),flush=True)
     for width in (3,4):
         for part in ("Base","Lid"):

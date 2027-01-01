@@ -6,7 +6,10 @@ from numpy import cos, exp, hypot, sin, sqrt
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 from scipy.spatial import cKDTree, Delaunay
 
+from leviathan import NAME, leviathan
+
 TEXTURES = {
+    NAME: .9,
     "BasiliskHide": .65, "EldritchTentacles": .9, "PhoenixFeathers": .75,
     "ForgedMithril": .55, "ObsidianShards": .85, "MoltenEarth": .85,
 }
@@ -35,7 +38,8 @@ def field(kind):
     # seeds, coordinates, noise and plateau heights regardless of crop.
     x,y = np.meshgrid(np.arange(-528,529)/6, np.arange(-282,283)/6)
     z = np.zeros_like(x)
-    seed = dict(zip(TEXTURES, (46,47,48,49,55,56)))[kind]
+    seed = {"BasiliskHide":46, "EldritchTentacles":47, "PhoenixFeathers":48,
+            "ForgedMithril":49, "ObsidianShards":55, "MoltenEarth":56}[kind]
     rng = np.random.default_rng(seed)
 
     def noise(n,m):
@@ -97,6 +101,8 @@ def field(kind):
 
 
 def texture(kind,x,y):
+    if kind == NAME:
+        return leviathan(x,y)
     return map_coordinates(field(kind),[282+y*6,528+x*6],order=1)
 
 

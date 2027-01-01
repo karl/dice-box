@@ -15,7 +15,7 @@ def check(browser, url):
     drawings = sorted(Path("cad").glob("*/*-wrap.svg"), reverse=True)
     assert len(drawings) == 33
     reliefs = sorted(Path("cad/relief").glob("*.png"))
-    assert len(reliefs) == 8
+    assert len(reliefs) == 9
     for i, art in enumerate(reliefs + drawings):
         kind = art.stem.removesuffix("-wrap")
         page.set_viewport_size({"width": 390 if i % 2 == 0 else 1280, "height": 844})

@@ -15,7 +15,7 @@ class BoxTests(unittest.TestCase):
         self.assertEqual(
             expected | {"Fit.3mf", "LidEngravingTest.3mf"}, {p.name for p in (ROOT / "projects").glob("*.3mf")}
         )
-        self.assertEqual(len(expected), 106)
+        self.assertEqual(len(expected), 108)
         with self.assertRaises(ValueError):
             build(magnet_width=5)
 

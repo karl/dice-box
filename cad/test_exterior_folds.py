@@ -39,7 +39,8 @@ class FoldTests(unittest.TestCase):
                         for t in np.linspace(.08,.92,151):
                             p = (1-t)*a+t*b
                             m = roof_miter(p) if k==3 else MH[k,i]
-                            ray = body.ray_cast(p+.5*m,p-.8*m)
+                            # Full-depth relief can reach 0.9 mm at a fold.
+                            ray = body.ray_cast(p+.5*m,p-1.05*m)
                             if ray:
                                 depths.append(np.dot(p-np.asarray(ray[0].position),m)/np.dot(m,m))
                         self.assertGreater(max(depths),.25,(kind,part,k,i))

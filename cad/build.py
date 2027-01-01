@@ -25,6 +25,7 @@ PATTERNS = {
     "ancient-dragon": "AncientDragon",
     "basilisk-hide": "BasiliskHide",
     "eldritch-tentacles": "EldritchTentacles",
+    "eldritch-leviathan": "EldritchLeviathan",
     "phoenix-feathers": "PhoenixFeathers",
     "forged-mithril": "ForgedMithril",
     "obsidian-shards": "ObsidianShards",

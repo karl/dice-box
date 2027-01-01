@@ -3,7 +3,7 @@ import unittest
 
 import manifold3d as mf
 import numpy as np
-from shapely import Polygon, union_all
+from shapely import MultiLineString, build_area, get_parts
 
 from relief import DEPTH, ROOT, read_stl, relief, sat
 
@@ -29,14 +29,16 @@ class ReliefTests(unittest.TestCase):
                 self.assertLess(abs(measured-target[sample].ravel()).mean(), .04)
                 # Each positive perimeter must reach the preceding layer.
                 for h in (.1,.3,.5,.7,.9):
-                    loops = [Polygon(p) for p in body.slice(h).to_polygons()]
-                    outside = [p for p in loops if p.exterior.is_ccw]
-                    holes = [p for p in loops if not p.exterior.is_ccw]
-                    self.assertTrue(outside)
+                    # Preserve nested islands, e.g. the iris inside the eyelids.
+                    # Removing every hole from the union erases those contacts.
+                    section = build_area(MultiLineString([
+                        np.vstack([loop, loop[0]]) for loop in body.slice(h).to_polygons()
+                    ]))
+                    self.assertFalse(section.is_empty)
                     if h > .1:
-                        for p in outside:
-                            self.assertTrue(previous.intersects(p), (h,p.bounds))
-                    previous = union_all(outside).difference(union_all(holes))
+                        for part in get_parts(section):
+                            self.assertTrue(previous.intersects(part), (h,part.bounds))
+                    previous = section
 
 
 if __name__ == "__main__":

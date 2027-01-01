@@ -40,6 +40,7 @@ export const reliefs = {
   AncientDragon: 'Ancient Dragon',
   BasiliskHide: 'Basilisk Hide',
   EldritchTentacles: 'Eldritch Tentacles',
+  EldritchLeviathan: 'Eldritch Leviathan',
   PhoenixFeathers: 'Phoenix Feathers',
   ForgedMithril: 'Forged Mithril',
   ObsidianShards: 'Obsidian Shards',
