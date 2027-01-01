@@ -37,6 +37,8 @@ Use `?pattern=ChainmailRaised` for Raised mail or `?pattern=ChainmailDiagonal` f
 
 The address bar updates with each design change. Copy the URL or use **Share design** to restore the pattern, color, font, grip text and selected view. Default values are omitted. Reset clears the design parameters.
 
+Select **QR code** beside Share to scan the same link or download a PNG. Anyone with the code can read the grip text. Generation runs locally using the MIT-licensed QRCode encoder by Kazuhiko Arase (from qrcode-terminal 0.12.0). The encoder loads on first use. The build copies both QR scripts into the static site through prepare.js.
+
 For example, append this to the site URL: `?pattern=Rhombi&color=NeonCity&font=Uncial&text=Rowan&view=grip`
 
 The grip uses the normal filament colour by default. Closed and Grip use a more front-facing camera and directional, raking light with real shadows to show the recessed text in the natural filament colour. Open retains the overhead view. Lid opens the box, slides the base out of sight, then frames the inner lid almost straight-on with lighting tuned for the dice engravings. The Lid view is shared as `?view=lid`; the retired contrast parameter is removed from old links. The engraving is computed locally. Grip text appears in the URL and can be recorded in browser history and server logs when the link is opened. The filament picker defaults to Bambu Green. Edit `colors` in `options.js` to maintain the eight PLA filament choices. The keys are used in shared URLs.

@@ -8,6 +8,23 @@
     <title>Dice Box · 3D configurator</title>
     <link rel="icon" href="./die.svg" />
     <link rel="stylesheet" href="./style.css" />
+    <script defer src="./qr.js"></script>
+    <style>
+      #qrImage { display: block; width: min(100%, 320px); margin: 16px auto; image-rendering: pixelated; }
+      #qrDownload { display: block; background: var(--green); color: white; text-align: center;
+        padding: 10px; border-radius: 9px; text-decoration: none; font-weight: 550; }
+      @media (max-width: 760px) {
+        #qr span { display: none; }
+        #qr { min-width: 40px; padding: 0; }
+      }
+      @media (max-width: 410px) {
+        header { padding: 0 8px; gap: 4px; }
+        header button, #share { padding: 0 6px; }
+        #reset i { display: none; }
+      }
+      @media (max-width: 355px) { header img { display: none; } }
+      @media (min-width: 761px) and (max-width: 850px) { header .descriptor { display: none; } }
+    </style>
   </head>
   <body>
     <header>
@@ -16,6 +33,13 @@
       <span class="descriptor">3D Configurator</span>
       <div class="spacer"></div>
       <button id="reset"><i data-icon="reset"></i>Reset</button>
+      <button id="qr" aria-label="QR code" title="QR code" aria-haspopup="dialog">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M1 1h8v8H1zM3 3v4h4V3zM11 1h8v8h-8zM13 3v4h4V3zM1 11h8v8H1zM3 13v4h4v-4z"/>
+          <path d="M4 4h2v2H4zM14 4h2v2h-2zM4 14h2v2H4zM11 11h4v4h-2v-2h-2zM17 11h2v2h-2zM15 15h4v4h-2v-2h-2zM11 17h2v2h-2z"/>
+        </svg>
+        <span>QR code</span>
+      </button>
       <button id="share">
         <i data-icon="share"></i>Share<span> design</span>
       </button>
