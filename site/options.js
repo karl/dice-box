@@ -36,6 +36,10 @@ export const wraps = {
 }
 
 export const reliefs = {
+  Silverleaf: 'Silverleaf',
+  Deepforge: 'Deepforge',
+  AstralWard: 'Astral Ward',
+  SerpentKnot: 'Serpent Knot',
   RaisedWyrmhide: 'Raised Wyrmhide',
   AncientDragon: 'Ancient Dragon',
   BasiliskHide: 'Basilisk Hide',

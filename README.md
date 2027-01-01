@@ -21,7 +21,7 @@ python cad/build.py --d4 16.94 --d6 14.82 --d8 14.70 --d10 15.82 --d100 15.62 --
 
 Each build replaces the existing pockets in the selected master. The box and dice centres stay fixed. The builder rejects sizes that violate spacing or clearance checks. All dice have 1.6 mm nominal headroom after orientation. The horizontal fit allowance is 0.55 mm per side (0.65 mm for the sloped D4), with an additional 0.30 mm flare at the mouth. No per-die width reductions or height corrections are applied. The D10 and D100 use the existing 23:16.4 tip-to-tip to face-to-face ratio. Real dice can have different proportions or rounded corners.
 
-**Stock files** — The two RegularHex downloads below and the [seven-piece fit test](projects/Fit.3mf) use the measured defaults. Other prebuilt projects and the interactive preview retain stock pockets. Generate a fresh 3MF for other patterns or custom sizes. Check fit physically before printing a full box.
+**Stock files** — The Silverleaf, Deepforge, Astral Ward, Serpent Knot and RegularHex downloads below and the [seven-piece fit test](projects/Fit.3mf) use the measured defaults. Other prebuilt projects and the interactive preview retain stock pockets. Generate a fresh 3MF for other patterns or custom sizes. Check fit physically before printing a full box.
 
 | Exterior | 10 × 4 × 2 mm | 10 × 3 × 2 mm |
 | --- | --- | --- |
@@ -69,6 +69,10 @@ Each build replaces the existing pockets in the selected master. The box and dic
 | [Dragonspine](https://karl.github.io/dice-box/?pattern=Dragonspine) | [3MF](projects/Dragonspine-10x4x2.3mf) | [3MF](projects/Dragonspine-10x3x2.3mf) |
 | [Storm Drake](https://karl.github.io/dice-box/?pattern=StormDrake) | [3MF](projects/StormDrake-10x4x2.3mf) | [3MF](projects/StormDrake-10x3x2.3mf) |
 | [Ancient Hide](https://karl.github.io/dice-box/?pattern=AncientHide) | [3MF](projects/AncientHide-10x4x2.3mf) | [3MF](projects/AncientHide-10x3x2.3mf) |
+| [Silverleaf](https://karl.github.io/dice-box/?pattern=Silverleaf) | [3MF](projects/Silverleaf-10x4x2.3mf) | [3MF](projects/Silverleaf-10x3x2.3mf) |
+| [Deepforge](https://karl.github.io/dice-box/?pattern=Deepforge) | [3MF](projects/Deepforge-10x4x2.3mf) | [3MF](projects/Deepforge-10x3x2.3mf) |
+| [Astral Ward](https://karl.github.io/dice-box/?pattern=AstralWard) | [3MF](projects/AstralWard-10x4x2.3mf) | [3MF](projects/AstralWard-10x3x2.3mf) |
+| [Serpent Knot](https://karl.github.io/dice-box/?pattern=SerpentKnot) | [3MF](projects/SerpentKnot-10x4x2.3mf) | [3MF](projects/SerpentKnot-10x3x2.3mf) |
 | [Raised Wyrmhide](https://karl.github.io/dice-box/?pattern=RaisedWyrmhide) | [3MF](projects/RaisedWyrmhide-10x4x2.3mf) | [3MF](projects/RaisedWyrmhide-10x3x2.3mf) |
 | [Ancient Dragon](https://karl.github.io/dice-box/?pattern=AncientDragon) | [3MF](projects/AncientDragon-10x4x2.3mf) | [3MF](projects/AncientDragon-10x3x2.3mf) |
 | [Basilisk Hide](https://karl.github.io/dice-box/?pattern=BasiliskHide) | [3MF](projects/BasiliskHide-10x4x2.3mf) | [3MF](projects/BasiliskHide-10x3x2.3mf) |
@@ -86,6 +90,17 @@ Each build replaces the existing pockets in the selected master. The box and dic
 ## Interactive preview
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
+
+## Four new raised exteriors
+
+| [Silverleaf](https://karl.github.io/dice-box/?pattern=Silverleaf) | [Deepforge](https://karl.github.io/dice-box/?pattern=Deepforge) | [Astral Ward](https://karl.github.io/dice-box/?pattern=AstralWard) | [Serpent Knot](https://karl.github.io/dice-box/?pattern=SerpentKnot) |
+| --- | --- | --- | --- |
+| ![Leaves](cad/relief/Silverleaf.png) | ![Studs](cad/relief/Deepforge.png) | ![Stars](cad/relief/AstralWard.png) | ![Braid](cad/relief/SerpentKnot.png) |
+| Veined leaves on winding stems · 0.70 mm | Octagonal settings and rivets · 0.65 mm | Eight-pointed stars in circular seals · 0.75 mm | Fluted strands around beads · 0.70 mm |
+
+Depths are nominal maxima. The relief wraps over both long bevels and fades near the joint and grip. The projects use measured dice defaults. Keep the lid face down and inspect the first layer and bridges in the slicer before printing. Digital checks only.
+
+To rebuild, run `python cad/relief.py --pattern AstralWard` and then `python cad/build.py --pattern astral-ward --magnet-width 4`. Use width 3 for the narrower magnets.
 
 ## V50 — Eldritch Leviathan
 
@@ -233,7 +248,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `hemp-blossom`, `moon-petals`, `elven-lanterns`, `serpent-braid`, `sunspire`, `shifting-shards`, `crystal-causeway`, `astral-court`, `woven-steel`, `pinwheel-paving`, `wyrmhide`, `dragonspine`, `storm-drake`, `ancient-hide`, `raised-wyrmhide`, `ancient-dragon`, `basilisk-hide`, `eldritch-tentacles`, `eldritch-leviathan`, `phoenix-feathers`, `forged-mithril`, `obsidian-shards`, `molten-earth`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `hemp-blossom`, `moon-petals`, `elven-lanterns`, `serpent-braid`, `sunspire`, `shifting-shards`, `crystal-causeway`, `astral-court`, `woven-steel`, `pinwheel-paving`, `wyrmhide`, `dragonspine`, `storm-drake`, `ancient-hide`, `raised-wyrmhide`, `ancient-dragon`, `basilisk-hide`, `eldritch-tentacles`, `eldritch-leviathan`, `phoenix-feathers`, `forged-mithril`, `obsidian-shards`, `molten-earth`, `silverleaf`, `deepforge`, `astral-ward`, `serpent-knot`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |
