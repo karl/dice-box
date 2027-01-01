@@ -25,7 +25,15 @@
       }
       @media (max-width: 355px) { header img { display: none; } }
       @media (min-width: 761px) and (max-width: 850px) { header .descriptor { display: none; } }
+      #measurements { font-size: 14px; line-height: 1.5; }
+      #measurements summary { cursor: pointer; font-size: 15px; font-weight: 650; }
+      #measurements p { margin: 12px 0; }
+      #sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+      #sizes input, #sizes select { padding: 0 10px; margin-top: 4px; height: 42px; }
+      #sizeError { color: #932f24; }
+      #resetSizes { text-decoration: underline; font-size: 14px; }
     </style>
+    <script defer src="./measurements.js"></script>
   </head>
   <body>
     <header>
@@ -123,6 +131,22 @@
             <select id="font"></select
             ><i data-icon="down"></i>
           </div>
+        </section>
+        <section>
+          <details id="measurements">
+            <summary>Advanced · Dice sizes (mm)</summary>
+            <p>Measure the D4 from its flat base to the tip. For all other dice, measure between opposite flat faces.</p>
+            <div id="sizes"></div>
+            <label>Magnet width
+              <select id="magnetWidth" name="magnet_width" required>
+                <option value="4">4 mm</option>
+                <option value="3">3 mm</option>
+              </select>
+            </label>
+            <p id="sizeError" role="alert"></p>
+            <p>Share or scan the link to save these sizes. The local 3MF builder checks fit and cuts the pockets. The preview shows stock pockets.</p>
+            <button id="resetSizes">Reset sizes and magnets</button>
+          </details>
         </section>
         <footer>
           <button id="credits">Design credits &amp; licenses</button>

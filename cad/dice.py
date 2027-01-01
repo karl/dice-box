@@ -20,6 +20,8 @@ def canonical_vertices():
     )
     tet = cube[cube.prod(1) > 0]
     octa = np.vstack((np.eye(3), -np.eye(3)))
+    # Reference D10 aspect ratio (23 mm tip to tip, 16.4 across faces).
+    # Both ten-sided dice scale independently in orient().
     p = 11.5
     z = p * np.tan(np.pi / 10) ** 2
     rad = (p - z) * 8.2 / np.sqrt(p * p - 8.2**2)
@@ -106,23 +108,14 @@ def make_dice(p):
     verts[0] = verts[0][:, [1, 0, 2]]
     verts[1][:, 0] *= -1
     result = []
-    for name, v, x, drop, reduce in zip(
-        p.dice_names, verts, p.dice_centres, p.effective_seat_drops, p.width_reductions
-    ):
-        span = max(np.ptp(v[:, 0]), np.ptp(v[:, 1]))
-        if not 0 <= reduce < span:
-            raise ValueError("Invalid die width reduction")
-        if reduce:
-            v = v * (1 - reduce / span)
+    for name, v, x in zip(p.dice_names, verts, p.dice_centres):
         v = align_point_left(v, name)
         if name == "D4":
             v = tilt_flat_d4(v)
         if name == "D20":
             v = v.copy()
             v[:, :2] *= -1  # exact half-turn about the centred local Z axis
-        # Keep the intended top fixed while scaling the whole die. Explicit
-        # seating-depth corrections are applied only where measured.
-        result.append(v + [x, 0, p.die_top - drop - v[:, 2].max()])
+        result.append(v + [x, 0, p.die_top - v[:, 2].max()])
     return result
 
 
@@ -145,7 +138,7 @@ def sloped_d4_tool(v, clearance):
 def make_seats(p):
     dice = []
     tools = []
-    for n, v, h in zip(p.dice_names, make_dice(p), p.dice_heights):
+    for n, v in zip(p.dice_names, make_dice(p)):
         die = polyhedron(v)
         dice.append(die)
         if n == "D4":

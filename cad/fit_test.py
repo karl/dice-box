@@ -1,6 +1,6 @@
 """Independent fit-test holders with the same pocket tools as the full case.
 
-D10 and percentile use the same pocket.
+Each measured die has its own pocket.
 """
 
 from dataclasses import dataclass
@@ -31,7 +31,8 @@ def make_holders(p, dice=None, tools=None):
         (0, "D4", "D4 - sloped flat face"),
         (1, "D6", "D6"),
         (2, "D8", "D8"),
-        (3, "D10", "D10 / percentile"),
+        (3, "D10", "D10"),
+        (4, "D100", "D100"),
         (5, "D12", "D12"),
         (6, "D20", "D20"),
     ]

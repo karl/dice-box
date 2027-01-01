@@ -2,6 +2,27 @@
 
 Choose a pattern and a magnet size. Each project has a plain grip, a base on plate 1 and a matching lid on plate 2. The default is **RegularHex with 10 × 4 × 2 mm magnets**.
 
+## Build from a design link
+
+In the [configurator](https://karl.github.io/dice-box/), expand **Advanced · Dice sizes (mm)**. Measure the D4 from flat base to tip and all others across opposite flat faces. Use **Share design** to copy the URL. QR codes include the same settings.
+
+From the repository root, install dependencies once and paste the whole link in quotes.
+
+```sh
+python -m pip install -r cad/requirements.txt
+python cad/build.py 'https://karl.github.io/dice-box/?pattern=RegularHex&d6=15&d100=15.45'
+```
+
+This writes `dice-box.3mf` in the current directory. Choose a different path with `-o`. The builder reads the URL locally. Pattern, font, grip text, magnet width and dice sizes affect the build. Colour and view only affect the preview. Individual flags override URL values. The defaults are equivalent to running this command.
+
+```sh
+python cad/build.py --d4 16.94 --d6 14.82 --d8 14.70 --d10 15.82 --d100 15.62 --d12 18.52 --d20 19.92 -o measured.3mf
+```
+
+Each build replaces the existing pockets in the selected master. The box and dice centres stay fixed. The builder rejects sizes that violate spacing or clearance checks. All dice have 1.6 mm nominal headroom after orientation. The horizontal fit allowance is 0.55 mm per side (0.65 mm for the sloped D4), with an additional 0.30 mm flare at the mouth. No per-die width reductions or height corrections are applied. The D10 and D100 use the existing 23:16.4 tip-to-tip to face-to-face ratio. Real dice can have different proportions or rounded corners.
+
+**Stock files** — The two RegularHex downloads below and the [seven-piece fit test](projects/Fit.3mf) use the measured defaults. Other prebuilt projects and the interactive preview retain stock pockets. Generate a fresh 3MF for other patterns or custom sizes. Check fit physically before printing a full box.
+
 | Exterior | 10 × 4 × 2 mm | 10 × 3 × 2 mm |
 | --- | --- | --- |
 | Regular hexagons, 5.4 mm | [3MF](projects/RegularHex-10x4x2.3mf) | [3MF](projects/RegularHex-10x3x2.3mf) |
@@ -59,7 +80,6 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | [Molten Earth](https://karl.github.io/dice-box/?pattern=MoltenEarth) | [3MF](projects/MoltenEarth-10x4x2.3mf) | [3MF](projects/MoltenEarth-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
-[Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
 ![Fifty-four exterior patterns and the fixed lid interior](renders/exteriors.png)
 

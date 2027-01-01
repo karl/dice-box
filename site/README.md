@@ -60,3 +60,7 @@ Closed, Open, Grip and Lid use a shared 1.2-second ease-in/ease-out transition f
 Drag on the model with one finger to orbit. Pinch with two fingers to zoom or slide both fingers to pan. Scroll over the customization panel to reach the remaining settings. Expanding the viewer and changing the available screen height preserve the camera. Use the target button to recenter.
 
 To check touch behavior, install Python Playwright and Pillow, then run `python -m playwright install chromium`. Start a local server in the repository root with `python -m http.server 3000 --directory docs` and run `python site/test_mobile.py http://localhost:3000/` in another terminal. The test sends Chromium touch gestures and compares the rendered model before and after camera changes.
+
+## Measurements
+
+The Advanced panel in `measurements.js` reads and writes positive millimetre values for d4, d6, d8, d10, d100, d12 and d20, plus magnet_width (3 or 4). Defaults are omitted. Share and QR use the current URL. The viewer keeps the static meshes. Run `python cad/build.py 'URL'` from the repository root to validate the selected sizes and cut the actual pockets. Run `python -m unittest discover -s cad -p test_measurements.py` to verify CAD and site defaults.

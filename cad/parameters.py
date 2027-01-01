@@ -40,9 +40,9 @@ class Dimensions:
     cavity_length: float = 161.0
     cavity_width: float = 25.0
     lid_stop_depth: float = 1.4
-    headroom: float = 0.6
+    headroom: float = 1.6
     seat_clearance: float = 0.55
-    mouth_flare: float = 0.8
+    mouth_flare: float = 0.30
     flare_height: float = 0.8
     grip_depth: float = 1.568
     grip_engraving_depth: float = 0.8  # recess into the flat grip, mm
@@ -55,7 +55,6 @@ class Dimensions:
     magnet_clearance: float = 0.2  # vertical clearance; preserves pause heights
     base_magnet_xy_clearance: float = 0.15
     lid_magnet_xy_clearance: float = 0.10
-    seat_lowering: float = 1.0
     magnet_x: float = 83.9
     magnet_y: float = 6.6
     base_magnet_roof: float = 0.4
@@ -63,16 +62,14 @@ class Dimensions:
     test_margin: float = 1.0
     test_taper_height: float = 3.0
     test_taper_slope: float = 0.88
-    dice_heights: tuple = (17.2, 16.0, 15.2, 16.4, 16.4, 18.4, 20.0)
+    dice_heights: tuple = (16.94, 14.82, 14.70, 15.82, 15.62, 18.52, 19.92)
     dice_centres: tuple = (-70.8, -51.6, -29.1, -8.0, 15.1, 40.0, 66.8)
-    width_reductions: tuple = (0.0, 1.8, 1.5, 1.5, 1.5, 0.5, 0.5)
     fit_target_height: float = 22.0
     long_columns: int = 33
     end_columns: int = 6
     match_rim_phase: bool = True
     free_roof_corner: bool = True
     dice_names = ("D4", "D6", "D8", "D10", "Percentile", "D12", "D20")
-    effective_seat_drops = (-1.0, 0.0, 0.0, -0.5, -0.5, 0.0, -0.9)
 
     @property
     def columns(self):
@@ -80,7 +77,7 @@ class Dimensions:
 
     @property
     def die_top(self):
-        return self.lid_plane - self.headroom - self.seat_lowering
+        return self.lid_plane - self.headroom
 
     @property
     def end_pitch(self):

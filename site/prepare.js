@@ -3,7 +3,7 @@ import { rmSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'no
 import { patterns, fonts, wraps, reliefs } from './options.js'
 mkdirSync('public/licenses', { recursive: true })
 writeFileSync('public/.nojekyll', '')
-for (const file of ['qr.js', 'qr-encoder.js']) copyFileSync(file, 'public/' + file)
+for (const file of ['qr.js', 'qr-encoder.js', 'measurements.js']) copyFileSync(file, 'public/' + file)
 // Keep stale generated models out of incremental builds.
 for (const part of ['Base', 'Lid'])
   rmSync('public/Chainmail' + part + '.bin', { force: true })

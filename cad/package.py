@@ -76,7 +76,9 @@ def stable(v, f):
     return v
 
 
-def package(kind, w, text, font, target):
+def package(kind, w, text, font, target, dimensions=None):
+    from parameters import Dimensions
+    dimensions = dimensions or Dimensions()
     folder = ROOT / "cad/models" / kind
     data = common.template("box")
     label = text or "Plain"
@@ -86,7 +88,7 @@ def package(kind, w, text, font, target):
     common.source_meta(
         r,
         "Description",
-        f"{kind} base and lid. 0.8 mm optimised wireframe engravings, slower lid settings and 1 mm lower seats. Check magnet pauses before printing.",
+        f"{kind} base and lid. 0.8 mm optimised wireframe engravings, slower lid settings. Dice in mm (D4/D6/D8/D10/D100/D12/D20) {dimensions.dice_heights}. Check magnet pauses before printing.",
     )
     items = r.findall(".//" + common.tag("item"))
     conf = ET.fromstring(data["Metadata/model_settings.config"])
@@ -97,6 +99,9 @@ def package(kind, w, text, font, target):
     labels = []
     for i, part in enumerate(("Base", "Lid")):
         v, f = common.read_stl(folder / f"{part}{w}.stl")
+        if part == "Base":
+            from recut import recut
+            v, f = recut(v, f, dimensions)
         if text:
             from grip import engrave
             v, f = engrave(v, f, text, font, part == "Lid")
