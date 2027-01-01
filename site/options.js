@@ -35,6 +35,11 @@ export const wraps = {
   AncientHide: ['Ancient Hide', 0, 'dragons'],
 }
 
+export const reliefs = {
+  RaisedWyrmhide: 'Raised Wyrmhide',
+  AncientDragon: 'Ancient Dragon',
+}
+
 export const patterns = {
   RegularHex: 'Hexagons',
   Triangles: 'Triangles',
@@ -48,6 +53,7 @@ export const patterns = {
   ChainmailDiagonal: 'Diagonal mail',
   WoodlandWeave: 'Woodland weave',
   ...Object.fromEntries(Object.entries(wraps).map(([key, [label]]) => [key, label])),
+  ...reliefs,
   Smooth: 'Smooth',
 }
 export const fonts = {

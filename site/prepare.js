@@ -1,6 +1,6 @@
 // Publish only the two visible parts per exterior. Magnet width doesn't change the surface.
 import { rmSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
-import { patterns, fonts, wraps } from './options.js'
+import { patterns, fonts, wraps, reliefs } from './options.js'
 mkdirSync('public/licenses', { recursive: true })
 writeFileSync('public/.nojekyll', '')
 // Keep stale generated models out of incremental builds.
@@ -14,6 +14,8 @@ for (const [key, [, x, folder = 'interlace', y = 0]] of Object.entries(wraps)) {
     ' ' + (y - 15) + ' 60 30" preserveAspectRatio="xMidYMid slice">')
   writeFileSync('public/' + key + '.svg', preview)
 }
+for (const key of Object.keys(reliefs))
+  copyFileSync('../cad/relief/' + key + '.png', 'public/' + key + '.png')
 for (const key of Object.keys(patterns)) {
   for (const part of ['Base', 'Lid']) {
     const data = readFileSync('../cad/models/' + key + '/' + part + '4.stl')

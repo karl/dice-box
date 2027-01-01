@@ -1,3 +1,4 @@
+import { reliefs } from './options.js'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { viewProgress, interpolateOrbit } from './view-transition.js'
@@ -320,7 +321,7 @@ export function viewer(canvas) {
   function setParts(parts, pattern) {
     // The broad field under the raised links receives the key light and
     // cast shadows. Only narrow roof grooves need extra occlusion.
-    const tintGrooves = pattern !== 'ChainmailRaised'
+    const tintGrooves = pattern !== 'ChainmailRaised' && !Object.hasOwn(reliefs, pattern)
     parts.forEach(({ vertProperties, triVerts }, i) => {
       const geo = new T.BufferGeometry()
       geo.setAttribute('position', new T.BufferAttribute(vertProperties, 3))

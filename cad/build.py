@@ -21,6 +21,8 @@ PATTERNS = {
     "chainmail-diagonal": "ChainmailDiagonal",
     "woodland-weave": "WoodlandWeave",
     **WRAPS,
+    "raised-wyrmhide": "RaisedWyrmhide",
+    "ancient-dragon": "AncientDragon",
     "smooth": "Smooth",
 }
 

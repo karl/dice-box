@@ -14,8 +14,10 @@ def check(browser, url):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     drawings = sorted(Path("cad").glob("*/*-wrap.svg"), reverse=True)
     assert len(drawings) == 33
-    for i, svg in enumerate(drawings):
-        kind = svg.name.split("-")[0]
+    reliefs = sorted(Path("cad/relief").glob("*.png"))
+    assert len(reliefs) == 2
+    for i, art in enumerate(reliefs + drawings):
+        kind = art.stem.removesuffix("-wrap")
         page.set_viewport_size({"width": 390 if i % 2 == 0 else 1280, "height": 844})
         page.goto(url + "?pattern=" + kind + "&text=Karl")
         page.wait_for_function("document.querySelector('#status')?.textContent === ''", timeout=90000)
@@ -25,7 +27,7 @@ def check(browser, url):
         assert not page.locator("#error").text_content()
         selected.scroll_into_view_if_needed()
         files = page.evaluate("performance.getEntriesByType('resource').map(r => r.name)")
-        assert any(f.endswith(kind + '.svg') for f in files), (kind, files)
+        assert any(f.endswith(kind + art.suffix) for f in files), (kind, files)
         assert not errors, errors
         print(kind, selected.inner_text(), "loaded", flush=True)
         if os.getenv("PREVIEW_DIR"):

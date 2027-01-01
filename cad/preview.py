@@ -46,6 +46,8 @@ def render():
             # walls; approximate ambient occlusion at the recessed floor.
             if kind != "ChainmailRaised" and kind in FANTASY.values() and abs(t[j, :, 2].mean() + .4) < .025:
                 shade *= .52
+            if kind in ("RaisedWyrmhide", "AncientDragon"):
+                shade *= 1 - .38 * min(.8, -t[j, :, 2].mean())
             if label == "inside" and t[j, :, 2].max() < 2.75:
                 shade *= 0.38
             draw.polygon(

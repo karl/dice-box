@@ -1,0 +1,43 @@
+"""Check the exported relief in print orientation, including the roof folds."""
+import unittest
+
+import manifold3d as mf
+import numpy as np
+from shapely import Polygon, union_all
+
+from relief import DEPTH, ROOT, read_stl, relief, sat
+
+
+class ReliefTests(unittest.TestCase):
+    def test_lids(self):
+        for kind, limit in DEPTH.items():
+            with self.subTest(kind=kind):
+                v, f = read_stl(ROOT/"cad/models"/kind/"Lid4.stl")
+                body = mf.Manifold(mf.Mesh64(v, f.astype(np.uint64)))
+                self.assertEqual(body.status(), mf.Error.NoError)
+                t = v[f]
+                flat = t[(abs(t[:,:,2]) < 1e-5).all(axis=1)]
+                areas = np.linalg.norm(np.cross(flat[:,1]-flat[:,0], flat[:,2]-flat[:,0]), axis=1)/2
+                self.assertGreater(areas.sum(), .20*174*29.5)
+                # Check the central field against the approved swatch profile.
+                x, y = np.meshgrid(np.linspace(-30,30,361), np.linspace(-14.75,14.75,178))
+                sample = np.s_[20:-20:8,20:-20:8]
+                target = limit*(1-sat(relief(kind,x,y)/.96))
+                measured = np.array([body.ray_cast((a,b,-1),(a,b,1))[0].position[2]
+                                     for a,b in zip(x[sample].flat,y[sample].flat)])
+                self.assertAlmostEqual(measured.max(), target[sample].max(), delta=.04)
+                self.assertLess(abs(measured-target[sample].ravel()).mean(), .04)
+                # Each positive perimeter must reach the preceding layer.
+                for h in (.1,.3,.5,.7,.9):
+                    loops = [Polygon(p) for p in body.slice(h).to_polygons()]
+                    outside = [p for p in loops if p.exterior.is_ccw]
+                    holes = [p for p in loops if not p.exterior.is_ccw]
+                    self.assertTrue(outside)
+                    if h > .1:
+                        for p in outside:
+                            self.assertTrue(previous.intersects(p), (h,p.bounds))
+                    previous = union_all(outside).difference(union_all(holes))
+
+
+if __name__ == "__main__":
+    unittest.main()

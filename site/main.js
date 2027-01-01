@@ -1,4 +1,4 @@
-import { patterns, fonts, colors, wraps } from './options.js'
+import { patterns, fonts, colors, wraps, reliefs } from './options.js'
 import { viewer } from './viewer.js'
 import { readView, removeRetiredViewOptions } from './view-layout.js'
 
@@ -58,6 +58,8 @@ const tiles = {
   Smooth: [10, 10, ''],
 }
 function tile(key) {
+  if (Object.hasOwn(reliefs, key))
+    return '<span class="tile"><img alt="" src="./' + key + '.png" style="width:100%;height:100%;object-fit:cover"></span>'
   if (Object.hasOwn(wraps, key))
     return '<span class="tile"><span aria-hidden="true" class="wrap-art" style="mask-image:url(./' + key + '.svg);-webkit-mask-image:url(./' + key + '.svg)"></span></span>'
   const [w, h, d] = tiles[key]
