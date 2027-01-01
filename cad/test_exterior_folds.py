@@ -60,12 +60,16 @@ class FoldTests(unittest.TestCase):
                             j = i+1 if i in (1,8) else i+2
                             axis = 0 if i in (1,8) else 1
                             a,b = R[k,[i,j]]
+                            # End frames can run parallel to a fold with only
+                            # 0.10 mm of artwork beyond it. Sample inside that
+                            # strip along the miter, away from either rim.
+                            clearance = .06 if i in (4, 11) and kind in WRAPS.values() else .12
                             hits = 0
                             for t in np.linspace(.05,.95,151):
                                 p = (1-t)*a+t*b
                                 uv = Point(p[axis]/s, phase+V[k]/s)
                                 if (not patterns[i].contains(uv) or
-                                        boundaries[i].distance(uv)<.12/s):
+                                        boundaries[i].distance(uv)<clearance/s):
                                     continue
                                 m = roof_miter(p) if k==3 else MH[k,i]
                                 ray = body.ray_cast(p+.5*m,p-.8*m)

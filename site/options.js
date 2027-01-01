@@ -10,6 +10,11 @@ export const wraps = {
   VaultOfTheSmith: ['Vault of the smith', 38, 'runes'],
   WyrmTide: ['Wyrm tide', 0, 'runes'],
   TheRuneTree: ['The rune tree', 0, 'runes'],
+  CryptOfTheHollowKing: ['Crypt of the Hollow King', 0, 'adventures'],
+  TheDrownedGrotto: ['The Drowned Grotto', -25, 'adventures'],
+  TheMinotaursMaze: ['The Minotaur’s Maze', 0, 'adventures'],
+  SmugglersHollow: ['Smuggler’s Hollow', 44, 'adventures'],
+  TheApothecary: ['The Apothecary', 0, 'adventures'],
 }
 
 export const patterns = {

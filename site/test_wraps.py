@@ -1,4 +1,4 @@
-"""Check direct links and actual WebGL loads for Celtic and rune patterns."""
+"""Check direct links and actual WebGL loads for all wrapped patterns."""
 from pathlib import Path
 from shutil import which
 import os
@@ -12,8 +12,8 @@ def check(browser, url):
     page = browser.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    drawings = sorted(Path("cad/runes").glob("*-wrap.svg")) + sorted(Path("cad/interlace").glob("*-wrap.svg"))
-    assert len(drawings) == 10
+    drawings = sorted(Path("cad").glob("*/*-wrap.svg"))
+    assert len(drawings) == 15
     for i, svg in enumerate(drawings):
         kind = svg.name.split("-")[0]
         page.set_viewport_size({"width": 390 if i % 2 == 0 else 1280, "height": 844})

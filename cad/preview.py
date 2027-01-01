@@ -1,5 +1,7 @@
 """Draw a lid comparison directly from the printable meshes."""
 
+from textwrap import fill
+
 import numpy as np
 from build import PATTERNS, ROOT
 from fantasy_patterns import PATTERNS as FANTASY
@@ -15,9 +17,11 @@ def render():
     font = ImageFont.truetype(findfont("DejaVu Sans"), 43)
     for i, (label, kind) in enumerate(rows):
         y = 280 + i * 490
-        draw.text(
+        title = {"TheMinotaursMaze": "The Minotaur’s Maze", "SmugglersHollow": "Smuggler’s Hollow",
+                 "CryptOfTheHollowKing": "Crypt of the Hollow King"}.get(kind, label.replace("-", " ").capitalize())
+        draw.multiline_text(
             (56, y),
-            label.replace("-", " ").capitalize(),
+            fill(title, width=15),
             fill="#1a3c42",
             font=font,
             anchor="lm",

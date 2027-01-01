@@ -1,4 +1,4 @@
-"""Fixed-size Celtic and runic wraps and end panels. SVG coordinates are millimetres."""
+"""Fixed-size exterior wraps and end panels. SVG coordinates are millimetres."""
 from functools import lru_cache
 from pathlib import Path
 from xml.etree import ElementTree
@@ -22,13 +22,23 @@ RUNES = {
     "wyrm-tide": "WyrmTide",
     "the-rune-tree": "TheRuneTree",
 }
-WRAPS = {**CELTIC, **RUNES}
+ADVENTURES = {
+    "crypt-of-the-hollow-king": "CryptOfTheHollowKing",
+    "the-drowned-grotto": "TheDrownedGrotto",
+    "the-minotaurs-maze": "TheMinotaursMaze",
+    "smugglers-hollow": "SmugglersHollow",
+    "the-apothecary": "TheApothecary",
+}
+WRAPS = {**CELTIC, **RUNES, **ADVENTURES}
 
 
 @lru_cache(None)
 def artwork(kind, panel):
     """Read the supplied single even-odd path of closed M…Z polylines."""
-    directory = "runes" if kind in RUNES.values() else "interlace"
+    if kind in ADVENTURES.values():
+        directory = "adventures"
+    else:
+        directory = "runes" if kind in RUNES.values() else "interlace"
     path = Path(__file__).parent / directory / f"{kind}-{panel}.svg"
     node, = ElementTree.parse(path).getroot()
     assert node.get("fill-rule") == "evenodd"

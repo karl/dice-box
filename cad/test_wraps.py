@@ -6,7 +6,7 @@ import numpy as np
 from shapely import Point, Polygon
 
 from archive import read_stl
-from wraps import RUNES, WRAPS, artwork
+from wraps import ADVENTURES, RUNES, WRAPS, artwork
 from fantasy_patterns import DEPTH, ROOT, V, YTOP, roof_miter
 
 
@@ -60,11 +60,11 @@ class WrapTests(unittest.TestCase):
                                 counts[carved] += 1
                         self.assertGreater(min(counts), 5, (kind, half, panel, sign))
 
-    def test_rune_lid_depth(self):
+    def test_rune_and_adventure_lid_depth(self):
         # The print orientation puts the SVG directly on the XY plane.
         from shapely import contains_xy, points, dwithin
         x, y = np.meshgrid(np.arange(-85.5, 86), np.arange(-14., 15))
-        for kind in RUNES.values():
+        for kind in (*RUNES.values(), *ADVENTURES.values()):
             art = artwork(kind, "wrap")
             inside = contains_xy(art, x, y)
             clear = ~dwithin(art.boundary, points(x, y), .15)
@@ -79,3 +79,48 @@ class WrapTests(unittest.TestCase):
                     self.assertTrue(ray)
                     self.assertAlmostEqual(ray[0].position[2], DEPTH if carved else 0,
                                            delta=.025, msg=str((kind, width, u, w)))
+
+    def test_minotaur_route(self):
+        """Trace the assembled maze on a 0.5 mm grid across the long folds."""
+        from scipy.ndimage import binary_erosion, label
+
+        for width in (3, 4):
+            parts = {}
+            for part in ("Base", "Lid"):
+                path = ROOT / "cad/models/TheMinotaursMaze" / f"{part}{width}.stl"
+                v, f = read_stl(path)
+                body = mf.Manifold(mf.Mesh64(v, f.astype(np.uint64)))
+                if part == "Lid":
+                    body = body.rotate((180, 0, 0)).translate((0, 0, 29.6))
+                parts[part] = body
+
+            # Stay inside the outer walls, so there's no shortcut around the box.
+            xs = np.arange(-84, 84.5, .5)
+            us = np.arange(-40.5, 41, .5)
+            free = np.zeros((len(us), len(xs)), dtype=bool)
+            for j, u in enumerate(us):
+                t, sign = abs(u) - YTOP, -np.sign(u)
+                if t <= 0:
+                    y, z, ny, nz = -u, 29.6, 0, 1
+                elif t < V[1]:
+                    d = t / np.sqrt(2)
+                    y, z = sign * (YTOP + d), 29.6 - d
+                    ny, nz = sign / np.sqrt(2), 1 / np.sqrt(2)
+                else:
+                    y, z, ny, nz = sign * 16.5, 27.85 - t + V[1], sign, 0
+                body = parts["Lid" if z > 14.8 else "Base"]
+                for i, x in enumerate(xs):
+                    hits = body.ray_cast([x, y+.5*ny, z+.5*nz], [x, y-.7*ny, z-.7*nz])
+                    if hits:
+                        _, hy, hz = hits[0].position
+                        free[j, i] = (y-hy)*ny + (z-hz)*nz < DEPTH / 2
+
+            def connected():
+                # Require a millimetre of space around the path.
+                regions, _ = label(binary_erosion(free, iterations=2))
+                row = regions[len(us)//2]
+                return row[3] != 0 and row[3] == row[-4]
+
+            self.assertTrue(connected(), width)
+            free[np.ix_(abs(us) <= 13, abs(xs) <= 12)] = False
+            self.assertFalse(connected(), width)
