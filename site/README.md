@@ -2,11 +2,13 @@
 
 Use Node 22.12+ from this directory. Run `npm ci` then `npm run dev` for local development. Run `npm run build` and commit the resulting `docs/` directory whenever the viewer, plain meshes or fonts change.
 
-The production build uses relative URLs for GitHub Pages. Publish from the `main` branch and `/docs` folder. The published folder contains the twelve surface designs, the ten grip fonts, the browser application and license notices. A public viewer makes those assets downloadable even when the GitHub repository is private.
+The production build uses relative URLs for GitHub Pages. Publish from the `main` branch and `/docs` folder. The published folder contains the seventeen surface designs, the ten grip fonts, the browser application and license notices. A public viewer makes those assets downloadable even when the GitHub repository is private.
 
 The build script indexes the base and lid STL vertices for the 4 mm magnet version. Both widths have the same exterior. The viewer uses WebGL 2 and a worker running Manifold in WebAssembly to subtract the grip letters 0.8 mm into each half. The font contours and lighting are for preview. Use the CAD builder and sliced layer preview for printing.
 
-The five fantasy pattern meshes use uninterrupted developed engraving fields across the horizontal bevel folds; the viewer displays the same geometry as the print projects. The deliberate diagonal corner frames and bed-edge margin remain.
+The original five fantasy pattern meshes use uninterrupted developed engraving fields across the horizontal bevel folds; the viewer displays the same geometry as the print projects. The deliberate diagonal corner frames and bed-edge margin remain.
+
+The five Celtic designs use one continuous drawing over the long faces and roof with separate left and right end panels. The thumbnails show crops of the actual artwork. Use `?pattern=BraidedHalls`, `?pattern=TidalRibbons`, `?pattern=TheKeyKeeper`, `?pattern=ThreeWhirlpools` or `?pattern=RoseWindows`. Run `python site/test_celtic.py http://localhost:3000/` from the repository root with the built site running to check the presets and grip engraving.
 
 Use `?pattern=ChainmailRaised` for Raised mail or `?pattern=ChainmailDiagonal` for Diagonal mail. Legacy `?pattern=Chainmail` links open Raised mail. Its broad recessed field receives cast shadows without the extra tint used for narrow grooves.
 

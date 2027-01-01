@@ -3,8 +3,9 @@ import unittest
 
 import manifold3d as mf
 import numpy as np
-from shapely.geometry import Point
+from shapely.geometry import Point, LineString
 from archive import read_stl
+from celtic import CELTIC
 from build import PATTERNS as ALL_PATTERNS
 from fantasy_patterns import DEPTH, PATTERNS, face_fields, roof_miter
 from selected_wireframe_mesh import ROOT
@@ -73,6 +74,13 @@ class FoldTests(unittest.TestCase):
                                     depth = np.dot(p-np.asarray(ray[0].position),m)/np.dot(m,m)
                                     self.assertAlmostEqual(depth,DEPTH,delta=.025)
                                 hits += 1
+                            if kind in CELTIC.values() and not hits and (i in (4, 11) or k == 1):
+                                # Standalone end panels and the bottom margin may
+                                # finish before the fold. Check all actual hits.
+                                self.assertTrue(patterns[i].intersection(
+                                    LineString([(a[axis], phase+V[k]), (b[axis], phase+V[k])])
+                                ).is_empty)
+                                continue
                             self.assertGreater(hits,0,(kind,part,k,i,"no groove sampled"))
 
 

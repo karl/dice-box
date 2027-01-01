@@ -15,15 +15,26 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | [Raised mail](https://karl.github.io/dice-box/?pattern=ChainmailRaised) | [3MF](projects/ChainmailRaised-10x4x2.3mf) | [3MF](projects/ChainmailRaised-10x3x2.3mf) |
 | [Diagonal mail](https://karl.github.io/dice-box/?pattern=ChainmailDiagonal) | [3MF](projects/ChainmailDiagonal-10x4x2.3mf) | [3MF](projects/ChainmailDiagonal-10x3x2.3mf) |
 | Woodland weave | [3MF](projects/WoodlandWeave-10x4x2.3mf) | [3MF](projects/WoodlandWeave-10x3x2.3mf) |
+| [Braided halls](https://karl.github.io/dice-box/?pattern=BraidedHalls) | [3MF](projects/BraidedHalls-10x4x2.3mf) | [3MF](projects/BraidedHalls-10x3x2.3mf) |
+| [Tidal ribbons](https://karl.github.io/dice-box/?pattern=TidalRibbons) | [3MF](projects/TidalRibbons-10x4x2.3mf) | [3MF](projects/TidalRibbons-10x3x2.3mf) |
+| [The key keeper](https://karl.github.io/dice-box/?pattern=TheKeyKeeper) | [3MF](projects/TheKeyKeeper-10x4x2.3mf) | [3MF](projects/TheKeyKeeper-10x3x2.3mf) |
+| [Three whirlpools](https://karl.github.io/dice-box/?pattern=ThreeWhirlpools) | [3MF](projects/ThreeWhirlpools-10x4x2.3mf) | [3MF](projects/ThreeWhirlpools-10x3x2.3mf) |
+| [Rose windows](https://karl.github.io/dice-box/?pattern=RoseWindows) | [3MF](projects/RoseWindows-10x4x2.3mf) | [3MF](projects/RoseWindows-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
 [Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
-![Twelve exterior patterns and the fixed lid interior](renders/exteriors.png)
+![Seventeen exterior patterns and the fixed lid interior](renders/exteriors.png)
 
 ## Interactive preview
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
+
+## V42 — Celtic interlace
+
+Braided halls, Tidal ribbons, The key keeper, Three whirlpools and Rose windows each use one continuous 0.40 mm deep engraving across both long faces and the lid. Each short end has its own motif centred on the join. The name grip, seating and magnet geometry are unchanged. The links in the table open the viewer. All five designs are digital prototypes awaiting a physical print.
+
+The [source SVGs](cad/interlace/) use millimetres and a single even-odd path of closed polylines per panel. Each wrap is centred on the lid and runs down towards the grip. The two end drawings face outwards. The CAD importer simplifies contours within 0.055 mm and applies the existing mitered bevel treatment. To rebuild both magnet widths for one design run `python cad/rebuild.py --pattern tidal-ribbons`. To make a custom project run `python cad/build.py --pattern tidal-ribbons --magnet-width 4 --text Karl`.
 
 ## V41 — chainmail choices and lighting
 
@@ -113,7 +124,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |

@@ -1,11 +1,19 @@
 // Publish only the two visible parts per exterior. Magnet width doesn't change the surface.
 import { rmSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
-import { patterns, fonts } from './options.js'
+import { patterns, fonts, interlace } from './options.js'
 mkdirSync('public/licenses', { recursive: true })
 writeFileSync('public/.nojekyll', '')
 // Keep stale generated models out of incremental builds.
 for (const part of ['Base', 'Lid'])
   rmSync('public/Chainmail' + part + '.bin', { force: true })
+// Crop a representative section of the same artwork used by CAD.
+for (const [key, [, x]] of Object.entries(interlace)) {
+  const svg = readFileSync('../cad/interlace/' + key + '-wrap.svg', 'utf8')
+  const preview = svg.replace(/<svg[^>]*>/,
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (x - 30) +
+    ' -15 60 30" preserveAspectRatio="xMidYMid slice">')
+  writeFileSync('public/' + key + '.svg', preview)
+}
 for (const key of Object.keys(patterns)) {
   for (const part of ['Base', 'Lid']) {
     const data = readFileSync('../cad/models/' + key + '/' + part + '4.stl')

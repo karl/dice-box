@@ -309,6 +309,14 @@ h3 span {
   overflow: hidden;
   color: #9d9f94;
 }
+.tile .knot {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
 .tile svg {
   width: 100%;
   height: 100%;

@@ -1,4 +1,4 @@
-import { patterns, fonts, colors } from './options.js'
+import { patterns, fonts, colors, interlace } from './options.js'
 import { viewer } from './viewer.js'
 import { readView, removeRetiredViewOptions } from './view-layout.js'
 
@@ -58,6 +58,8 @@ const tiles = {
   Smooth: [10, 10, ''],
 }
 function tile(key) {
+  if (Object.hasOwn(interlace, key))
+    return '<span class="tile"><span aria-hidden="true" class="knot" style="mask-image:url(./' + key + '.svg);-webkit-mask-image:url(./' + key + '.svg)"></span></span>'
   const [w, h, d] = tiles[key]
   return (
     '<span class="tile"><svg aria-hidden="true"><defs><pattern id="t' +
