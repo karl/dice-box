@@ -7,8 +7,6 @@
     <meta name="theme-color" content="#f9f9f6" />
     <title>Dice Box · 3D configurator</title>
     <link rel="icon" href="./assets/die-9gIuzlvn.svg" />
-    <script type="module" crossorigin src="./assets/index-D3DxFnkL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DHhl1Nv8.css">
     <script defer src="./qr.js"></script>
     <style>
       #qrImage { display: block; width: min(100%, 320px); margin: 16px auto; image-rendering: pixelated; }
@@ -34,6 +32,8 @@
       #resetSizes { text-decoration: underline; font-size: 14px; }
     </style>
     <script defer src="./measurements.js"></script>
+    <script type="module" crossorigin src="./assets/index-DTIx7xhB.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CvdRyy96.css">
   </head>
   <body>
     <header>
@@ -101,7 +101,7 @@
       <aside>
         <h2>Customize</h2>
         <section>
-          <h3>Exterior pattern</h3>
+          <h3>Exterior pattern <span id="current-pattern"></span></h3>
           <div id="patterns"></div>
         </section>
         <section>

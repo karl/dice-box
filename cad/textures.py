@@ -8,9 +8,11 @@ from scipy.spatial import cKDTree, Delaunay
 
 from leviathan import NAME, leviathan
 from fantasy import FANTASY, ornament
+from grove import GROVE, grove
 
 TEXTURES = {
     **FANTASY,
+    **GROVE,
     NAME: .9,
     "BasiliskHide": .65, "EldritchTentacles": .9, "PhoenixFeathers": .75,
     "ForgedMithril": .55, "ObsidianShards": .85, "MoltenEarth": .85,
@@ -39,6 +41,8 @@ def field(kind):
     # Generate a single field so previews and mesh samples use identical
     # seeds, coordinates, noise and plateau heights regardless of crop.
     x,y = np.meshgrid(np.arange(-528,529)/6, np.arange(-282,283)/6)
+    if kind in GROVE:
+        return grove(kind, x, y)
     if kind in FANTASY:
         return ornament(kind, x, y)
     z = np.zeros_like(x)

@@ -21,7 +21,7 @@ python cad/build.py --d4 16.94 --d6 14.82 --d8 14.70 --d10 15.82 --d100 15.62 --
 
 Each build replaces the existing pockets in the selected master. The box and dice centres stay fixed. The builder rejects sizes that violate spacing or clearance checks. All dice have 1.6 mm nominal headroom after orientation. The horizontal fit allowance is 0.55 mm per side (0.65 mm for the sloped D4), with an additional 0.30 mm flare at the mouth. No per-die width reductions or height corrections are applied. The D10 and D100 use the existing 23:16.4 tip-to-tip to face-to-face ratio. Real dice can have different proportions or rounded corners.
 
-**Stock files** — The Silverleaf, Deepforge, Astral Ward, Serpent Knot and RegularHex downloads below and the [seven-piece fit test](projects/Fit.3mf) use the measured defaults. Other prebuilt projects and the interactive preview retain stock pockets. Generate a fresh 3MF for other patterns or custom sizes. Check fit physically before printing a full box.
+**Stock files** — The Moon Grove, Briarwood, Oakfall, Silverleaf, Deepforge, Astral Ward, Serpent Knot and RegularHex downloads below and the [seven-piece fit test](projects/Fit.3mf) use the measured defaults. Other prebuilt projects and the interactive preview retain stock pockets. Generate a fresh 3MF for other patterns or custom sizes. Check fit physically before printing a full box.
 
 | Exterior | 10 × 4 × 2 mm | 10 × 3 × 2 mm |
 | --- | --- | --- |
@@ -69,6 +69,9 @@ Each build replaces the existing pockets in the selected master. The box and dic
 | [Dragonspine](https://karl.github.io/dice-box/?pattern=Dragonspine) | [3MF](projects/Dragonspine-10x4x2.3mf) | [3MF](projects/Dragonspine-10x3x2.3mf) |
 | [Storm Drake](https://karl.github.io/dice-box/?pattern=StormDrake) | [3MF](projects/StormDrake-10x4x2.3mf) | [3MF](projects/StormDrake-10x3x2.3mf) |
 | [Ancient Hide](https://karl.github.io/dice-box/?pattern=AncientHide) | [3MF](projects/AncientHide-10x4x2.3mf) | [3MF](projects/AncientHide-10x3x2.3mf) |
+| [Moon Grove](https://karl.github.io/dice-box/?pattern=MoonGrove) | [3MF](projects/MoonGrove-10x4x2.3mf) | [3MF](projects/MoonGrove-10x3x2.3mf) |
+| [Briarwood](https://karl.github.io/dice-box/?pattern=Briarwood) | [3MF](projects/Briarwood-10x4x2.3mf) | [3MF](projects/Briarwood-10x3x2.3mf) |
+| [Oakfall](https://karl.github.io/dice-box/?pattern=Oakfall) | [3MF](projects/Oakfall-10x4x2.3mf) | [3MF](projects/Oakfall-10x3x2.3mf) |
 | [Silverleaf](https://karl.github.io/dice-box/?pattern=Silverleaf) | [3MF](projects/Silverleaf-10x4x2.3mf) | [3MF](projects/Silverleaf-10x3x2.3mf) |
 | [Deepforge](https://karl.github.io/dice-box/?pattern=Deepforge) | [3MF](projects/Deepforge-10x4x2.3mf) | [3MF](projects/Deepforge-10x3x2.3mf) |
 | [Astral Ward](https://karl.github.io/dice-box/?pattern=AstralWard) | [3MF](projects/AstralWard-10x4x2.3mf) | [3MF](projects/AstralWard-10x3x2.3mf) |
@@ -91,7 +94,27 @@ Each build replaces the existing pockets in the selected master. The box and dic
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
 
-## Four new raised exteriors
+## Silverleaf variations
+
+The original Silverleaf remains available. These three raised designs use full-length compositions. The previews show the lid artwork before print compensation.
+
+**[Moon Grove](https://karl.github.io/dice-box/?pattern=MoonGrove)** · A crescent and star framed by two sweeping branches, with smaller stars among the leaves.
+
+![Moon Grove lid](docs/MoonGrove-lid.png)
+
+**[Briarwood](https://karl.github.io/dice-box/?pattern=Briarwood)** · Crossing vines, berry clusters and changing leaf sizes along the whole lid.
+
+![Briarwood lid](docs/Briarwood-lid.png)
+
+**[Oakfall](https://karl.github.io/dice-box/?pattern=Oakfall)** · Broad lobed oak leaves with branching veins and scattered acorns.
+
+![Oakfall lid](docs/Oakfall-lid.png)
+
+Moon Grove and Briarwood use 0.65 mm nominal relief and Oakfall uses 0.70 mm. Check adhesion and bridging in the slicer before printing the lid face down. The meshes have been checked digitally.
+
+Run `python cad/relief.py --pattern MoonGrove` to regenerate a master pair for each magnet width, then `python cad/build.py --pattern moon-grove --magnet-width 4` to build a project. Run `python cad/preview_grove.py` after a site build to refresh the full lid previews.
+
+## Four raised exteriors
 
 | [Silverleaf](https://karl.github.io/dice-box/?pattern=Silverleaf) | [Deepforge](https://karl.github.io/dice-box/?pattern=Deepforge) | [Astral Ward](https://karl.github.io/dice-box/?pattern=AstralWard) | [Serpent Knot](https://karl.github.io/dice-box/?pattern=SerpentKnot) |
 | --- | --- | --- | --- |
@@ -248,7 +271,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `hemp-blossom`, `moon-petals`, `elven-lanterns`, `serpent-braid`, `sunspire`, `shifting-shards`, `crystal-causeway`, `astral-court`, `woven-steel`, `pinwheel-paving`, `wyrmhide`, `dragonspine`, `storm-drake`, `ancient-hide`, `raised-wyrmhide`, `ancient-dragon`, `basilisk-hide`, `eldritch-tentacles`, `eldritch-leviathan`, `phoenix-feathers`, `forged-mithril`, `obsidian-shards`, `molten-earth`, `silverleaf`, `deepforge`, `astral-ward`, `serpent-knot`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `hemp-blossom`, `moon-petals`, `elven-lanterns`, `serpent-braid`, `sunspire`, `shifting-shards`, `crystal-causeway`, `astral-court`, `woven-steel`, `pinwheel-paving`, `wyrmhide`, `dragonspine`, `storm-drake`, `ancient-hide`, `raised-wyrmhide`, `ancient-dragon`, `basilisk-hide`, `eldritch-tentacles`, `eldritch-leviathan`, `phoenix-feathers`, `forged-mithril`, `obsidian-shards`, `molten-earth`, `moon-grove`, `briarwood`, `oakfall`, `silverleaf`, `deepforge`, `astral-ward`, `serpent-knot`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |

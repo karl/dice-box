@@ -100,6 +100,9 @@ def strip(kind, end=False):
     dist = abs(h-JOIN)
     if end and kind == LEVIATHAN:
         amount = 1-leviathan(x,u-JOIN,int(end))
+    elif end and kind == "MoonGrove":
+        # Reserve the lunar seal for the lid. Use a leafy branch on the ends.
+        amount = 1-texture(kind,x+43,u-JOIN)
     elif end and kind == "PhoenixFeathers":
         # Run the quills down the end panels to cross both top folds.
         amount = 1-texture(kind,u-JOIN,x)

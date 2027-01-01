@@ -282,7 +282,28 @@ h3 span {
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
+#current-pattern {
+  text-align: right;
+  max-width: 52%;
+  color: var(--green);
+}
+#patterns h4 {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  padding-top: 15px;
+  border-top: 1px solid #dedfd8;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+}
+#patterns h4:first-child {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 #patterns button {
+  min-width: 0;
+  overflow-wrap: anywhere;
   position: relative;
   flex-direction: column;
   gap: 6px;

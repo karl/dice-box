@@ -36,6 +36,9 @@ export const wraps = {
 }
 
 export const reliefs = {
+  MoonGrove: 'Moon Grove',
+  Briarwood: 'Briarwood',
+  Oakfall: 'Oakfall',
   Silverleaf: 'Silverleaf',
   Deepforge: 'Deepforge',
   AstralWard: 'Astral Ward',
@@ -67,6 +70,20 @@ export const patterns = {
   ...reliefs,
   Smooth: 'Smooth',
 }
+// Group the picker independently of the URL keys and default pattern.
+const wrapKeys = (folder) =>
+  Object.keys(wraps).filter((key) => (wraps[key][2] ?? 'interlace') === folder)
+
+export const patternGroups = [
+  ['Raised reliefs', [...Object.keys(reliefs), 'ChainmailRaised']],
+  ['Dragons & armour', [...wrapKeys('dragons'), 'DraconicArmour', 'ChainmailDiagonal']],
+  ['Runes & magic', [...wrapKeys('runes'), 'ArcaneLattice']],
+  ['Maps & adventures', wrapKeys('adventures')],
+  ['Knotwork & weaving', [...wrapKeys('interlace'), 'WoodlandWeave']],
+  ['Decorative tiles', wrapKeys('tilings')],
+  ['Geometry & plain', ['RegularHex', 'Triangles', 'Rhombi', 'OctagonDiamond', 'Masonry', 'Herringbone', 'Smooth']],
+]
+
 export const fonts = {
   Medieval: ['MedievalSharp', 'medievalsharp/MedievalSharp.ttf', 0.12],
   Serif: ['DejaVu Serif Bold', 'DejaVuSerif-Bold.ttf', 0],

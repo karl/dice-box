@@ -2,7 +2,9 @@
 
 Use Node 22.12+ from this directory. Run `npm ci` then `npm run dev` for local development. Run `npm run build` and commit the resulting `docs/` directory whenever the viewer, plain meshes or fonts change.
 
-The production build uses relative URLs for GitHub Pages. Publish from the `main` branch and `/docs` folder. The published folder contains the fifty-eight surface designs, the ten grip fonts, the browser application and license notices. A public viewer makes those assets downloadable even when the GitHub repository is private.
+The production build uses relative URLs for GitHub Pages. Publish from the `main` branch and `/docs` folder. The published folder contains the sixty-one surface designs, the ten grip fonts, the browser application and license notices. A public viewer makes those assets downloadable even when the GitHub repository is private.
+
+The exterior picker starts with raised reliefs, followed by dragons and armour, runes and magic, maps and adventures, knotwork and weaving, decorative tiles, and geometry and plain finishes. Run `node test-patterns.mjs` to check every pattern appears exactly once.
 
 The build script indexes the base and lid STL vertices for the 4 mm magnet version. Both widths have the same exterior. The viewer uses WebGL 2 and a worker running Manifold in WebAssembly to subtract the grip letters 0.8 mm into each half. The font contours and lighting are for preview. Use the CAD builder and sliced layer preview for printing.
 
@@ -10,7 +12,7 @@ The original five fantasy pattern meshes use uninterrupted developed engraving f
 
 The [dragon engravings](../cad/dragons/) use `?pattern=Wyrmhide`, `?pattern=Dragonspine`, `?pattern=StormDrake`, `?pattern=AncientHide`.
 
-Use `?pattern=RaisedWyrmhide` and `?pattern=AncientDragon` for the sculpted versions. The other sculpted surfaces use `?pattern=Silverleaf`, `?pattern=Deepforge`, `?pattern=AstralWard`, `?pattern=SerpentKnot`,  `?pattern=BasiliskHide`, `?pattern=EldritchTentacles`, `?pattern=EldritchLeviathan`, `?pattern=PhoenixFeathers`, `?pattern=ForgedMithril`, `?pattern=ObsidianShards`, `?pattern=MoltenEarth`. Their thumbnails come from the CAD height fields and their surfaces use the scene lighting without extra groove tint.
+Use `?pattern=RaisedWyrmhide` and `?pattern=AncientDragon` for the sculpted versions. The other sculpted surfaces use `?pattern=MoonGrove`, `?pattern=Briarwood`, `?pattern=Oakfall`, `?pattern=Silverleaf`, `?pattern=Deepforge`, `?pattern=AstralWard`, `?pattern=SerpentKnot`,  `?pattern=BasiliskHide`, `?pattern=EldritchTentacles`, `?pattern=EldritchLeviathan`, `?pattern=PhoenixFeathers`, `?pattern=ForgedMithril`, `?pattern=ObsidianShards`, `?pattern=MoltenEarth`. Their thumbnails come from the CAD height fields and their surfaces use the scene lighting without extra groove tint.
 
 The Atlas tilings use the following pattern links, with the same SVGs as the CAD builder.
 

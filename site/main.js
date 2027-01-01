@@ -1,4 +1,4 @@
-import { patterns, fonts, colors, wraps, reliefs } from './options.js'
+import { patternGroups, patterns, fonts, colors, wraps, reliefs } from './options.js'
 import { viewer } from './viewer.js'
 import { readView, removeRetiredViewOptions } from './view-layout.js'
 
@@ -142,7 +142,8 @@ worker.onerror = () => {
   $('status').textContent = 'Preview unavailable. Please reload.'
 }
 function select(group, value) {
-  for (const el of $(group).children)
+  if (group === 'patterns') $('current-pattern').textContent = patterns[value]
+  for (const el of $(group).querySelectorAll('button'))
     el.setAttribute('aria-pressed', el.value === value)
 }
 function color(key) {
@@ -161,17 +162,23 @@ function font(key) {
   $('font').value = key
   $('font').style.fontFamily = key + ', serif'
 }
-for (const [key, name] of Object.entries(patterns)) {
-  const b = document.createElement('button')
-  b.value = key
-  b.innerHTML =
-    tile(key) + name + '<span class="check">' + icon('check', 13) + '</span>'
-  b.onclick = () => {
-    state.pattern = key
-    select('patterns', key)
-    update()
+for (const [title, keys] of patternGroups) {
+  const heading = document.createElement('h4')
+  heading.textContent = title
+  $('patterns').append(heading)
+  for (const key of keys) {
+    const name = patterns[key]
+    const b = document.createElement('button')
+    b.value = key
+    b.innerHTML =
+      tile(key) + name + '<span class="check">' + icon('check', 13) + '</span>'
+    b.onclick = () => {
+      state.pattern = key
+      select('patterns', key)
+      update()
+    }
+    $('patterns').append(b)
   }
-  $('patterns').append(b)
 }
 for (const [key, { name, type, hex, second }] of Object.entries(colors)) {
   const b = document.createElement('button')
