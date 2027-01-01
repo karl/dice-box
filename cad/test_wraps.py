@@ -20,7 +20,9 @@ class WrapTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertGreater(artwork(kind, "wrap").distance(grip), 1)
                 left, right = artwork(kind, "left"), artwork(kind, "right")
-                if kind in ("TideFans", "CairoPentagons"):
+                if kind in TILINGS.values() and kind not in (
+                    "TruchetRibbons", "FracturedBasalt", "ShiftingShards"
+                ):
                     self.assertTrue(left.equals(right))
                 else:
                     self.assertFalse(left.equals(right))

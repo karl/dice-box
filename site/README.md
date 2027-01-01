@@ -2,13 +2,26 @@
 
 Use Node 22.12+ from this directory. Run `npm ci` then `npm run dev` for local development. Run `npm run build` and commit the resulting `docs/` directory whenever the viewer, plain meshes or fonts change.
 
-The production build uses relative URLs for GitHub Pages. Publish from the `main` branch and `/docs` folder. The published folder contains the thirty-one surface designs, the ten grip fonts, the browser application and license notices. A public viewer makes those assets downloadable even when the GitHub repository is private.
+The production build uses relative URLs for GitHub Pages. Publish from the `main` branch and `/docs` folder. The published folder contains the forty-one surface designs, the ten grip fonts, the browser application and license notices. A public viewer makes those assets downloadable even when the GitHub repository is private.
 
 The build script indexes the base and lid STL vertices for the 4 mm magnet version. Both widths have the same exterior. The viewer uses WebGL 2 and a worker running Manifold in WebAssembly to subtract the grip letters 0.8 mm into each half. The font contours and lighting are for preview. Use the CAD builder and sliced layer preview for printing.
 
 The original five fantasy pattern meshes use uninterrupted developed engraving fields across the horizontal bevel folds; the viewer displays the same geometry as the print projects. The deliberate diagonal corner frames and bed-edge margin remain.
 
-Open the new [tiling designs](../cad/tilings/) with `?pattern=TideFans`, `?pattern=CairoPentagons`, `?pattern=TruchetRibbons`, `?pattern=FracturedBasalt`.
+The Atlas tilings use the following pattern links, with the same SVGs as the CAD builder.
+
+- [Hemp Blossom](https://karl.github.io/dice-box/?pattern=HempBlossom)
+- [Moon Petals](https://karl.github.io/dice-box/?pattern=MoonPetals)
+- [Elven Lanterns](https://karl.github.io/dice-box/?pattern=ElvenLanterns)
+- [Serpent Braid](https://karl.github.io/dice-box/?pattern=SerpentBraid)
+- [Sunspire](https://karl.github.io/dice-box/?pattern=Sunspire)
+- [Shifting Shards](https://karl.github.io/dice-box/?pattern=ShiftingShards)
+- [Crystal Causeway](https://karl.github.io/dice-box/?pattern=CrystalCauseway)
+- [Astral Court](https://karl.github.io/dice-box/?pattern=AstralCourt)
+- [Woven Steel](https://karl.github.io/dice-box/?pattern=WovenSteel)
+- [Pinwheel Paving](https://karl.github.io/dice-box/?pattern=PinwheelPaving)
+
+Open the other [tiling designs](../cad/tilings/) with `?pattern=TideFans`, `?pattern=CairoPentagons`, `?pattern=TruchetRibbons`, `?pattern=FracturedBasalt`.
 
 The four dungeon maps and The Apothecary use [the same artwork as the print files](../cad/adventures/). Direct links accept `?pattern=CryptOfTheHollowKing`, `?pattern=TheDrownedGrotto`, `?pattern=TheMinotaursMaze`, `?pattern=SmugglersHollow`, `?pattern=TheApothecary`.
 

@@ -34,15 +34,31 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | [Cairo Pentagons](https://karl.github.io/dice-box/?pattern=CairoPentagons) | [3MF](projects/CairoPentagons-10x4x2.3mf) | [3MF](projects/CairoPentagons-10x3x2.3mf) |
 | [Truchet Ribbons](https://karl.github.io/dice-box/?pattern=TruchetRibbons) | [3MF](projects/TruchetRibbons-10x4x2.3mf) | [3MF](projects/TruchetRibbons-10x3x2.3mf) |
 | [Fractured Basalt](https://karl.github.io/dice-box/?pattern=FracturedBasalt) | [3MF](projects/FracturedBasalt-10x4x2.3mf) | [3MF](projects/FracturedBasalt-10x3x2.3mf) |
+| [Hemp Blossom](https://karl.github.io/dice-box/?pattern=HempBlossom) | [3MF](projects/HempBlossom-10x4x2.3mf) | [3MF](projects/HempBlossom-10x3x2.3mf) |
+| [Moon Petals](https://karl.github.io/dice-box/?pattern=MoonPetals) | [3MF](projects/MoonPetals-10x4x2.3mf) | [3MF](projects/MoonPetals-10x3x2.3mf) |
+| [Elven Lanterns](https://karl.github.io/dice-box/?pattern=ElvenLanterns) | [3MF](projects/ElvenLanterns-10x4x2.3mf) | [3MF](projects/ElvenLanterns-10x3x2.3mf) |
+| [Serpent Braid](https://karl.github.io/dice-box/?pattern=SerpentBraid) | [3MF](projects/SerpentBraid-10x4x2.3mf) | [3MF](projects/SerpentBraid-10x3x2.3mf) |
+| [Sunspire](https://karl.github.io/dice-box/?pattern=Sunspire) | [3MF](projects/Sunspire-10x4x2.3mf) | [3MF](projects/Sunspire-10x3x2.3mf) |
+| [Shifting Shards](https://karl.github.io/dice-box/?pattern=ShiftingShards) | [3MF](projects/ShiftingShards-10x4x2.3mf) | [3MF](projects/ShiftingShards-10x3x2.3mf) |
+| [Crystal Causeway](https://karl.github.io/dice-box/?pattern=CrystalCauseway) | [3MF](projects/CrystalCauseway-10x4x2.3mf) | [3MF](projects/CrystalCauseway-10x3x2.3mf) |
+| [Astral Court](https://karl.github.io/dice-box/?pattern=AstralCourt) | [3MF](projects/AstralCourt-10x4x2.3mf) | [3MF](projects/AstralCourt-10x3x2.3mf) |
+| [Woven Steel](https://karl.github.io/dice-box/?pattern=WovenSteel) | [3MF](projects/WovenSteel-10x4x2.3mf) | [3MF](projects/WovenSteel-10x3x2.3mf) |
+| [Pinwheel Paving](https://karl.github.io/dice-box/?pattern=PinwheelPaving) | [3MF](projects/PinwheelPaving-10x4x2.3mf) | [3MF](projects/PinwheelPaving-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
 [Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
-![Thirty-one exterior patterns and the fixed lid interior](renders/exteriors.png)
+![Forty-one exterior patterns and the fixed lid interior](renders/exteriors.png)
 
 ## Interactive preview
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
+
+## V46 — Atlas tilings
+
+The ten Atlas designs use [the approved SVG panels](cad/tilings/). The 0.40 mm engraving follows both long faces across the top bevels, leaving the grip clear for custom lettering. Separate panels decorate the two short ends. Shifting Shards uses a fixed Penrose-inspired layout so both magnet sizes and the viewer share the same arrangement.
+
+Both magnet sizes have been checked digitally. Inspect the fine points of Hemp Blossom and Astral Court in the slicer before printing. Physical print detail remains untested.
 
 ## V45 — four new tilings
 
@@ -158,7 +174,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `hemp-blossom`, `moon-petals`, `elven-lanterns`, `serpent-braid`, `sunspire`, `shifting-shards`, `crystal-causeway`, `astral-court`, `woven-steel`, `pinwheel-paving`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |

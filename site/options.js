@@ -19,6 +19,16 @@ export const wraps = {
   CairoPentagons: ['Cairo Pentagons', 0, 'tilings'],
   TruchetRibbons: ['Truchet Ribbons', 0, 'tilings'],
   FracturedBasalt: ['Fractured Basalt', 0, 'tilings'],
+  HempBlossom: ['Hemp Blossom', 0, 'tilings'],
+  MoonPetals: ['Moon Petals', 0, 'tilings'],
+  ElvenLanterns: ['Elven Lanterns', 0, 'tilings'],
+  SerpentBraid: ['Serpent Braid', 0, 'tilings'],
+  Sunspire: ['Sunspire', 0, 'tilings'],
+  ShiftingShards: ['Shifting Shards', 0, 'tilings'],
+  CrystalCauseway: ['Crystal Causeway', 0, 'tilings'],
+  AstralCourt: ['Astral Court', 0, 'tilings'],
+  WovenSteel: ['Woven Steel', 0, 'tilings'],
+  PinwheelPaving: ['Pinwheel Paving', 0, 'tilings'],
 }
 
 export const patterns = {

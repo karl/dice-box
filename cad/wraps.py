@@ -34,6 +34,16 @@ TILINGS = {
     "cairo-pentagons": "CairoPentagons",
     "truchet-ribbons": "TruchetRibbons",
     "fractured-basalt": "FracturedBasalt",
+    "hemp-blossom": "HempBlossom",
+    "moon-petals": "MoonPetals",
+    "elven-lanterns": "ElvenLanterns",
+    "serpent-braid": "SerpentBraid",
+    "sunspire": "Sunspire",
+    "shifting-shards": "ShiftingShards",
+    "crystal-causeway": "CrystalCauseway",
+    "astral-court": "AstralCourt",
+    "woven-steel": "WovenSteel",
+    "pinwheel-paving": "PinwheelPaving",
 }
 
 GROUPS = {
