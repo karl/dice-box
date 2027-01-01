@@ -3,6 +3,7 @@
 from textwrap import fill
 
 import numpy as np
+from textures import TEXTURES
 from build import PATTERNS, ROOT
 from fantasy_patterns import PATTERNS as FANTASY
 from matplotlib.font_manager import findfont
@@ -46,7 +47,7 @@ def render():
             # walls; approximate ambient occlusion at the recessed floor.
             if kind != "ChainmailRaised" and kind in FANTASY.values() and abs(t[j, :, 2].mean() + .4) < .025:
                 shade *= .52
-            if kind in ("RaisedWyrmhide", "AncientDragon"):
+            if kind in ("RaisedWyrmhide", "AncientDragon") or kind in TEXTURES:
                 shade *= 1 - .38 * min(.8, -t[j, :, 2].mean())
             if label == "inside" and t[j, :, 2].max() < 2.75:
                 shade *= 0.38

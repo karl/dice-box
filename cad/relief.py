@@ -1,4 +1,4 @@
-"""Sample the two dragon coupons on the developed box, then cut the smooth masters."""
+"""Sample sculpted textures on the developed box, then cut the smooth masters."""
 import argparse
 import manifold3d as mf
 import matplotlib.tri as tri
@@ -7,10 +7,11 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, maximum_filter
 from scipy.spatial import cKDTree, Delaunay
 
+from textures import TEXTURES, support_crests, texture
 from archive import read_stl
 from selected_wireframe_mesh import ROOT, mesh_check, write_tris
 
-DEPTH = {"RaisedWyrmhide": .6, "AncientDragon": .8}
+DEPTH = {"RaisedWyrmhide": .6, "AncientDragon": .8, **TEXTURES}
 ROOF = 14.75
 WALL = ROOF + 1.75*np.sqrt(2)
 JOIN = WALL + 13.05
@@ -23,6 +24,8 @@ def sat(x):
 
 
 def relief(kind, x, y):
+    if kind in TEXTURES:
+        return .96*texture(kind,x,y)
     if kind == "RaisedWyrmhide":
         # Staggered 10.8 mm scales with the closer 4.45 mm courses.
         z = np.zeros_like(x)
@@ -94,7 +97,11 @@ def strip(kind, end=False):
     x, u = np.meshgrid(np.linspace(-width,width,round(12*width)+1), lines)
     h = abs(u)
     dist = abs(h-JOIN)
-    amount = 1-sat(relief(kind,x,u-JOIN if end else u)/.96)
+    if end and kind == "PhoenixFeathers":
+        # Run the quills down the end panels to cross both top folds.
+        amount = 1-texture(kind,u-JOIN,x)
+    else:
+        amount = 1-sat(relief(kind,x,u-JOIN if end else u)/.96)
     # Reduce relief over the thin registration lip. Leave the grip, corners
     # and bottom edge smooth. Negative tool depth clears the original skin.
     depth = amount*(.42+(DEPTH[kind]-.42)*sat((dist-1.6)/2))
@@ -116,7 +123,7 @@ def strip(kind, end=False):
         for i in order:
             if abs(lines[i]) >= WALL:
                 depth[i] = np.minimum(depth[i],depth[i-order.step]+.15)
-            elif kind == "RaisedWyrmhide" and ROOF < abs(lines[i]) < WALL:
+            elif (kind == "RaisedWyrmhide" or kind in TEXTURES) and ROOF < abs(lines[i]) < WALL:
                 # The overlapping lips can otherwise turn back below the
                 # roof bevel, leaving sub-nozzle islands on layer four.
                 depth[i] = np.minimum(depth[i],depth[i-order.step]+.085)
@@ -132,13 +139,25 @@ def strip(kind, end=False):
             return np.c_[73.5+radial,x,z]
         return np.c_[x,-np.sign(u)*radial,z]
 
-    v = np.vstack([points(depth[keep]),points(-1)])
+    inner = points(depth[keep])
+    if kind in TEXTURES:
+        support_crests(inner,faces)
+    v = np.vstack([inner,points(-1)])
     q = rim+len(x)
     r = np.roll(rim,-1)
     f = np.r_[faces,faces[:,::-1]+len(x),np.c_[r,rim,q],np.c_[r,q,np.roll(q,-1)]]
     tool = mf.Manifold(mf.Mesh64(v,f.astype(np.uint64)))
     assert tool.status() == mf.Error.NoError and tool.volume() > 0
     return tool
+
+
+def bed_contact(tris):
+    """Level sub-layer variations on narrow crests for face-down printing."""
+    z = tris[:,:,2]
+    flat = tris[z.max(axis=1)<1e-5].astype(float)
+    areas = np.linalg.norm(np.cross(flat[:,1]-flat[:,0],flat[:,2]-flat[:,0]), axis=1)/2
+    if areas.sum() < .20*174*29.5:
+        z[z < .035] = 0
 
 
 def generate(kind):
@@ -161,6 +180,8 @@ def generate(kind):
             assert cut.status() == mf.Error.NoError and 0 < body.volume()-cut.volume() < 7000
             mesh = cut.simplify(.0001).to_mesh64()
             tris = mesh.vert_properties[mesh.tri_verts].astype(np.float32)
+            if kind in TEXTURES and part == "Lid":
+                bed_contact(tris)
             try:
                 assert mesh_check(tris) == 5
             except AssertionError:

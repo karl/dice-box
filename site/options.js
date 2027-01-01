@@ -38,6 +38,12 @@ export const wraps = {
 export const reliefs = {
   RaisedWyrmhide: 'Raised Wyrmhide',
   AncientDragon: 'Ancient Dragon',
+  BasiliskHide: 'Basilisk Hide',
+  EldritchTentacles: 'Eldritch Tentacles',
+  PhoenixFeathers: 'Phoenix Feathers',
+  ForgedMithril: 'Forged Mithril',
+  ObsidianShards: 'Obsidian Shards',
+  MoltenEarth: 'Molten Earth',
 }
 
 export const patterns = {

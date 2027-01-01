@@ -50,15 +50,29 @@ Choose a pattern and a magnet size. Each project has a plain grip, a base on pla
 | [Ancient Hide](https://karl.github.io/dice-box/?pattern=AncientHide) | [3MF](projects/AncientHide-10x4x2.3mf) | [3MF](projects/AncientHide-10x3x2.3mf) |
 | [Raised Wyrmhide](https://karl.github.io/dice-box/?pattern=RaisedWyrmhide) | [3MF](projects/RaisedWyrmhide-10x4x2.3mf) | [3MF](projects/RaisedWyrmhide-10x3x2.3mf) |
 | [Ancient Dragon](https://karl.github.io/dice-box/?pattern=AncientDragon) | [3MF](projects/AncientDragon-10x4x2.3mf) | [3MF](projects/AncientDragon-10x3x2.3mf) |
+| [Basilisk Hide](https://karl.github.io/dice-box/?pattern=BasiliskHide) | [3MF](projects/BasiliskHide-10x4x2.3mf) | [3MF](projects/BasiliskHide-10x3x2.3mf) |
+| [Eldritch Tentacles](https://karl.github.io/dice-box/?pattern=EldritchTentacles) | [3MF](projects/EldritchTentacles-10x4x2.3mf) | [3MF](projects/EldritchTentacles-10x3x2.3mf) |
+| [Phoenix Feathers](https://karl.github.io/dice-box/?pattern=PhoenixFeathers) | [3MF](projects/PhoenixFeathers-10x4x2.3mf) | [3MF](projects/PhoenixFeathers-10x3x2.3mf) |
+| [Forged Mithril](https://karl.github.io/dice-box/?pattern=ForgedMithril) | [3MF](projects/ForgedMithril-10x4x2.3mf) | [3MF](projects/ForgedMithril-10x3x2.3mf) |
+| [Obsidian Shards](https://karl.github.io/dice-box/?pattern=ObsidianShards) | [3MF](projects/ObsidianShards-10x4x2.3mf) | [3MF](projects/ObsidianShards-10x3x2.3mf) |
+| [Molten Earth](https://karl.github.io/dice-box/?pattern=MoltenEarth) | [3MF](projects/MoltenEarth-10x4x2.3mf) | [3MF](projects/MoltenEarth-10x3x2.3mf) |
 | Smooth | [3MF](projects/Smooth-10x4x2.3mf) | [3MF](projects/Smooth-10x3x2.3mf) |
 
 [Print the fit test](projects/Fit.3mf) to check your dice before printing the box. Six separate holders test all seven positions because the D10 and percentile die share the same pocket shape. The D4 sits on a sloped flat face. The D4 and D20 retain their previously calibrated relative raises; all seven seats now sit 1 mm lower. The base interior is plain. The lid has wireframe dice with the names below.
 
-![Forty-seven exterior patterns and the fixed lid interior](renders/exteriors.png)
+![Fifty-three exterior patterns and the fixed lid interior](renders/exteriors.png)
 
 ## Interactive preview
 
 The [3D configurator](site/README.md) lets you rotate and zoom the box, open the lid and inspect custom grip text in each font, plus a dedicated Lid view for the interior dice engravings. The grip uses natural filament shading without a text readability toggle. The static GitHub Pages build is in [docs](docs/). To try it locally, run `python -m http.server 3000 --directory docs` and open [localhost:3000](http://localhost:3000).
+
+## V49 — six sculpted exteriors
+
+Basilisk Hide (0.65 mm), Eldritch Tentacles (0.90 mm), Phoenix Feathers (0.75 mm), Forged Mithril (0.55 mm), Obsidian Shards (0.85 mm) and Molten Earth (0.85 mm) use continuous relief over the long walls, roof and bevels. Depths are nominal maxima. The end panels use a centred crop. The grip remains clear and relief tapers near the alignment lip.
+
+The texture-up studies were adapted for the face-down lid. The crests have wider flat contact areas and isolated tips are trimmed back until they meet a supported part of the surface. The supplied projects use 0.2 mm layers. Check the first layer and bridging in the slicer before printing. These designs have only been checked digitally.
+
+To regenerate a design, run `python cad/relief.py --pattern PhoenixFeathers` followed by `python cad/build.py --pattern phoenix-feathers --magnet-width 4`. Repeat with width 3 for the other magnet size.
 
 ## V48 — sculpted dragon scales
 
@@ -190,7 +204,7 @@ Omit `--text` for a plain grip. A custom inscription of up to 30 characters is c
 
 | Option | Values in command-line spelling, default first |
 | --- | --- |
-| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `hemp-blossom`, `moon-petals`, `elven-lanterns`, `serpent-braid`, `sunspire`, `shifting-shards`, `crystal-causeway`, `astral-court`, `woven-steel`, `pinwheel-paving`, `wyrmhide`, `dragonspine`, `storm-drake`, `ancient-hide`, `raised-wyrmhide`, `ancient-dragon`, `smooth` |
+| `--pattern` | `regular-hex`, `triangles`, `rhombi`, `octagon-diamond`, `masonry`, `herringbone`, `draconic-armour`, `arcane-lattice`, `chainmail-raised`, `chainmail-diagonal`, `woodland-weave`, `braided-halls`, `tidal-ribbons`, `the-key-keeper`, `three-whirlpools`, `rose-windows`, `oathstone`, `the-star-compass`, `vault-of-the-smith`, `wyrm-tide`, `the-rune-tree`, `crypt-of-the-hollow-king`, `the-drowned-grotto`, `the-minotaurs-maze`, `smugglers-hollow`, `the-apothecary`, `tide-fans`, `cairo-pentagons`, `truchet-ribbons`, `fractured-basalt`, `hemp-blossom`, `moon-petals`, `elven-lanterns`, `serpent-braid`, `sunspire`, `shifting-shards`, `crystal-causeway`, `astral-court`, `woven-steel`, `pinwheel-paving`, `wyrmhide`, `dragonspine`, `storm-drake`, `ancient-hide`, `raised-wyrmhide`, `ancient-dragon`, `basilisk-hide`, `eldritch-tentacles`, `phoenix-feathers`, `forged-mithril`, `obsidian-shards`, `molten-earth`, `smooth` |
 | `--magnet-width` | `4`, `3` |
 | `--text` or `--name` | Empty or custom text |
 | `--font` | `Medieval` (MedievalSharp), `Serif` (DejaVu Serif Bold), `Almendra` (Almendra Bold Italic), `Uncial` (Uncial Antiqua), `Pirata` (Pirata One), `CinzelDecorative` (Cinzel Decorative Bold), `GermaniaOne` (Germania One), `Metamorphous` (Metamorphous), `CaesarDressing` (Caesar Dressing), `AlegreyaSC` (Alegreya SC Bold) |

@@ -23,6 +23,12 @@ PATTERNS = {
     **WRAPS,
     "raised-wyrmhide": "RaisedWyrmhide",
     "ancient-dragon": "AncientDragon",
+    "basilisk-hide": "BasiliskHide",
+    "eldritch-tentacles": "EldritchTentacles",
+    "phoenix-feathers": "PhoenixFeathers",
+    "forged-mithril": "ForgedMithril",
+    "obsidian-shards": "ObsidianShards",
+    "molten-earth": "MoltenEarth",
     "smooth": "Smooth",
 }
 
