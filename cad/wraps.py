@@ -29,16 +29,27 @@ ADVENTURES = {
     "smugglers-hollow": "SmugglersHollow",
     "the-apothecary": "TheApothecary",
 }
-WRAPS = {**CELTIC, **RUNES, **ADVENTURES}
+TILINGS = {
+    "tide-fans": "TideFans",
+    "cairo-pentagons": "CairoPentagons",
+    "truchet-ribbons": "TruchetRibbons",
+    "fractured-basalt": "FracturedBasalt",
+}
+
+GROUPS = {
+    "interlace": CELTIC,
+    "runes": RUNES,
+    "adventures": ADVENTURES,
+    "tilings": TILINGS,
+}
+WRAPS = {slug: kind for group in GROUPS.values() for slug, kind in group.items()}
+FOLDERS = {kind: folder for folder, group in GROUPS.items() for kind in group.values()}
 
 
 @lru_cache(None)
 def artwork(kind, panel):
     """Read the supplied single even-odd path of closed M…Z polylines."""
-    if kind in ADVENTURES.values():
-        directory = "adventures"
-    else:
-        directory = "runes" if kind in RUNES.values() else "interlace"
+    directory = FOLDERS[kind]
     path = Path(__file__).parent / directory / f"{kind}-{panel}.svg"
     node, = ElementTree.parse(path).getroot()
     assert node.get("fill-rule") == "evenodd"

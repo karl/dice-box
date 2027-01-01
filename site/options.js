@@ -15,6 +15,10 @@ export const wraps = {
   TheMinotaursMaze: ['The Minotaur’s Maze', 0, 'adventures'],
   SmugglersHollow: ['Smuggler’s Hollow', 44, 'adventures'],
   TheApothecary: ['The Apothecary', 0, 'adventures'],
+  TideFans: ['Tide Fans', 0, 'tilings'],
+  CairoPentagons: ['Cairo Pentagons', 0, 'tilings'],
+  TruchetRibbons: ['Truchet Ribbons', 0, 'tilings'],
+  FracturedBasalt: ['Fractured Basalt', 0, 'tilings'],
 }
 
 export const patterns = {

@@ -6,7 +6,7 @@ import numpy as np
 from shapely import Point, Polygon
 
 from archive import read_stl
-from wraps import ADVENTURES, RUNES, WRAPS, artwork
+from wraps import ADVENTURES, RUNES, TILINGS, WRAPS, artwork
 from fantasy_patterns import DEPTH, ROOT, V, YTOP, roof_miter
 
 
@@ -19,7 +19,11 @@ class WrapTests(unittest.TestCase):
         for kind in WRAPS.values():
             with self.subTest(kind=kind):
                 self.assertGreater(artwork(kind, "wrap").distance(grip), 1)
-                self.assertFalse(artwork(kind, "left").equals(artwork(kind, "right")))
+                left, right = artwork(kind, "left"), artwork(kind, "right")
+                if kind in ("TideFans", "CairoPentagons"):
+                    self.assertTrue(left.equals(right))
+                else:
+                    self.assertFalse(left.equals(right))
 
     def test_assembled_faces(self):
         for kind in WRAPS.values():
@@ -60,11 +64,11 @@ class WrapTests(unittest.TestCase):
                                 counts[carved] += 1
                         self.assertGreater(min(counts), 5, (kind, half, panel, sign))
 
-    def test_rune_and_adventure_lid_depth(self):
+    def test_engraved_lid_depth(self):
         # The print orientation puts the SVG directly on the XY plane.
         from shapely import contains_xy, points, dwithin
         x, y = np.meshgrid(np.arange(-85.5, 86), np.arange(-14., 15))
-        for kind in (*RUNES.values(), *ADVENTURES.values()):
+        for kind in (*RUNES.values(), *ADVENTURES.values(), *TILINGS.values()):
             art = artwork(kind, "wrap")
             inside = contains_xy(art, x, y)
             clear = ~dwithin(art.boundary, points(x, y), .15)
